@@ -1508,7 +1508,7 @@ Base path `/api/v1`. Add scale-investigation endpoints from §5.4 and §12.7; AP
 | POST | /evidence/uploads | signed upload URL, consent, TTL |
 | POST | /evidence/{id}/complete | verify upload, queue analysis |
 | GET | /evidence/{id} | owner job status + safe output |
-| GET | /deletion-requests/{id} | own deletion receipt, status and exception metadata only, independent of evidence read permission |
+| GET | /deletion-requests/{id} | own deletion receipt, status, eligible completion time and safe exception code only, independent of evidence read permission |
 | DELETE | /evidence/{id} | deletion/retention workflow |
 | POST | /scam-checks | text/evidence IDs, returns async job |
 | GET | /scam-checks/{id} | safe result and advice |
@@ -1516,7 +1516,7 @@ Base path `/api/v1`. Add scale-investigation endpoints from §5.4 and §12.7; AP
 | GET | /reports/{id} | own report status |
 | POST | /appeals | request human review |
 | POST | /risk/evaluate | internal SERVICE_IDENTITY only, restricted advisory |
-| GET | /risk/decisions/{id} | scoped internal service or assigned analyst only, never partner |
+| GET | /risk/decisions/{id} | assigned analyst only, never partner or service |
 | GET | /cases | analyst scoped queue |
 | GET | /cases/{id} | timeline and case detail |
 | POST | /cases/{id}/assign | authorized assignment |
