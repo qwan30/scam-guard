@@ -1,0 +1,6 @@
+* text=auto eol=lf
+docs/plan/** -text
+docs/Sentinel_AI_SPEC* -text
+docs/DESIGN_v2.md -text
+*.jpg binary
+*.webp binary

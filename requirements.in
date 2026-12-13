@@ -1,0 +1,6 @@
+PyYAML
+jsonschema[format-nongpl]
+rfc8785
+openapi-spec-validator
+pytest
+referencing
