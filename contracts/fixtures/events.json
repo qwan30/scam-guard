@@ -1,0 +1,924 @@
+[
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "account.ledger.changed.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "account_id": "account_a",
+      "account_posting_seq": 1,
+      "currency": "VND",
+      "net_delta_minor": -10,
+      "posting_id": "post_1"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "agents.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "appeals.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "assessment.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "authority.epoch.changed.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "benchmark.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "cases.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "case_id": "account_a",
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "consent.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "corrections.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "deletion.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "events.dlq.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "evidence.binding.changed.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "evidence.ready.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "evidence_id": "account_a",
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "evidence.requests.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "evidence.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "evidence.submitted.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "evidence_id": "account_a",
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "experiment.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "export.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "finding.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "group.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "identity.corrected.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "identity_link.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "incidents.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "ingestion.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "integration_client.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "intervention.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "investigations.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "labels.revoked.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "labels.verified.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "entity_id": "account_a",
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "membership.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "models.activated.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED",
+      "task": "account_a"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "models.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "notifications.requested.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "notifications.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "outcome.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "payments.intent.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "amount_minor": 10,
+      "currency": "VND",
+      "payer_account_id": "acct_a",
+      "recipient_ref": "acct_b"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "payments.posted.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "amount_minor": 10,
+      "currency": "VND",
+      "payer_ref": "acct_a",
+      "posting_id": "post_1",
+      "recipient_ref": "acct_b",
+      "transfer_or_operation_id": "account_a"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "payments.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "intent_id": "account_a",
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "policies.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "recipient_verification.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "reconciliation.exception.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "reconciliation.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "reconciliation_run.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "reports.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "report_id": "account_a",
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "reviews.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "risk.decision.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "action": null,
+      "decision_envelope_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "decision_id": "decision_a",
+      "intent_id": "account_a",
+      "intent_version": 1,
+      "operational_status": "UNAVAILABLE",
+      "policy_version": null
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "risk.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "risk.tag.changed.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "entity_ref": "account_a",
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "scamchecks.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  },
+  {
+    "aggregate_id": "account_a",
+    "aggregate_version": 1,
+    "available_at": "2026-12-01T08:00:01Z",
+    "causation_id": "demo",
+    "correlation_id": "demo",
+    "event_id": "evt_1",
+    "event_type": "scenario.status.v1",
+    "occurred_at": "2026-12-01T08:00:00Z",
+    "payload": {
+      "resource_ref": "account_a",
+      "status": "UPDATED"
+    },
+    "producer_source": "/sentinel/core",
+    "schema_version": 1,
+    "tenant_id": "tenant_a",
+    "trace_id": "demo"
+  }
+]

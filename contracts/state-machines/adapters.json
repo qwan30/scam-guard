@@ -1,0 +1,1450 @@
+{
+  "http": {
+    "DELETE /evidence/{id}": "evidence.delete_or_expire",
+    "POST /admin/agents/{version}/activate": "agent_registry.activate",
+    "POST /admin/agents/{version}/approve": "agent_registry.approve",
+    "POST /admin/agents/{version}/rollback": "agent_registry.rollback",
+    "POST /admin/corrections": "correction.detect",
+    "POST /admin/corrections/{id}/approvals": "correction.apply",
+    "POST /admin/models/{id}/activate": "model.activate",
+    "POST /admin/models/{id}/approve": "model.approve",
+    "POST /admin/models/{id}/promote": "model.canary",
+    "POST /admin/models/{id}/rollback": "model.rollback",
+    "POST /admin/policies": "policy.draft",
+    "POST /admin/policies/{id}/activate": "policy.activate",
+    "POST /admin/policies/{id}/approve": "policy.approve",
+    "POST /admin/policies/{id}/preview": "policy.evaluate",
+    "POST /admin/policies/{id}/rollback": "policy.rollback",
+    "POST /admin/reconciliation/exceptions/{id}/approvals": "reconciliation.approve",
+    "POST /admin/reconciliation/exceptions/{id}/proposals": "reconciliation.propose",
+    "POST /admin/reconciliation/runs": "reconciliation_run.enqueue",
+    "POST /appeals": "appeal.submit",
+    "POST /appeals/{id}/reviews": "appeal.review",
+    "POST /cases/{id}/approvals": "review_request.approve",
+    "POST /cases/{id}/assign": "case.assign",
+    "POST /cases/{id}/dispositions": "review_request.propose",
+    "POST /cases/{id}/evidence-requests": "evidence_request.request",
+    "POST /cases/{id}/exports": "export.enqueue",
+    "POST /cases/{id}/findings/{findingId}/reviews": "finding.review",
+    "POST /cases/{id}/investigations": "investigation_run.enqueue",
+    "POST /cases/{id}/investigations/{runId}/cancel": "investigation_run.cancel",
+    "POST /cases/{id}/review-requests": "review_request.open",
+    "POST /evidence-requests/{id}/decline": "evidence_request.decline",
+    "POST /evidence-requests/{id}/responses": "evidence_request.fulfill",
+    "POST /evidence/uploads": "evidence.initiate",
+    "POST /evidence/{id}/complete": "evidence.complete_upload",
+    "POST /incidents": "incident.submit",
+    "POST /integrations/assessments": "assessment.create",
+    "POST /integrations/outcomes": "outcome.submit",
+    "POST /investigate/groups/{id}/revisions": "group.revise",
+    "POST /lab/benchmarks": "benchmark.enqueue",
+    "POST /lab/experiments": "experiment.enqueue",
+    "POST /lab/scenarios/runs": "scenario.enqueue",
+    "POST /me/notifications/{id}/ack": "notification.ack",
+    "POST /reports": "report.submit",
+    "POST /review-requests/{id}/approvals": "review_request.approve",
+    "POST /review-requests/{id}/proposals": "review_request.propose",
+    "POST /risk/evaluate": "risk.evaluate",
+    "POST /scam-checks": "scam_check.submit",
+    "POST /transfers": "transfer_intent.create",
+    "POST /transfers/{id}/cancel": "transfer_intent.cancel",
+    "POST /transfers/{id}/confirm": "transfer_intent.confirm_and_post",
+    "POST /transfers/{id}/evidence-bindings": "transfer_intent.bind_evidence",
+    "POST /transfers/{id}/evidence-bindings/{bindingId}/revoke": "transfer_intent.revoke_evidence",
+    "POST /transfers/{id}/recipient-verifications": "recipient_verification.request",
+    "POST /transfers/{id}/reevaluate": "transfer_intent.start_evaluation",
+    "POST /transfers/{id}/step-up": "transfer_intent.record_step_up_or_warn_ack",
+    "POST /transfers/{id}/warning-acknowledgements": "transfer_intent.record_step_up_or_warn_ack"
+  },
+  "internal": {
+    "agent_registry.draft": {
+      "adapter": "domain",
+      "command": "agent_registry.draft",
+      "identity": [
+        "RISK_ENGINEER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "agent_registry.evaluate": {
+      "adapter": "worker",
+      "command": "agent_registry.evaluate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "agent_registry.retire": {
+      "adapter": "domain",
+      "command": "agent_registry.retire",
+      "identity": [
+        "RISK_APPROVER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "agent_registry.shadow": {
+      "adapter": "worker",
+      "command": "agent_registry.shadow",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "appeal.assign": {
+      "adapter": "domain",
+      "command": "appeal.assign",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "appeal.inconclusive": {
+      "adapter": "domain",
+      "command": "appeal.inconclusive",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "appeal.notify": {
+      "adapter": "worker",
+      "command": "appeal.notify",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "appeal.overturn": {
+      "adapter": "domain",
+      "command": "appeal.overturn",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "appeal.uphold": {
+      "adapter": "domain",
+      "command": "appeal.uphold",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "benchmark.cancel": {
+      "adapter": "worker",
+      "command": "benchmark.cancel",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "benchmark.fail": {
+      "adapter": "worker",
+      "command": "benchmark.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "benchmark.finish": {
+      "adapter": "worker",
+      "command": "benchmark.finish",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "benchmark.retry": {
+      "adapter": "worker",
+      "command": "benchmark.retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "benchmark.start": {
+      "adapter": "worker",
+      "command": "benchmark.start",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.assign": {
+      "adapter": "worker",
+      "command": "case.assign",
+      "identity": [
+        "ANALYST",
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.begin": {
+      "adapter": "domain",
+      "command": "case.begin",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.dismiss": {
+      "adapter": "domain",
+      "command": "case.dismiss",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.inconclusive": {
+      "adapter": "domain",
+      "command": "case.inconclusive",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.open": {
+      "adapter": "worker",
+      "command": "case.open",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.reopen": {
+      "adapter": "domain",
+      "command": "case.reopen",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.request_more": {
+      "adapter": "domain",
+      "command": "case.request_more",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.resolve": {
+      "adapter": "domain",
+      "command": "case.resolve",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.revise_members_or_evidence": {
+      "adapter": "domain",
+      "command": "case.revise_members_or_evidence",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "case.submit_review": {
+      "adapter": "domain",
+      "command": "case.submit_review",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "consent.grant": {
+      "adapter": "domain",
+      "command": "consent.grant",
+      "identity": [
+        "CONSUMER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "consent.withdraw": {
+      "adapter": "domain",
+      "command": "consent.withdraw",
+      "identity": [
+        "CONSUMER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "correction.analyze": {
+      "adapter": "worker",
+      "command": "correction.analyze",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "correction.close": {
+      "adapter": "worker",
+      "command": "correction.close",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "correction.escalate": {
+      "adapter": "worker",
+      "command": "correction.escalate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "correction.propagate": {
+      "adapter": "worker",
+      "command": "correction.propagate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "correction.quarantine": {
+      "adapter": "worker",
+      "command": "correction.quarantine",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "correction.resume": {
+      "adapter": "worker",
+      "command": "correction.resume",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "correction.validate": {
+      "adapter": "worker",
+      "command": "correction.validate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.block": {
+      "adapter": "worker",
+      "command": "deletion_request.block",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.complete": {
+      "adapter": "worker",
+      "command": "deletion_request.complete",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.enumerate": {
+      "adapter": "worker",
+      "command": "deletion_request.enumerate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.online_complete": {
+      "adapter": "worker",
+      "command": "deletion_request.online_complete",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.partial": {
+      "adapter": "worker",
+      "command": "deletion_request.partial",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.purge": {
+      "adapter": "worker",
+      "command": "deletion_request.purge",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.receive": {
+      "adapter": "domain",
+      "command": "deletion_request.receive",
+      "identity": [
+        "CONSUMER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.resume": {
+      "adapter": "worker",
+      "command": "deletion_request.resume",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.revoke_access": {
+      "adapter": "worker",
+      "command": "deletion_request.revoke_access",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "deletion_request.verify": {
+      "adapter": "worker",
+      "command": "deletion_request.verify",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence.delete_or_expire": {
+      "adapter": "worker",
+      "command": "evidence.delete_or_expire",
+      "identity": [
+        "CONSUMER",
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence.fail": {
+      "adapter": "worker",
+      "command": "evidence.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence.quarantine": {
+      "adapter": "worker",
+      "command": "evidence.quarantine",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence.ready": {
+      "adapter": "worker",
+      "command": "evidence.ready",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence.reject": {
+      "adapter": "worker",
+      "command": "evidence.reject",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence.retry": {
+      "adapter": "worker",
+      "command": "evidence.retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence.scan_clean": {
+      "adapter": "worker",
+      "command": "evidence.scan_clean",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.candidate": {
+      "adapter": "worker",
+      "command": "evidence_binding.candidate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.conflict": {
+      "adapter": "worker",
+      "command": "evidence_binding.conflict",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.create": {
+      "adapter": "worker",
+      "command": "evidence_binding.create",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.expire": {
+      "adapter": "worker",
+      "command": "evidence_binding.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.match_context": {
+      "adapter": "worker",
+      "command": "evidence_binding.match_context",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.mismatch": {
+      "adapter": "worker",
+      "command": "evidence_binding.mismatch",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.revoke": {
+      "adapter": "worker",
+      "command": "evidence_binding.revoke",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.unavailable": {
+      "adapter": "worker",
+      "command": "evidence_binding.unavailable",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_binding.verify": {
+      "adapter": "worker",
+      "command": "evidence_binding.verify",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_request.cancel": {
+      "adapter": "domain",
+      "command": "evidence_request.cancel",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "evidence_request.expire": {
+      "adapter": "worker",
+      "command": "evidence_request.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "experiment.cancel": {
+      "adapter": "worker",
+      "command": "experiment.cancel",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "experiment.fail": {
+      "adapter": "worker",
+      "command": "experiment.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "experiment.finish": {
+      "adapter": "worker",
+      "command": "experiment.finish",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "experiment.retry": {
+      "adapter": "worker",
+      "command": "experiment.retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "experiment.start": {
+      "adapter": "worker",
+      "command": "experiment.start",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "export.cancel": {
+      "adapter": "worker",
+      "command": "export.cancel",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "export.fail": {
+      "adapter": "worker",
+      "command": "export.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "export.finish": {
+      "adapter": "worker",
+      "command": "export.finish",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "export.retry": {
+      "adapter": "worker",
+      "command": "export.retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "export.start": {
+      "adapter": "worker",
+      "command": "export.start",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "finding.invalidate": {
+      "adapter": "worker",
+      "command": "finding.invalidate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "finding.publish": {
+      "adapter": "worker",
+      "command": "finding.publish",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "group.create": {
+      "adapter": "worker",
+      "command": "group.create",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "identity_link.expire": {
+      "adapter": "worker",
+      "command": "identity_link.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "identity_link.propose": {
+      "adapter": "worker",
+      "command": "identity_link.propose",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "identity_link.revoke": {
+      "adapter": "worker",
+      "command": "identity_link.revoke",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "identity_link.verify": {
+      "adapter": "domain",
+      "command": "identity_link.verify",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "incident.close": {
+      "adapter": "worker",
+      "command": "incident.close",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "incident.investigate": {
+      "adapter": "domain",
+      "command": "incident.investigate",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "incident.record_outcome": {
+      "adapter": "domain",
+      "command": "incident.record_outcome",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "incident.reopen": {
+      "adapter": "worker",
+      "command": "incident.reopen",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "incident.request_action": {
+      "adapter": "domain",
+      "command": "incident.request_action",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "incident.triage": {
+      "adapter": "domain",
+      "command": "incident.triage",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "ingestion.cancel": {
+      "adapter": "worker",
+      "command": "ingestion.cancel",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "ingestion.enqueue": {
+      "adapter": "domain",
+      "command": "ingestion.enqueue",
+      "identity": [
+        "LAB_OPERATOR"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "ingestion.fail": {
+      "adapter": "worker",
+      "command": "ingestion.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "ingestion.finish": {
+      "adapter": "worker",
+      "command": "ingestion.finish",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "ingestion.retry": {
+      "adapter": "worker",
+      "command": "ingestion.retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "ingestion.start": {
+      "adapter": "worker",
+      "command": "ingestion.start",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "integration_client.create": {
+      "adapter": "domain",
+      "command": "integration_client.create",
+      "identity": [
+        "ADMIN"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "integration_client.revoke": {
+      "adapter": "domain",
+      "command": "integration_client.revoke",
+      "identity": [
+        "ADMIN"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "integration_client.rotate": {
+      "adapter": "domain",
+      "command": "integration_client.rotate",
+      "identity": [
+        "ADMIN"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "intervention.complete": {
+      "adapter": "worker",
+      "command": "intervention.complete",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "intervention.expire": {
+      "adapter": "worker",
+      "command": "intervention.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "intervention.open": {
+      "adapter": "worker",
+      "command": "intervention.open",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "intervention.revoke": {
+      "adapter": "worker",
+      "command": "intervention.revoke",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.abstain": {
+      "adapter": "worker",
+      "command": "investigation_run.abstain",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.cancel": {
+      "adapter": "worker",
+      "command": "investigation_run.cancel",
+      "identity": [
+        "ANALYST",
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.complete": {
+      "adapter": "worker",
+      "command": "investigation_run.complete",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.fail": {
+      "adapter": "worker",
+      "command": "investigation_run.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.plan": {
+      "adapter": "worker",
+      "command": "investigation_run.plan",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.publish_partial": {
+      "adapter": "worker",
+      "command": "investigation_run.publish_partial",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.snapshot": {
+      "adapter": "worker",
+      "command": "investigation_run.snapshot",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.stale": {
+      "adapter": "worker",
+      "command": "investigation_run.stale",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.start": {
+      "adapter": "worker",
+      "command": "investigation_run.start",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.timeout": {
+      "adapter": "worker",
+      "command": "investigation_run.timeout",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "investigation_run.verify": {
+      "adapter": "worker",
+      "command": "investigation_run.verify",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "membership.add": {
+      "adapter": "domain",
+      "command": "membership.add",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "membership.remove": {
+      "adapter": "domain",
+      "command": "membership.remove",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "model.evaluate": {
+      "adapter": "worker",
+      "command": "model.evaluate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "model.register": {
+      "adapter": "worker",
+      "command": "model.register",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "model.retire": {
+      "adapter": "domain",
+      "command": "model.retire",
+      "identity": [
+        "RISK_APPROVER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "model.shadow": {
+      "adapter": "worker",
+      "command": "model.shadow",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "model.train": {
+      "adapter": "domain",
+      "command": "model.train",
+      "identity": [
+        "RISK_ENGINEER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "notification.deliver": {
+      "adapter": "worker",
+      "command": "notification.deliver",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "notification.enqueue": {
+      "adapter": "worker",
+      "command": "notification.enqueue",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "notification.fail": {
+      "adapter": "worker",
+      "command": "notification.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "notification.retry": {
+      "adapter": "worker",
+      "command": "notification.retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "outcome.adjudicate": {
+      "adapter": "domain",
+      "command": "outcome.adjudicate",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "policy.retire": {
+      "adapter": "domain",
+      "command": "policy.retire",
+      "identity": [
+        "RISK_APPROVER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "policy.shadow": {
+      "adapter": "worker",
+      "command": "policy.shadow",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation.escalate": {
+      "adapter": "worker",
+      "command": "reconciliation.escalate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation.investigate": {
+      "adapter": "worker",
+      "command": "reconciliation.investigate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation.open": {
+      "adapter": "worker",
+      "command": "reconciliation.open",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation.validate_reconciled": {
+      "adapter": "worker",
+      "command": "reconciliation.validate_reconciled",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation_run.cancel": {
+      "adapter": "worker",
+      "command": "reconciliation_run.cancel",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation_run.fail": {
+      "adapter": "worker",
+      "command": "reconciliation_run.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation_run.finish": {
+      "adapter": "worker",
+      "command": "reconciliation_run.finish",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation_run.retry": {
+      "adapter": "worker",
+      "command": "reconciliation_run.retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "reconciliation_run.start": {
+      "adapter": "worker",
+      "command": "reconciliation_run.start",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "report.inconclusive": {
+      "adapter": "domain",
+      "command": "report.inconclusive",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "report.reject": {
+      "adapter": "domain",
+      "command": "report.reject",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "report.revoke": {
+      "adapter": "domain",
+      "command": "report.revoke",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "report.triage": {
+      "adapter": "domain",
+      "command": "report.triage",
+      "identity": [
+        "ANALYST"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "report.verify": {
+      "adapter": "domain",
+      "command": "report.verify",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_grant.consume": {
+      "adapter": "worker",
+      "command": "review_grant.consume",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_grant.expire": {
+      "adapter": "worker",
+      "command": "review_grant.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_grant.issue": {
+      "adapter": "worker",
+      "command": "review_grant.issue",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_grant.revoke": {
+      "adapter": "worker",
+      "command": "review_grant.revoke",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_request.cancel": {
+      "adapter": "worker",
+      "command": "review_request.cancel",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_request.consume": {
+      "adapter": "worker",
+      "command": "review_request.consume",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_request.expire": {
+      "adapter": "worker",
+      "command": "review_request.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_request.open": {
+      "adapter": "worker",
+      "command": "review_request.open",
+      "identity": [
+        "ANALYST",
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_request.reject_proposal": {
+      "adapter": "domain",
+      "command": "review_request.reject_proposal",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "review_request.revoke": {
+      "adapter": "worker",
+      "command": "review_request.revoke",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "risk.evaluate": {
+      "adapter": "worker",
+      "command": "risk.evaluate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "risk_tag.expire": {
+      "adapter": "worker",
+      "command": "risk_tag.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "risk_tag.propose": {
+      "adapter": "worker",
+      "command": "risk_tag.propose",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "risk_tag.revoke": {
+      "adapter": "worker",
+      "command": "risk_tag.revoke",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "risk_tag.verify": {
+      "adapter": "domain",
+      "command": "risk_tag.verify",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scam_check.cancel": {
+      "adapter": "domain",
+      "command": "scam_check.cancel",
+      "identity": [
+        "CONSUMER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scam_check.expire": {
+      "adapter": "worker",
+      "command": "scam_check.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scam_check.fail": {
+      "adapter": "worker",
+      "command": "scam_check.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scam_check.ready": {
+      "adapter": "worker",
+      "command": "scam_check.ready",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scam_check.start": {
+      "adapter": "worker",
+      "command": "scam_check.start",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scenario.cancel": {
+      "adapter": "worker",
+      "command": "scenario.cancel",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scenario.fail": {
+      "adapter": "worker",
+      "command": "scenario.fail",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scenario.finish": {
+      "adapter": "worker",
+      "command": "scenario.finish",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scenario.retry": {
+      "adapter": "worker",
+      "command": "scenario.retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "scenario.start": {
+      "adapter": "worker",
+      "command": "scenario.start",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.approve_release_and_reevaluate": {
+      "adapter": "worker",
+      "command": "transfer_intent.approve_release_and_reevaluate",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.evaluate_allow": {
+      "adapter": "worker",
+      "command": "transfer_intent.evaluate_allow",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.evaluate_deny": {
+      "adapter": "worker",
+      "command": "transfer_intent.evaluate_deny",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.evaluate_hold": {
+      "adapter": "worker",
+      "command": "transfer_intent.evaluate_hold",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.evaluate_retry": {
+      "adapter": "worker",
+      "command": "transfer_intent.evaluate_retry",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.evaluate_step_up": {
+      "adapter": "worker",
+      "command": "transfer_intent.evaluate_step_up",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.evaluate_warn": {
+      "adapter": "worker",
+      "command": "transfer_intent.evaluate_warn",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.expire": {
+      "adapter": "worker",
+      "command": "transfer_intent.expire",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.funds_changed_after_review": {
+      "adapter": "worker",
+      "command": "transfer_intent.funds_changed_after_review",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.invalidate_decision": {
+      "adapter": "worker",
+      "command": "transfer_intent.invalidate_decision",
+      "identity": [
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.review_deny": {
+      "adapter": "domain",
+      "command": "transfer_intent.review_deny",
+      "identity": [
+        "REVIEWER"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    },
+    "transfer_intent.start_evaluation": {
+      "adapter": "worker",
+      "command": "transfer_intent.start_evaluation",
+      "identity": [
+        "CONSUMER",
+        "SERVICE_IDENTITY"
+      ],
+      "operation_id": "tenant/principal/command/resource/revision"
+    }
+  }
+}

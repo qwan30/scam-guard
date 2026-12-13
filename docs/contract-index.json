@@ -1,0 +1,2606 @@
+{
+  "artifacts": {
+    "contracts/benchmark/cost.csv": {
+      "gate": "A",
+      "owner": "WP13/14",
+      "section": "16.6",
+      "sha256": "cc27fbb7c40ea1fb2737b819b3ca8c7a49e83c1e0bb2f0b6fcba803e4ffa8a7b",
+      "test": "A5",
+      "version": "1"
+    },
+    "contracts/benchmark/manifest.schema.json": {
+      "gate": "A",
+      "owner": "WP13/14",
+      "section": "16.6",
+      "sha256": "f6eb70a48361f7b4c41d9681760268754142ba93f6642f5a6f43d27dedf983b1",
+      "test": "A5",
+      "version": "1"
+    },
+    "contracts/benchmark/results.schema.json": {
+      "gate": "A",
+      "owner": "WP13/14",
+      "section": "16.6",
+      "sha256": "2b3a173a9a259602f07225d860f0f31d5c31b566ed3bb959856b7b115a731934",
+      "test": "A5",
+      "version": "1"
+    },
+    "contracts/benchmark/study-plan.yaml": {
+      "gate": "A",
+      "owner": "WP13/14",
+      "section": "16.6",
+      "sha256": "7b848ecdccced7289a2ac726ec8274dead6cd4eca3b18db54b9640ebb52e8892",
+      "test": "A5",
+      "version": "1"
+    },
+    "contracts/events/account.ledger.changed.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "979ddebc38c5751748d74bd67d441d72cad025117cb803a523dfdb474fbdec69",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/agents.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "544d60fb8ead23cd45f6ede8d736219baca10ee55e3ef925bec2c91f783e0f43",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/appeals.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "527036a14aab8a7f65f51ca84d0167f3ca54aa7fcaf44d759221bb031264b99a",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/assessment.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "d8572efe5188581a5ec9eb9c0c9da4641eca3b58399fe06aa0cecba3ce08895c",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/authority.epoch.changed.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "b8e3aeaebfcec5a7b6f25e213a7526c76f6cf1b314e9d92ef8d82b47b7c43b4c",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/benchmark.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "392367f525635afb61d1660978a5707b72209f77fdc9469005a3d4d69580b944",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/cases.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "605ffd28a7bb3caf1ec7cb8794f5f7f857a6f727c30c76103f2bd26a5641e65c",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/cloud-mapping.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "e36c52f5da151c7299912b8159d35b60b6eade6c0b5839c90c33ea9c9b497d35",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/consent.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "3ce97e03f8f3b6e860dfd5e4fe91eaf41048cc0c6d7df24110df3ffac4342106",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/corrections.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "1ba6a77d823f70feeda317ed8877e0582888a595935f5d6de73ccffd7b165c22",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/deletion.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "956e5675e850080deba07cfcb3aa5dc765264318c248ed86e50fadfa5fa47c20",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/envelope.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "0d0c5aecd92a1e616854c56c47687d51d367fbabe85222b0131206137e19d703",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/events.dlq.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "e3d0f57b7ab4ba1a845d55b4a999b176ef8a496fd08e3b7f2feb683dc01dad48",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/evidence.binding.changed.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "a7e2132bd2db534c70d3afe97059dae46fe92f8cac44a1bb883d53cd11375406",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/evidence.ready.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "f3fd43f6ae46ec6367a8a7482c4fc2e119e69eb4b70781b06109773cdd426478",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/evidence.requests.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "bee786d1f7e216342893af5eb49408272328307268d94e0007adba2f6c766ca0",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/evidence.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "e073085ef6d8dd2bd7eb52a01e1a9d7f047cbe4e869ac5d68abfafab4540bbf4",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/evidence.submitted.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "c2889ff7876b7581d0a3b57538300780702bf044e6ffecebc04ad7fdf949172f",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/experiment.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "575540d44df489b3b376278a6f7b8441273b35c45ae2d5feb1f753c8f59b62b6",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/export.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "f8920e68fdf69183a675f0abf5f69dddef7d29ae833bc58e7f30cbf034781203",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/finding.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "50a27ede26f775797cd34f55c6455a023af8b5707ffa7e30550fd1c257b99aff",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/group.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "acebb5d066e616d01ddfa7363bfe96683679d54c0b2bbf99b0dda4fbb383b445",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/identity.corrected.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "3c7259248c1ae12be67578743963fc134c55c71df6c8b5bc8fd372243dda0bce",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/identity_link.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "3adda9ae0974eebb86df718462bd829f29dbfa6137e0ee9738ebf108e97cf7c4",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/incidents.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "9dfbfd180e75255369f3bd19460273fd969a660cd146020d2e7f1e071e650d73",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/ingestion.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "466f20642c7e816233090596ce94e25a095b30d8a7bb9bc1bda10cfb5abd2366",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/integration_client.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "2a5b7d6fe13d038b35b270fff34cfe8aec5aaf745044a31d12018739a83e46d9",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/intervention.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "623dc471f3fbc9fc9453a3bdef55fd306c9a3e42d4da31c0f918a9af539a2acb",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/investigations.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "89ad1453d3c86686f2ea646108bcc6c92b897270f8a6dbc1134b1edece8c25b2",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/labels.revoked.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "9e1abf53af6270d4be6e53b6d66a8d4651f68686ba38b77678c3b80bbb5e68f2",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/labels.verified.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "af914b9a996db680df3ee56024c008794b4aa4606eb802e0de5755b042696e36",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/membership.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "15f3ae1a8ab97365511c6ac9c5191eca1d6d41d745da886dde3931432101499f",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/models.activated.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "3872cd0d937d505f837a12a63ba50917b01ecfebcc15814ea595146e62e2d243",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/models.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "14e774146e41457a13c3c3fc291a721d3243df1a416d5c5fe3b03b124ddad909",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/notifications.requested.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "e2264c53936a674efd1bb4b1184d8fece251715fe638e91f7f145e29d0bcb285",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/notifications.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "e8f76726d0a61451f5f8790fc9bf447bb6a5fe5ddf583b3ae56b175940e33574",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/outcome.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "64e31b27f8012aa1b4e7e8bf7e92f5966b033b46995c60ca041ea92beae5d85d",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/payments.intent.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "c69e83968db5f1c3118aa761dbab6b48b1201b6905c10cf6238a94db758c0f69",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/payments.posted.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "b05dd66c99322b9cdef44c66b7a7721bd84c1d02f157fae161ce1393ac89e6e0",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/payments.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "0850d3d7df22e5aacd8eaee1c1424e25883e13fade94ad12897314f637d83440",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/policies.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "5f6fbf2d142d32ea40228dfc34deb5e3bf273fb6448331f86497325c9b8eb01a",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/recipient_verification.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "19400ea084788de504a0113418b714c55a676a541ae20740a46c7f46554c39ba",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/reconciliation.exception.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "e057cb9218b6aa204ede932a55a25890608e7e2bfd8223ddff71a45f2bbc9475",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/reconciliation.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "7702a71d98ec14df93ad284cf3f93b1ffcfe57e204becd586109c86c5aeb0756",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/reconciliation_run.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "d046698327c50056726b4a4e6d1c73bbc0c90b599188fb322e5714924576a7f5",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/reports.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "11291afbb81b7f30d5ce035e5be4e95528c4a4315f4647d9d029ca10a65ba34a",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/reviews.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "d7f1e986b9dd8c98192208a0a560cc05fc65f08daf92c9291401222e8e27d5e7",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/risk.decision.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "4768805ab479b4694c59859b7707a845784907fff2beaac64a6d267c107822d6",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/risk.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "4b415fa7efaa5a5ba87f0cc8cc1f199b02f0215fc56f658583876d985042e0c7",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/risk.tag.changed.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "29624b641fbf9a3db8330537f9eb50cc25eb0d27ef7215e65e26443240a6842c",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/scamchecks.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "f0aeba3b4f5619bce0e5776d36ea14a5277cc4b292e1b7e96db8f639801160e4",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/scenario.status.v1.schema.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "7d36c60e685890e7fdbe54218ab95af8dcc41c1c3950b77a22cd6ece7fce306f",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/events/topics.json": {
+      "gate": "A",
+      "owner": "WP02/03/12",
+      "section": "A2.3–4",
+      "sha256": "cf5ab8e78be8d08b6ec3f43fa072e748f68aba02b4311af7c57f8c4ea3e65008",
+      "test": "RC-T08",
+      "version": "1"
+    },
+    "contracts/fixtures/decision-vectors.json": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "2652adf6037477080c870ab7ab72056e2e5250364585c9d1db5cd5ba47a2c41e",
+      "test": "A0–A6",
+      "version": "1"
+    },
+    "contracts/fixtures/events.json": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "a9d4eae33dbaf5837ef53f9ee13b18ca7ac21ed0a746eb832317ec5d3bbf5b15",
+      "test": "A0–A6",
+      "version": "1"
+    },
+    "contracts/fixtures/host.json": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "a6409e04bbe17934cf8d32cfe47e21589f4cdb918fd4411b461c90f1fd6f3961",
+      "test": "A0–A6",
+      "version": "1"
+    },
+    "contracts/fixtures/http.json": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "0d90f4ffe46311ee43045eae9ba62902932303b85cd476d5740319dd33b14996",
+      "test": "A0–A6",
+      "version": "1"
+    },
+    "contracts/fixtures/idempotency.json": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "69ef170be8f6a7280a489c8464006c901142638d70fd1acf2733892f43020de8",
+      "test": "A0–A6",
+      "version": "1"
+    },
+    "contracts/fixtures/store-roles.json": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "c6d04d8d83dd6bbd07a250e2e489b9bb05375f016b6e823fd9eee9dd2330649a",
+      "test": "A0–A6",
+      "version": "1"
+    },
+    "contracts/fixtures/tenant-cases.json": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "cc403f296801c2a8f07b9941424db9b76ae738ed02ba231e13dc01b6008c095e",
+      "test": "A0–A6",
+      "version": "1"
+    },
+    "contracts/fixtures/transitions.csv": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "fd3ce56bded5164f8763a9a18f270f7a18d6d407112fe95d0fc8ee47574d85b2",
+      "test": "A0–A6",
+      "version": "1"
+    },
+    "contracts/model-schemas/consumer-decision.schema.json": {
+      "gate": "A",
+      "owner": "WP02/05",
+      "section": "12.2a",
+      "sha256": "bf0ec1e7ab175948082d731c7b7ddd60be2112d5a804328c2f5fc69bec9b92e4",
+      "test": "RC-T01",
+      "version": "1"
+    },
+    "contracts/model-schemas/decision-envelope.schema.json": {
+      "gate": "A",
+      "owner": "WP02/05",
+      "section": "12.2a",
+      "sha256": "eab3bf39c8969e46897429265b8198827304db4d1f54624694cdf26e8582b39f",
+      "test": "RC-T01",
+      "version": "1"
+    },
+    "contracts/model-schemas/partner-decision.schema.json": {
+      "gate": "A",
+      "owner": "WP02/05",
+      "section": "12.2a",
+      "sha256": "01a46e398afe380b3b3f2176e8fdebaf09ca1982ff165fae0c90d4d2ba1d1365",
+      "test": "RC-T01",
+      "version": "1"
+    },
+    "contracts/model-schemas/risk-advisory.schema.json": {
+      "gate": "A",
+      "owner": "WP02/05",
+      "section": "12.2a",
+      "sha256": "b2f238b5841658ec0a009108ecbeab7f494c2e230c38770e2d794c0804e5443d",
+      "test": "RC-T01",
+      "version": "1"
+    },
+    "contracts/openapi/error-codes.json": {
+      "gate": "A",
+      "owner": "WP02/10/14",
+      "section": "A3",
+      "sha256": "71ea4b656da13f8cfe67a63a60b846ed779d37dab1257aab08b89a67ba525e3e",
+      "test": "RC-T03/07/17",
+      "version": "1"
+    },
+    "contracts/openapi/openapi.yaml": {
+      "gate": "A",
+      "owner": "WP02/10/14",
+      "section": "A3",
+      "sha256": "700acbcc211e4cc29f40bd4f35a3792f59eb3ed1ff8a5985876092238a196d78",
+      "test": "RC-T03/07/17",
+      "version": "1"
+    },
+    "contracts/openapi/problem-details.schema.json": {
+      "gate": "A",
+      "owner": "WP02/10/14",
+      "section": "A3",
+      "sha256": "6394fbf4f1cb71f5ea07835016ba46e73fe2ce0e060c9b522e7e31f748b5c185",
+      "test": "RC-T03/07/17",
+      "version": "1"
+    },
+    "contracts/privacy/retention.json": {
+      "gate": "A",
+      "owner": "WP03/04/09/14",
+      "section": "A7.2b",
+      "sha256": "dd12e41bd29894f3daa0b3ec3bd56ca93e5ee55904294db2197e8cb9aaff5d27",
+      "test": "RC-T06",
+      "version": "1"
+    },
+    "contracts/state-machines/adapters.json": {
+      "gate": "A",
+      "owner": "WP02/04/08/09/11/12",
+      "section": "A1.5a",
+      "sha256": "c9c7d413f538f440dad42dd7a8b3e6ac17c2a4c19addda8cbbdd9abecab08fcd",
+      "test": "RC-T05",
+      "version": "1"
+    },
+    "contracts/state-machines/transitions.yaml": {
+      "gate": "A",
+      "owner": "WP02/04/08/09/11/12",
+      "section": "A1.5a",
+      "sha256": "82a180468cfcf1e4882573190195b8d2eaca8bf496ec4aa0b0eff47d3c045de1",
+      "test": "RC-T05",
+      "version": "1"
+    },
+    "docs/runbooks/slo-map.yaml": {
+      "gate": "A",
+      "owner": "WP14",
+      "section": "17",
+      "sha256": "6b1b894c6b4d2be1ffef7da63294efd275576c083e79f51f3005d03dff93cb2d",
+      "test": "A5",
+      "version": "1"
+    },
+    "services/core/src/main/resources/db/migration/V1__tenant_accounts.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "396af3055e2886bc5a993d39611d4bca7ce955841a78d0cba62c8667ebe8892f",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V1"
+    },
+    "services/core/src/main/resources/db/migration/V2__cases_and_evidence.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "09619eb062c2585d1976ae3d9646281361b5310c6565386ba264e30f1a956e85",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V2"
+    },
+    "services/core/src/main/resources/db/migration/V3__decisions_and_investigations.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "f94a4b531b56eedba6462544a659a2c74d656c3a3b8925baa3b23d7fd23a347c",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V3"
+    },
+    "services/core/src/main/resources/db/migration/V4__ledger.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "98e816b81742f5a7397b5f67cb53b6d39d50407f63204d4ed4b735da75f3ba6c",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V4"
+    },
+    "services/core/src/main/resources/db/migration/V5__operations_and_privacy.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "3314a2092bcbee4939f934c7bc76d3876863deb27ce0d2d8ec5344fbe4236b74",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V5"
+    },
+    "services/core/src/main/resources/db/migration/V6__tenant_roles.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "77c82ba50f687cae7b577d38ac4e0ae44ee58d35c7c27f126d9ea12629f4f064",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V6"
+    },
+    "services/core/src/main/resources/db/migration/V7__decision_persistence.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "b7bf3f9df8d88c2c01942ad1750ea62d3f26103bb68fec63e2ce5b127a8094a7",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V7"
+    },
+    "services/core/src/main/resources/db/migration/V8__retention_fences.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "7497db2a1109b89f9a854d05f5f346f9f8c3c2228548cf5d38ca56e619ec13fa",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V8"
+    }
+  },
+  "edition": "1.3.1+WP01",
+  "requirements": {
+    "ADR-001": {
+      "gates": "A",
+      "owner_wp": "WP01",
+      "source_line": "2284",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-001"
+    },
+    "ADR-002": {
+      "gates": "A",
+      "owner_wp": "WP05",
+      "source_line": "2285",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-002"
+    },
+    "ADR-003": {
+      "gates": "A",
+      "owner_wp": "WP02",
+      "source_line": "2286",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-003"
+    },
+    "ADR-004": {
+      "gates": "A",
+      "owner_wp": "WP02",
+      "source_line": "2287",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-004"
+    },
+    "ADR-005": {
+      "gates": "A",
+      "owner_wp": "WP03",
+      "source_line": "2288",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-005"
+    },
+    "ADR-006": {
+      "gates": "A",
+      "owner_wp": "WP05",
+      "source_line": "2289",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-006"
+    },
+    "ADR-007": {
+      "gates": "A",
+      "owner_wp": "WP06",
+      "source_line": "2290",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-007"
+    },
+    "ADR-008": {
+      "gates": "A",
+      "owner_wp": "WP09",
+      "source_line": "2291",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-008"
+    },
+    "ADR-009": {
+      "gates": "A",
+      "owner_wp": "WP07",
+      "source_line": "2292",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-009"
+    },
+    "ADR-010": {
+      "gates": "A",
+      "owner_wp": "WP04",
+      "source_line": "2293",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-010"
+    },
+    "ADR-011": {
+      "gates": "A",
+      "owner_wp": "WP08",
+      "source_line": "2294",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-011"
+    },
+    "ADR-012": {
+      "gates": "A",
+      "owner_wp": "WP13",
+      "source_line": "2295",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-012"
+    },
+    "ADR-013": {
+      "gates": "A",
+      "owner_wp": "WP01",
+      "source_line": "2296",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-013"
+    },
+    "ADR-014": {
+      "gates": "A",
+      "owner_wp": "WP04",
+      "source_line": "2297",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-014"
+    },
+    "ADR-015": {
+      "gates": "A",
+      "owner_wp": "WP02",
+      "source_line": "2298",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-015"
+    },
+    "ADR-016": {
+      "gates": "A",
+      "owner_wp": "WP11",
+      "source_line": "2299",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-016"
+    },
+    "ADR-017": {
+      "gates": "A",
+      "owner_wp": "WP12",
+      "source_line": "2300",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-017"
+    },
+    "ADR-018": {
+      "gates": "A",
+      "owner_wp": "WP03",
+      "source_line": "2301",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-018"
+    },
+    "ADR-019": {
+      "gates": "A",
+      "owner_wp": "WP07",
+      "source_line": "2302",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-019"
+    },
+    "ADR-020": {
+      "gates": "A",
+      "owner_wp": "WP09",
+      "source_line": "2303",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-020"
+    },
+    "ADR-021": {
+      "gates": "A",
+      "owner_wp": "WP13",
+      "source_line": "2304",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-021"
+    },
+    "ADR-022": {
+      "gates": "A",
+      "owner_wp": "WP14",
+      "source_line": "2305",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-022"
+    },
+    "ADR-023": {
+      "gates": "A",
+      "owner_wp": "WP01",
+      "source_line": "2306",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-023"
+    },
+    "ADR-024": {
+      "gates": "A",
+      "owner_wp": "WP02",
+      "source_line": "2308",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-024"
+    },
+    "ADR-025": {
+      "gates": "A",
+      "owner_wp": "WP02",
+      "source_line": "2309",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-025"
+    },
+    "ADR-026": {
+      "gates": "A",
+      "owner_wp": "WP02",
+      "source_line": "2310",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-026"
+    },
+    "ADR-027": {
+      "gates": "A",
+      "owner_wp": "WP02",
+      "source_line": "2311",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-027"
+    },
+    "ADR-028": {
+      "gates": "A",
+      "owner_wp": "WP14",
+      "source_line": "2312",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-028"
+    },
+    "ADR-029": {
+      "gates": "A",
+      "owner_wp": "WP14",
+      "source_line": "2313",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-029"
+    },
+    "ADR-030": {
+      "gates": "A",
+      "owner_wp": "WP13",
+      "source_line": "2314",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-ADR-030"
+    },
+    "BP-01": {
+      "gates": "E",
+      "owner_wp": "WP02 WP05 WP06 WP10 WP11",
+      "source_line": "93",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-01"
+    },
+    "BP-02": {
+      "gates": "E",
+      "owner_wp": "WP04 WP06 WP10",
+      "source_line": "94",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-02"
+    },
+    "BP-03": {
+      "gates": "E",
+      "owner_wp": "WP05 WP10 WP11",
+      "source_line": "95",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-03"
+    },
+    "BP-04": {
+      "gates": "E",
+      "owner_wp": "WP07 WP08 WP13",
+      "source_line": "96",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-04"
+    },
+    "BP-05": {
+      "gates": "E",
+      "owner_wp": "WP04 WP07 WP08",
+      "source_line": "97",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-05"
+    },
+    "BP-06": {
+      "gates": "E",
+      "owner_wp": "WP08 WP09 WP13",
+      "source_line": "98",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-06"
+    },
+    "BP-07": {
+      "gates": "E",
+      "owner_wp": "WP04 WP10 WP11 WP12",
+      "source_line": "99",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-07"
+    },
+    "BP-08": {
+      "gates": "E",
+      "owner_wp": "WP02 WP05 WP12 WP14",
+      "source_line": "100",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-08"
+    },
+    "BP-09": {
+      "gates": "E",
+      "owner_wp": "WP03 WP07 WP09 WP13 WP15",
+      "source_line": "101",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-09"
+    },
+    "BP-10": {
+      "gates": "E",
+      "owner_wp": "WP03 WP04 WP06 WP12",
+      "source_line": "102",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-10"
+    },
+    "BP-11": {
+      "gates": "E",
+      "owner_wp": "WP08 WP10 WP11",
+      "source_line": "103",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-11"
+    },
+    "BP-12": {
+      "gates": "E",
+      "owner_wp": "WP09 WP13",
+      "source_line": "104",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-12"
+    },
+    "BP-13": {
+      "gates": "E",
+      "owner_wp": "WP02 WP03 WP12 WP14",
+      "source_line": "105",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-BP-13"
+    },
+    "E01": {
+      "gates": "C",
+      "owner_wp": "WP05",
+      "source_line": "1856",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E01"
+    },
+    "E02": {
+      "gates": "C",
+      "owner_wp": "WP05",
+      "source_line": "1857",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E02"
+    },
+    "E03": {
+      "gates": "C",
+      "owner_wp": "WP05 WP13",
+      "source_line": "1858",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E03"
+    },
+    "E04": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13",
+      "source_line": "1859",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E04"
+    },
+    "E05": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13",
+      "source_line": "1860",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E05"
+    },
+    "E06": {
+      "gates": "C",
+      "owner_wp": "WP06 WP13",
+      "source_line": "1861",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E06"
+    },
+    "E07": {
+      "gates": "C",
+      "owner_wp": "WP05 WP13",
+      "source_line": "1862",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E07"
+    },
+    "E08": {
+      "gates": "C",
+      "owner_wp": "WP05 WP07 WP13",
+      "source_line": "1863",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E08"
+    },
+    "E09": {
+      "gates": "C",
+      "owner_wp": "WP03 WP05 WP13",
+      "source_line": "1864",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E09"
+    },
+    "E10": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13",
+      "source_line": "1865",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E10"
+    },
+    "E11": {
+      "gates": "D",
+      "owner_wp": "WP08 WP09 WP13",
+      "source_line": "1866",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E11"
+    },
+    "E12": {
+      "gates": "E",
+      "owner_wp": "WP10 WP13 WP15",
+      "source_line": "1867",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E12"
+    },
+    "E13": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13",
+      "source_line": "1868",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E13"
+    },
+    "E14": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13",
+      "source_line": "1869",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E14"
+    },
+    "E15": {
+      "gates": "D",
+      "owner_wp": "WP09 WP13",
+      "source_line": "1870",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E15"
+    },
+    "E16": {
+      "gates": "B C D",
+      "owner_wp": "WP04 WP07 WP12",
+      "source_line": "1871",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E16"
+    },
+    "E17": {
+      "gates": "C E",
+      "owner_wp": "WP08 WP11 WP13",
+      "source_line": "1872",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E17"
+    },
+    "E18": {
+      "gates": "C",
+      "owner_wp": "WP03 WP13",
+      "source_line": "1873",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E18"
+    },
+    "E19": {
+      "gates": "B E",
+      "owner_wp": "WP02 WP12",
+      "source_line": "1874",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E19"
+    },
+    "E20": {
+      "gates": "E",
+      "owner_wp": "WP10 WP15",
+      "source_line": "1875",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E20"
+    },
+    "E21": {
+      "gates": "E",
+      "owner_wp": "WP14 WP15",
+      "source_line": "1876",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-E21"
+    },
+    "FR-01": {
+      "gates": "B E",
+      "owner_wp": "WP02 WP14",
+      "source_line": "285",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-01"
+    },
+    "FR-02": {
+      "gates": "B",
+      "owner_wp": "WP02",
+      "source_line": "286",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-02"
+    },
+    "FR-03": {
+      "gates": "B",
+      "owner_wp": "WP05 WP02",
+      "source_line": "287",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-03"
+    },
+    "FR-04": {
+      "gates": "B E",
+      "owner_wp": "WP02 WP10 WP11",
+      "source_line": "288",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-04"
+    },
+    "FR-05": {
+      "gates": "B E",
+      "owner_wp": "WP02 WP10",
+      "source_line": "289",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-05"
+    },
+    "FR-06": {
+      "gates": "C E",
+      "owner_wp": "WP06 WP10",
+      "source_line": "290",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-06"
+    },
+    "FR-07": {
+      "gates": "C E",
+      "owner_wp": "WP06 WP10",
+      "source_line": "291",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-07"
+    },
+    "FR-08": {
+      "gates": "E",
+      "owner_wp": "WP10 WP08",
+      "source_line": "292",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-08"
+    },
+    "FR-09": {
+      "gates": "E",
+      "owner_wp": "WP10 WP12 WP14",
+      "source_line": "293",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-09"
+    },
+    "FR-10": {
+      "gates": "C",
+      "owner_wp": "WP03 WP05",
+      "source_line": "294",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-10"
+    },
+    "FR-11": {
+      "gates": "C",
+      "owner_wp": "WP05",
+      "source_line": "295",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-11"
+    },
+    "FR-12": {
+      "gates": "C",
+      "owner_wp": "WP07 WP05",
+      "source_line": "296",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-12"
+    },
+    "FR-13": {
+      "gates": "C",
+      "owner_wp": "WP06 WP05",
+      "source_line": "297",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-13"
+    },
+    "FR-14": {
+      "gates": "A B",
+      "owner_wp": "WP02 WP05",
+      "source_line": "298",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-14"
+    },
+    "FR-15": {
+      "gates": "C E",
+      "owner_wp": "WP11",
+      "source_line": "299",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-15"
+    },
+    "FR-16": {
+      "gates": "D",
+      "owner_wp": "WP08",
+      "source_line": "300",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-16"
+    },
+    "FR-17": {
+      "gates": "D",
+      "owner_wp": "WP07 WP08",
+      "source_line": "301",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-17"
+    },
+    "FR-18": {
+      "gates": "D",
+      "owner_wp": "WP08",
+      "source_line": "302",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-18"
+    },
+    "FR-19": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "303",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-19"
+    },
+    "FR-20": {
+      "gates": "B D",
+      "owner_wp": "WP08 WP11",
+      "source_line": "304",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-20"
+    },
+    "FR-21": {
+      "gates": "D E",
+      "owner_wp": "WP08 WP04 WP12",
+      "source_line": "305",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-21"
+    },
+    "FR-22": {
+      "gates": "C",
+      "owner_wp": "WP03",
+      "source_line": "306",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-22"
+    },
+    "FR-23": {
+      "gates": "C",
+      "owner_wp": "WP05 WP13",
+      "source_line": "307",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-23"
+    },
+    "FR-24": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13",
+      "source_line": "308",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-24"
+    },
+    "FR-25": {
+      "gates": "C E",
+      "owner_wp": "WP05 WP11 WP14",
+      "source_line": "309",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-25"
+    },
+    "FR-26": {
+      "gates": "E",
+      "owner_wp": "WP14",
+      "source_line": "310",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-26"
+    },
+    "FR-27": {
+      "gates": "A E",
+      "owner_wp": "WP02 WP14 WP15",
+      "source_line": "311",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-27"
+    },
+    "FR-28": {
+      "gates": "C E",
+      "owner_wp": "WP04 WP06",
+      "source_line": "312",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-28"
+    },
+    "FR-29": {
+      "gates": "C E",
+      "owner_wp": "WP06 WP10",
+      "source_line": "313",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-29"
+    },
+    "FR-30": {
+      "gates": "D E",
+      "owner_wp": "WP08 WP14",
+      "source_line": "314",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-30"
+    },
+    "FR-31": {
+      "gates": "D",
+      "owner_wp": "WP08",
+      "source_line": "315",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-31"
+    },
+    "FR-32": {
+      "gates": "D",
+      "owner_wp": "WP08",
+      "source_line": "316",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-32"
+    },
+    "FR-33": {
+      "gates": "D",
+      "owner_wp": "WP07 WP08",
+      "source_line": "317",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-33"
+    },
+    "FR-34": {
+      "gates": "D",
+      "owner_wp": "WP08",
+      "source_line": "318",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-34"
+    },
+    "FR-35": {
+      "gates": "C E",
+      "owner_wp": "WP13 WP15",
+      "source_line": "319",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-35"
+    },
+    "FR-36": {
+      "gates": "B E",
+      "owner_wp": "WP10 WP08",
+      "source_line": "320",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-36"
+    },
+    "FR-37": {
+      "gates": "B",
+      "owner_wp": "WP04",
+      "source_line": "321",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-37"
+    },
+    "FR-38": {
+      "gates": "B C",
+      "owner_wp": "WP04 WP06",
+      "source_line": "322",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-38"
+    },
+    "FR-39": {
+      "gates": "B E",
+      "owner_wp": "WP10 WP02",
+      "source_line": "323",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-39"
+    },
+    "FR-40": {
+      "gates": "E",
+      "owner_wp": "WP10 WP08",
+      "source_line": "324",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-40"
+    },
+    "FR-41": {
+      "gates": "B",
+      "owner_wp": "WP11 WP02 WP08",
+      "source_line": "325",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-41"
+    },
+    "FR-42": {
+      "gates": "B D",
+      "owner_wp": "WP08 WP11",
+      "source_line": "326",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-42"
+    },
+    "FR-43": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "327",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-43"
+    },
+    "FR-44": {
+      "gates": "B D E",
+      "owner_wp": "WP04 WP12",
+      "source_line": "328",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-44"
+    },
+    "FR-45": {
+      "gates": "B E",
+      "owner_wp": "WP02 WP12",
+      "source_line": "329",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-45"
+    },
+    "FR-46": {
+      "gates": "C",
+      "owner_wp": "WP03 WP13",
+      "source_line": "330",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-46"
+    },
+    "FR-47": {
+      "gates": "C D",
+      "owner_wp": "WP07 WP09 WP13",
+      "source_line": "331",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-47"
+    },
+    "FR-48": {
+      "gates": "E",
+      "owner_wp": "WP14 WP13",
+      "source_line": "332",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-48"
+    },
+    "FR-49": {
+      "gates": "E",
+      "owner_wp": "WP15 WP02",
+      "source_line": "333",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-FR-49"
+    },
+    "NFR-01": {
+      "gates": "E",
+      "owner_wp": "WP05 WP14",
+      "source_line": "955",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-01"
+    },
+    "NFR-02": {
+      "gates": "B",
+      "owner_wp": "WP04",
+      "source_line": "956",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-02"
+    },
+    "NFR-03": {
+      "gates": "B C",
+      "owner_wp": "WP04 WP06",
+      "source_line": "957",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-03"
+    },
+    "NFR-04": {
+      "gates": "C E",
+      "owner_wp": "WP05 WP11 WP13",
+      "source_line": "958",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-04"
+    },
+    "NFR-05": {
+      "gates": "C",
+      "owner_wp": "WP05 WP13",
+      "source_line": "959",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-05"
+    },
+    "NFR-06": {
+      "gates": "D",
+      "owner_wp": "WP08 WP09",
+      "source_line": "960",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-06"
+    },
+    "NFR-07": {
+      "gates": "E",
+      "owner_wp": "WP14",
+      "source_line": "961",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-07"
+    },
+    "NFR-08": {
+      "gates": "B",
+      "owner_wp": "WP02 WP12",
+      "source_line": "962",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-08"
+    },
+    "NFR-09": {
+      "gates": "B E",
+      "owner_wp": "WP03 WP04 WP12",
+      "source_line": "963",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-09"
+    },
+    "NFR-10": {
+      "gates": "E",
+      "owner_wp": "WP12 WP14",
+      "source_line": "964",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-10"
+    },
+    "NFR-11": {
+      "gates": "D E",
+      "owner_wp": "WP03 WP07 WP08 WP14",
+      "source_line": "965",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-11"
+    },
+    "NFR-12": {
+      "gates": "E",
+      "owner_wp": "WP10 WP15",
+      "source_line": "966",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-12"
+    },
+    "NFR-13": {
+      "gates": "A D E",
+      "owner_wp": "WP04 WP09 WP14",
+      "source_line": "967",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-13"
+    },
+    "NFR-14": {
+      "gates": "C D E",
+      "owner_wp": "WP07 WP09 WP13",
+      "source_line": "968",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-14"
+    },
+    "NFR-15": {
+      "gates": "C",
+      "owner_wp": "WP03 WP05 WP13",
+      "source_line": "969",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-15"
+    },
+    "NFR-16": {
+      "gates": "E",
+      "owner_wp": "WP02 WP10 WP14",
+      "source_line": "970",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-16"
+    },
+    "NFR-17": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "971",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-17"
+    },
+    "NFR-18": {
+      "gates": "D E",
+      "owner_wp": "WP08 WP10 WP11",
+      "source_line": "972",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-18"
+    },
+    "NFR-19": {
+      "gates": "B E",
+      "owner_wp": "WP12",
+      "source_line": "973",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-19"
+    },
+    "NFR-20": {
+      "gates": "A E",
+      "owner_wp": "WP02 WP14 WP15",
+      "source_line": "974",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-20"
+    },
+    "NFR-21": {
+      "gates": "A E",
+      "owner_wp": "WP03 WP04 WP09 WP12",
+      "source_line": "975",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-21"
+    },
+    "NFR-22": {
+      "gates": "E",
+      "owner_wp": "WP14",
+      "source_line": "976",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-NFR-22"
+    },
+    "QA-A01": {
+      "gates": "E",
+      "owner_wp": "WP01 WP13 WP15",
+      "source_line": "2330",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-A01"
+    },
+    "QA-A02": {
+      "gates": "E",
+      "owner_wp": "WP05 WP10",
+      "source_line": "2331",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-A02"
+    },
+    "QA-A03": {
+      "gates": "D E",
+      "owner_wp": "WP08 WP14",
+      "source_line": "2332",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-A03"
+    },
+    "QA-A04": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13",
+      "source_line": "2333",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-A04"
+    },
+    "QA-A05": {
+      "gates": "E",
+      "owner_wp": "WP01 WP15",
+      "source_line": "2334",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-A05"
+    },
+    "QA-A06": {
+      "gates": "E",
+      "owner_wp": "WP13",
+      "source_line": "2335",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-A06"
+    },
+    "QA-B01": {
+      "gates": "C",
+      "owner_wp": "WP03 WP04",
+      "source_line": "2343",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B01"
+    },
+    "QA-B02": {
+      "gates": "B",
+      "owner_wp": "WP04",
+      "source_line": "2344",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B02"
+    },
+    "QA-B03": {
+      "gates": "B E",
+      "owner_wp": "WP03 WP04 WP12",
+      "source_line": "2345",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B03"
+    },
+    "QA-B04": {
+      "gates": "B",
+      "owner_wp": "WP04",
+      "source_line": "2346",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B04"
+    },
+    "QA-B05": {
+      "gates": "E",
+      "owner_wp": "WP03 WP04 WP09 WP12",
+      "source_line": "2347",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B05"
+    },
+    "QA-B06": {
+      "gates": "B E",
+      "owner_wp": "WP12",
+      "source_line": "2348",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B06"
+    },
+    "QA-B07": {
+      "gates": "C",
+      "owner_wp": "WP03",
+      "source_line": "2349",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B07"
+    },
+    "QA-B08": {
+      "gates": "C",
+      "owner_wp": "WP03 WP13",
+      "source_line": "2350",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B08"
+    },
+    "QA-B09": {
+      "gates": "C",
+      "owner_wp": "WP06 WP13",
+      "source_line": "2351",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B09"
+    },
+    "QA-B10": {
+      "gates": "C",
+      "owner_wp": "WP03 WP13",
+      "source_line": "2352",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-B10"
+    },
+    "QA-C01": {
+      "gates": "C",
+      "owner_wp": "WP05 WP13",
+      "source_line": "2360",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C01"
+    },
+    "QA-C02": {
+      "gates": "C",
+      "owner_wp": "WP05 WP07 WP13",
+      "source_line": "2361",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C02"
+    },
+    "QA-C03": {
+      "gates": "C E",
+      "owner_wp": "WP05 WP11 WP13",
+      "source_line": "2362",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C03"
+    },
+    "QA-C04": {
+      "gates": "C D",
+      "owner_wp": "WP07 WP12",
+      "source_line": "2363",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C04"
+    },
+    "QA-C05": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "2364",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C05"
+    },
+    "QA-C06": {
+      "gates": "C",
+      "owner_wp": "WP03 WP07 WP13",
+      "source_line": "2365",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C06"
+    },
+    "QA-C07": {
+      "gates": "D",
+      "owner_wp": "WP05 WP09",
+      "source_line": "2366",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C07"
+    },
+    "QA-C08": {
+      "gates": "C E",
+      "owner_wp": "WP05 WP11",
+      "source_line": "2367",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C08"
+    },
+    "QA-C09": {
+      "gates": "C",
+      "owner_wp": "WP05 WP06 WP13",
+      "source_line": "2368",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C09"
+    },
+    "QA-C10": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13 WP14",
+      "source_line": "2369",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-C10"
+    },
+    "QA-D01": {
+      "gates": "B",
+      "owner_wp": "WP02 WP04 WP12",
+      "source_line": "2377",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D01"
+    },
+    "QA-D02": {
+      "gates": "B",
+      "owner_wp": "WP02",
+      "source_line": "2378",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D02"
+    },
+    "QA-D03": {
+      "gates": "B",
+      "owner_wp": "WP03 WP12",
+      "source_line": "2379",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D03"
+    },
+    "QA-D04": {
+      "gates": "B E",
+      "owner_wp": "WP02 WP10",
+      "source_line": "2380",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D04"
+    },
+    "QA-D05": {
+      "gates": "B",
+      "owner_wp": "WP02 WP11",
+      "source_line": "2381",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D05"
+    },
+    "QA-D06": {
+      "gates": "A E",
+      "owner_wp": "WP04 WP14",
+      "source_line": "2382",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D06"
+    },
+    "QA-D07": {
+      "gates": "E",
+      "owner_wp": "WP05 WP14",
+      "source_line": "2383",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D07"
+    },
+    "QA-D08": {
+      "gates": "D E",
+      "owner_wp": "WP07 WP12",
+      "source_line": "2384",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D08"
+    },
+    "QA-D09": {
+      "gates": "C E",
+      "owner_wp": "WP05 WP11",
+      "source_line": "2385",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D09"
+    },
+    "QA-D10": {
+      "gates": "B",
+      "owner_wp": "WP12",
+      "source_line": "2386",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-D10"
+    },
+    "QA-E01": {
+      "gates": "D",
+      "owner_wp": "WP06 WP09",
+      "source_line": "2394",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E01"
+    },
+    "QA-E02": {
+      "gates": "D",
+      "owner_wp": "WP09 WP14",
+      "source_line": "2395",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E02"
+    },
+    "QA-E03": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "2396",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E03"
+    },
+    "QA-E04": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "2397",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E04"
+    },
+    "QA-E05": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "2398",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E05"
+    },
+    "QA-E06": {
+      "gates": "D E",
+      "owner_wp": "WP09 WP14",
+      "source_line": "2399",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E06"
+    },
+    "QA-E07": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "2400",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E07"
+    },
+    "QA-E08": {
+      "gates": "D E",
+      "owner_wp": "WP08 WP15",
+      "source_line": "2401",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E08"
+    },
+    "QA-E09": {
+      "gates": "D E",
+      "owner_wp": "WP09 WP14",
+      "source_line": "2402",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E09"
+    },
+    "QA-E10": {
+      "gates": "D",
+      "owner_wp": "WP09 WP11 WP13",
+      "source_line": "2403",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-E10"
+    },
+    "QA-F01": {
+      "gates": "E",
+      "owner_wp": "WP10 WP15",
+      "source_line": "2411",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F01"
+    },
+    "QA-F02": {
+      "gates": "E",
+      "owner_wp": "WP10",
+      "source_line": "2412",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F02"
+    },
+    "QA-F03": {
+      "gates": "E",
+      "owner_wp": "WP10",
+      "source_line": "2413",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F03"
+    },
+    "QA-F04": {
+      "gates": "B E",
+      "owner_wp": "WP10 WP11",
+      "source_line": "2414",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F04"
+    },
+    "QA-F05": {
+      "gates": "E",
+      "owner_wp": "WP02 WP10",
+      "source_line": "2415",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F05"
+    },
+    "QA-F06": {
+      "gates": "E",
+      "owner_wp": "WP10 WP15",
+      "source_line": "2416",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F06"
+    },
+    "QA-F07": {
+      "gates": "E",
+      "owner_wp": "WP10",
+      "source_line": "2417",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F07"
+    },
+    "QA-F08": {
+      "gates": "D E",
+      "owner_wp": "WP08 WP09",
+      "source_line": "2418",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F08"
+    },
+    "QA-F09": {
+      "gates": "E",
+      "owner_wp": "WP10 WP14",
+      "source_line": "2419",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F09"
+    },
+    "QA-F10": {
+      "gates": "E",
+      "owner_wp": "WP13 WP15",
+      "source_line": "2420",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-F10"
+    },
+    "QA-G01": {
+      "gates": "D E",
+      "owner_wp": "WP08 WP13",
+      "source_line": "2428",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-G01"
+    },
+    "QA-G02": {
+      "gates": "E",
+      "owner_wp": "WP09 WP14",
+      "source_line": "2429",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-G02"
+    },
+    "QA-G03": {
+      "gates": "D",
+      "owner_wp": "WP07 WP08",
+      "source_line": "2430",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-G03"
+    },
+    "QA-G04": {
+      "gates": "D",
+      "owner_wp": "WP09 WP13",
+      "source_line": "2431",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-G04"
+    },
+    "QA-G05": {
+      "gates": "E",
+      "owner_wp": "WP03 WP14",
+      "source_line": "2432",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-G05"
+    },
+    "QA-G06": {
+      "gates": "E",
+      "owner_wp": "WP14",
+      "source_line": "2433",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-G06"
+    },
+    "QA-G07": {
+      "gates": "E",
+      "owner_wp": "WP14 WP15",
+      "source_line": "2434",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-G07"
+    },
+    "QA-G08": {
+      "gates": "C",
+      "owner_wp": "WP07 WP13",
+      "source_line": "2435",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-G08"
+    },
+    "QA-H01": {
+      "gates": "C",
+      "owner_wp": "WP03 WP13",
+      "source_line": "2443",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H01"
+    },
+    "QA-H02": {
+      "gates": "C",
+      "owner_wp": "WP13",
+      "source_line": "2444",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H02"
+    },
+    "QA-H03": {
+      "gates": "C",
+      "owner_wp": "WP13",
+      "source_line": "2445",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H03"
+    },
+    "QA-H04": {
+      "gates": "D",
+      "owner_wp": "WP09 WP13",
+      "source_line": "2446",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H04"
+    },
+    "QA-H05": {
+      "gates": "D",
+      "owner_wp": "WP09 WP13",
+      "source_line": "2447",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H05"
+    },
+    "QA-H06": {
+      "gates": "C E",
+      "owner_wp": "WP13 WP15",
+      "source_line": "2448",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H06"
+    },
+    "QA-H07": {
+      "gates": "E",
+      "owner_wp": "WP13",
+      "source_line": "2449",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H07"
+    },
+    "QA-H08": {
+      "gates": "C",
+      "owner_wp": "WP13",
+      "source_line": "2450",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H08"
+    },
+    "QA-H09": {
+      "gates": "E",
+      "owner_wp": "WP15",
+      "source_line": "2451",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H09"
+    },
+    "QA-H10": {
+      "gates": "C",
+      "owner_wp": "WP13",
+      "source_line": "2452",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-H10"
+    },
+    "QA-I01": {
+      "gates": "B",
+      "owner_wp": "WP04 WP05",
+      "source_line": "2458",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I01"
+    },
+    "QA-I02": {
+      "gates": "B C",
+      "owner_wp": "WP04 WP06",
+      "source_line": "2459",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I02"
+    },
+    "QA-I03": {
+      "gates": "B",
+      "owner_wp": "WP02 WP10",
+      "source_line": "2460",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I03"
+    },
+    "QA-I04": {
+      "gates": "B",
+      "owner_wp": "WP11",
+      "source_line": "2461",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I04"
+    },
+    "QA-I05": {
+      "gates": "E",
+      "owner_wp": "WP10 WP12",
+      "source_line": "2462",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I05"
+    },
+    "QA-I06": {
+      "gates": "B E",
+      "owner_wp": "WP03 WP04 WP12",
+      "source_line": "2463",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I06"
+    },
+    "QA-I07": {
+      "gates": "B E",
+      "owner_wp": "WP02 WP14",
+      "source_line": "2464",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I07"
+    },
+    "QA-I08": {
+      "gates": "E",
+      "owner_wp": "WP01 WP15",
+      "source_line": "2465",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I08"
+    },
+    "QA-I09": {
+      "gates": "D",
+      "owner_wp": "WP09 WP13",
+      "source_line": "2466",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I09"
+    },
+    "QA-I10": {
+      "gates": "E",
+      "owner_wp": "WP13 WP15",
+      "source_line": "2467",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-QA-I10"
+    },
+    "RC-T01": {
+      "gates": "A B",
+      "owner_wp": "WP02 WP05",
+      "source_line": "2572",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T01"
+    },
+    "RC-T02": {
+      "gates": "B",
+      "owner_wp": "WP02 WP12",
+      "source_line": "2573",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T02"
+    },
+    "RC-T03": {
+      "gates": "A B",
+      "owner_wp": "WP02 WP10",
+      "source_line": "2574",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T03"
+    },
+    "RC-T04": {
+      "gates": "A D E",
+      "owner_wp": "WP04 WP09 WP14",
+      "source_line": "2575",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T04"
+    },
+    "RC-T05": {
+      "gates": "A B",
+      "owner_wp": "WP02 WP08 WP11 WP12",
+      "source_line": "2576",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T05"
+    },
+    "RC-T06": {
+      "gates": "A E",
+      "owner_wp": "WP03 WP04 WP09 WP12 WP14",
+      "source_line": "2577",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T06"
+    },
+    "RC-T07": {
+      "gates": "A",
+      "owner_wp": "WP02 WP10",
+      "source_line": "2578",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T07"
+    },
+    "RC-T08": {
+      "gates": "A B",
+      "owner_wp": "WP02 WP03 WP12",
+      "source_line": "2579",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T08"
+    },
+    "RC-T09": {
+      "gates": "A B",
+      "owner_wp": "WP08",
+      "source_line": "2580",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T09"
+    },
+    "RC-T10": {
+      "gates": "D",
+      "owner_wp": "WP09",
+      "source_line": "2581",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T10"
+    },
+    "RC-T11": {
+      "gates": "E",
+      "owner_wp": "WP14",
+      "source_line": "2582",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T11"
+    },
+    "RC-T12": {
+      "gates": "E",
+      "owner_wp": "WP14",
+      "source_line": "2583",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T12"
+    },
+    "RC-T13": {
+      "gates": "B",
+      "owner_wp": "WP02 WP10 WP11",
+      "source_line": "2584",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T13"
+    },
+    "RC-T14": {
+      "gates": "C E",
+      "owner_wp": "WP13 WP14",
+      "source_line": "2585",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T14"
+    },
+    "RC-T15": {
+      "gates": "D E",
+      "owner_wp": "WP09 WP13 WP15",
+      "source_line": "2586",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T15"
+    },
+    "RC-T16": {
+      "gates": "E",
+      "owner_wp": "WP13 WP15",
+      "source_line": "2587",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T16"
+    },
+    "RC-T17": {
+      "gates": "A",
+      "owner_wp": "WP02",
+      "source_line": "2588",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T17"
+    },
+    "RC-T18": {
+      "gates": "A",
+      "owner_wp": "WP01 WP14",
+      "source_line": "2589",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "RC-T18"
+    },
+    "UI-01": {
+      "gates": "E",
+      "owner_wp": "WP08 WP10",
+      "source_line": "657",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-01"
+    },
+    "UI-02": {
+      "gates": "E",
+      "owner_wp": "WP08",
+      "source_line": "658",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-02"
+    },
+    "UI-03": {
+      "gates": "E",
+      "owner_wp": "WP08",
+      "source_line": "659",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-03"
+    },
+    "UI-04": {
+      "gates": "E",
+      "owner_wp": "WP08",
+      "source_line": "660",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-04"
+    },
+    "UI-05": {
+      "gates": "E",
+      "owner_wp": "WP08 WP10",
+      "source_line": "661",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-05"
+    },
+    "UI-06": {
+      "gates": "E",
+      "owner_wp": "WP08 WP09",
+      "source_line": "662",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-06"
+    },
+    "UI-07": {
+      "gates": "E",
+      "owner_wp": "WP07 WP08",
+      "source_line": "663",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-07"
+    },
+    "UI-08": {
+      "gates": "E",
+      "owner_wp": "WP07 WP08",
+      "source_line": "664",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-08"
+    },
+    "UI-09": {
+      "gates": "E",
+      "owner_wp": "WP05 WP08",
+      "source_line": "665",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-09"
+    },
+    "UI-10": {
+      "gates": "E",
+      "owner_wp": "WP08 WP10",
+      "source_line": "666",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-10"
+    },
+    "UI-11": {
+      "gates": "E",
+      "owner_wp": "WP08 WP10 WP15",
+      "source_line": "667",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-11"
+    },
+    "UI-12": {
+      "gates": "E",
+      "owner_wp": "WP08 WP10",
+      "source_line": "668",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-12"
+    },
+    "UI-13": {
+      "gates": "E",
+      "owner_wp": "WP08 WP11",
+      "source_line": "669",
+      "source_version": "DESIGN v2",
+      "test_id": "T-UI-13"
+    },
+    "WF-01": {
+      "gates": "E",
+      "owner_wp": "WP06 WP10",
+      "source_line": "130",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-01"
+    },
+    "WF-02": {
+      "gates": "E",
+      "owner_wp": "WP02 WP10 WP11",
+      "source_line": "145",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-02"
+    },
+    "WF-03": {
+      "gates": "E",
+      "owner_wp": "WP08",
+      "source_line": "156",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-03"
+    },
+    "WF-04": {
+      "gates": "E",
+      "owner_wp": "WP08 WP11",
+      "source_line": "169",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-04"
+    },
+    "WF-05": {
+      "gates": "E",
+      "owner_wp": "WP08 WP10 WP12",
+      "source_line": "182",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-05"
+    },
+    "WF-06": {
+      "gates": "E",
+      "owner_wp": "WP11 WP13 WP15",
+      "source_line": "189",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-06"
+    },
+    "WF-07": {
+      "gates": "E",
+      "owner_wp": "WP02 WP10",
+      "source_line": "203",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-07"
+    },
+    "WF-08": {
+      "gates": "E",
+      "owner_wp": "WP08 WP10",
+      "source_line": "207",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-08"
+    },
+    "WF-09": {
+      "gates": "E",
+      "owner_wp": "WP04 WP12",
+      "source_line": "211",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-09"
+    },
+    "WF-10": {
+      "gates": "E",
+      "owner_wp": "WP08 WP09",
+      "source_line": "215",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WF-10"
+    },
+    "WP01": {
+      "gates": "A",
+      "owner_wp": "WP01",
+      "source_line": "403",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP01"
+    },
+    "WP02": {
+      "gates": "A B",
+      "owner_wp": "WP02",
+      "source_line": "404",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP02"
+    },
+    "WP03": {
+      "gates": "A B C E",
+      "owner_wp": "WP03",
+      "source_line": "405",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP03"
+    },
+    "WP04": {
+      "gates": "A B E",
+      "owner_wp": "WP04",
+      "source_line": "406",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP04"
+    },
+    "WP05": {
+      "gates": "A B C",
+      "owner_wp": "WP05",
+      "source_line": "407",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP05"
+    },
+    "WP06": {
+      "gates": "C D",
+      "owner_wp": "WP06",
+      "source_line": "408",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP06"
+    },
+    "WP07": {
+      "gates": "C D",
+      "owner_wp": "WP07",
+      "source_line": "409",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP07"
+    },
+    "WP08": {
+      "gates": "A B D",
+      "owner_wp": "WP08",
+      "source_line": "410",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP08"
+    },
+    "WP09": {
+      "gates": "A D",
+      "owner_wp": "WP09",
+      "source_line": "411",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP09"
+    },
+    "WP10": {
+      "gates": "B E",
+      "owner_wp": "WP10",
+      "source_line": "412",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP10"
+    },
+    "WP11": {
+      "gates": "A B C D",
+      "owner_wp": "WP11",
+      "source_line": "413",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP11"
+    },
+    "WP12": {
+      "gates": "A B D E",
+      "owner_wp": "WP12",
+      "source_line": "414",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP12"
+    },
+    "WP13": {
+      "gates": "A C D E",
+      "owner_wp": "WP13",
+      "source_line": "415",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP13"
+    },
+    "WP14": {
+      "gates": "A D E",
+      "owner_wp": "WP14",
+      "source_line": "416",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP14"
+    },
+    "WP15": {
+      "gates": "E",
+      "owner_wp": "WP15",
+      "source_line": "417",
+      "source_version": "SPEC v1.3.1",
+      "test_id": "T-WP15"
+    }
+  },
+  "source_commit": "d2925a8f983418a8912963da99f33e9630e3e1d5",
+  "spec_sha256": "1bf2c204ace201711e007eef5984c829f36cf1a6cf8c2e400dff5718256b01d7"
+}

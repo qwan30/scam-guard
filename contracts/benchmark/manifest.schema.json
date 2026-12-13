@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "stochastic": {
+        "const": true
+      }
+    }
+  },
+  "properties": {
+    "arrival_pattern": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "cache_protocol": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "case_pack_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "commit": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "comparison": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "concurrent_mix": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "confidence_method": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "cost_price_snapshot": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "cpu": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "cpu_cores": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "currency": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "dataset_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "db_settings": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "deadlines": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "denominator_definition": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "dependency_lock": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "disk": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "effect_margin": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "eligible": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "evidence_distribution": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "faults": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "feature": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "frozen_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "gpu": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "graph_size": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "image_digest": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "include_errors": {
+      "const": true
+    },
+    "inclusion_rule": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "index_sizes": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "label_horizon": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "maturity_cutoff": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "measurement_seconds": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "missingness": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "model": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "network": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "ni_margin": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "operating_point": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "os": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "owner": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "partitions": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "payload_distribution": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "policy": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "population": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "primary_endpoint": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "profile": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "prompt": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "ram_mb": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "ramp": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "retention_replay": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "reviewer": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "rubric_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "runtime": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "split_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "stochastic": {
+      "type": "boolean"
+    },
+    "study_plan_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "subgroup_guardrails": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "table_sizes": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "timeouts": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "tool": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "tool_budget": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "topology": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "treatment": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "tuning_budget": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "warmup_seconds": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "arrival_pattern",
+    "cache_protocol",
+    "case_pack_hash",
+    "commit",
+    "comparison",
+    "concurrent_mix",
+    "confidence_method",
+    "cost_price_snapshot",
+    "cpu",
+    "cpu_cores",
+    "currency",
+    "dataset_hash",
+    "db_settings",
+    "deadlines",
+    "denominator_definition",
+    "dependency_lock",
+    "disk",
+    "effect_margin",
+    "eligible",
+    "evidence_distribution",
+    "faults",
+    "feature",
+    "frozen_at",
+    "gpu",
+    "graph_size",
+    "image_digest",
+    "include_errors",
+    "inclusion_rule",
+    "index_sizes",
+    "label_horizon",
+    "maturity_cutoff",
+    "measurement_seconds",
+    "missingness",
+    "model",
+    "network",
+    "ni_margin",
+    "operating_point",
+    "os",
+    "owner",
+    "partitions",
+    "payload_distribution",
+    "policy",
+    "population",
+    "primary_endpoint",
+    "profile",
+    "prompt",
+    "ram_mb",
+    "ramp",
+    "retention_replay",
+    "reviewer",
+    "rubric_hash",
+    "runtime",
+    "seeds",
+    "split_hash",
+    "stochastic",
+    "study_plan_hash",
+    "subgroup_guardrails",
+    "table_sizes",
+    "timeouts",
+    "tool",
+    "tool_budget",
+    "topology",
+    "treatment",
+    "tuning_budget",
+    "warmup_seconds"
+  ],
+  "then": {
+    "properties": {
+      "seeds": {
+        "minItems": 5
+      }
+    }
+  },
+  "type": "object"
+}

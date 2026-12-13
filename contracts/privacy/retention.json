@@ -1,0 +1,122 @@
+{
+  "agent": {
+    "action": "DELETE",
+    "artifacts": [
+      "brief",
+      "checkpoint",
+      "prompt",
+      "trace",
+      "export",
+      "provider"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "min(30d,source)"
+  },
+  "backup": {
+    "action": "BACKUP_PENDING",
+    "artifacts": [
+      "backup",
+      "snapshot",
+      "replica"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "7d"
+  },
+  "extraction": {
+    "action": "DELETE",
+    "artifacts": [
+      "ocr",
+      "spans",
+      "results"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "30d"
+  },
+  "financial": {
+    "action": "RETAIN_MINIMAL",
+    "artifacts": [
+      "posting",
+      "receipt",
+      "authorization",
+      "operation",
+      "reconciliation"
+    ],
+    "owner": "WP12",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "ledger"
+  },
+  "nonfinancial": {
+    "action": "RETAIN_MINIMAL",
+    "artifacts": [
+      "audit",
+      "reports",
+      "appeals",
+      "incidents",
+      "reasons"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "90d"
+  },
+  "projection": {
+    "action": "REBUILD",
+    "artifacts": [
+      "graph",
+      "features",
+      "snapshots"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "source"
+  },
+  "raw": {
+    "action": "DELETE",
+    "artifacts": [
+      "objects",
+      "versions",
+      "quarantine",
+      "temp"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "7d"
+  },
+  "retrieval": {
+    "action": "DELETE",
+    "artifacts": [
+      "fts",
+      "vectors",
+      "chunks",
+      "cache"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "source"
+  },
+  "training": {
+    "action": "INVALIDATE",
+    "artifacts": [
+      "parquet",
+      "labels",
+      "dataset",
+      "model"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "30d evidence or synthetic reset"
+  },
+  "transport": {
+    "action": "INVALIDATE",
+    "artifacts": [
+      "outbox",
+      "kafka",
+      "dlq"
+    ],
+    "owner": "WP14",
+    "proof": "scoped lookup, checksum and journal watermark",
+    "retention": "7d or financial replay horizon"
+  }
+}

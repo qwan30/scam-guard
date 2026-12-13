@@ -1,0 +1,14 @@
+{
+  "Assessment": {
+    "host_intent_ref":"host_demo_1", "payer_ref":"payer_a", "recipient_ref":"recipient_b",
+    "amount_minor":1500000, "currency":"VND", "as_of":"2026-12-01T08:00:00Z"
+  },
+  "PartnerDecision": {
+    "assessment_id":"shadow_1", "operational_status":"OK", "action":"WARN",
+    "expires_at":"2026-12-01T08:02:00Z", "reason_categories":["PAYEE"]
+  },
+  "Outcome": {
+    "client_reference":"outcome_demo_1", "assessment_id":"shadow_1", "observed_at":"2026-12-01T08:03:00Z",
+    "source_version":1, "result":"CANCELLED"
+  }
+}

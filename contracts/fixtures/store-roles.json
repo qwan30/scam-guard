@@ -1,0 +1,926 @@
+{
+  "backup": {
+    "control": "isolated restore behind journal and reconciliation",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "scoped",
+        "resume": "deny",
+        "write": "deny"
+      }
+    }
+  },
+  "checkpoint": {
+    "control": "tenant/case/run/snapshot/revision scope verified again",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "scoped",
+        "write": "scoped"
+      }
+    }
+  },
+  "export": {
+    "control": "reauthorize generation and delivery",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "scoped",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  },
+  "kafka": {
+    "control": "authenticated producer, key and payload tenant must agree",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  },
+  "logs": {
+    "control": "restricted sanitized pseudonym only",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  },
+  "neo4j": {
+    "control": "tenant filter every path and endpoint before expansion",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  },
+  "objects": {
+    "control": "scoped upload and gateway read per revision",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  },
+  "postgres": {
+    "control": "tenant scoped PK/FK, forced RLS, SET LOCAL and reset",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  },
+  "redis": {
+    "control": "tenant/resource/purpose/version/epoch, no wildcard",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  },
+  "registry": {
+    "control": "approved version and allowed tenant",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  },
+  "replay": {
+    "control": "isolated credential and namespace, no live effects",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "scoped",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      }
+    }
+  },
+  "retrieval": {
+    "control": "prefilter before ranking or deny",
+    "direct_access": {
+      "ADMIN": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "ANALYST": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "CONSUMER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "LAB_OPERATOR": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "PARTNER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "REVIEWER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_APPROVER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "RISK_ENGINEER": {
+        "export": "deny",
+        "read": "deny",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "deny"
+      },
+      "SERVICE_IDENTITY": {
+        "export": "deny",
+        "read": "scoped",
+        "replay": "deny",
+        "restore": "deny",
+        "resume": "deny",
+        "write": "scoped"
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "MALFORMED_REQUEST": {
+    "status": 400,
+    "category": "BUSINESS_VALIDATION",
+    "retryable": false,
+    "recovery": "CORRECT_REQUEST"
+  },
+  "IDEMPOTENCY_KEY_REQUIRED": {
+    "status": 400,
+    "category": "BUSINESS_VALIDATION",
+    "retryable": false,
+    "recovery": "CORRECT_REQUEST"
+  },
+  "AUTHENTICATION_REQUIRED": {
+    "status": 401,
+    "category": "AUTHORIZATION_FAILURE",
+    "retryable": false,
+    "recovery": "AUTHENTICATE"
+  },
+  "FORBIDDEN": {
+    "status": 403,
+    "category": "AUTHORIZATION_FAILURE",
+    "retryable": false,
+    "recovery": "STOP"
+  },
+  "RESOURCE_NOT_FOUND": {
+    "status": 404,
+    "category": "AUTHORIZATION_FAILURE",
+    "retryable": false,
+    "recovery": "STOP"
+  },
+  "IDEMPOTENCY_CONFLICT": {
+    "status": 409,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "recovery": "REFRESH"
+  },
+  "STATE_CONFLICT": {
+    "status": 409,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "recovery": "REFRESH"
+  },
+  "REEVALUATION_REQUIRED": {
+    "status": 409,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "recovery": "REFRESH"
+  },
+  "CLIENT_REFERENCE_CONFLICT": {
+    "status": 409,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "recovery": "REFRESH"
+  },
+  "OPERATION_IN_PROGRESS": {
+    "status": 409,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": true,
+    "recovery": "POLL_SAME_OPERATION"
+  },
+  "IDEMPOTENCY_REPLAY_EXPIRED": {
+    "status": 410,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "recovery": "LOOK_UP_ORIGINAL"
+  },
+  "RESOURCE_EXPIRED": {
+    "status": 410,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "recovery": "LOOK_UP_ORIGINAL"
+  },
+  "VERSION_CONFLICT": {
+    "status": 412,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "recovery": "REFRESH"
+  },
+  "PRECONDITION_REQUIRED": {
+    "status": 428,
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "recovery": "REFRESH"
+  },
+  "INVALID_AMOUNT": {
+    "status": 422,
+    "category": "BUSINESS_VALIDATION",
+    "retryable": false,
+    "recovery": "CORRECT_REQUEST"
+  },
+  "INVALID_RECIPIENT": {
+    "status": 422,
+    "category": "BUSINESS_VALIDATION",
+    "retryable": false,
+    "recovery": "CORRECT_REQUEST"
+  },
+  "INSUFFICIENT_FUNDS": {
+    "status": 422,
+    "category": "BUSINESS_VALIDATION",
+    "retryable": false,
+    "recovery": "CORRECT_REQUEST"
+  },
+  "INSUFFICIENT_FUNDS_AFTER_REVIEW": {
+    "status": 422,
+    "category": "BUSINESS_VALIDATION",
+    "retryable": false,
+    "recovery": "CORRECT_REQUEST"
+  },
+  "CONTROL_INCOMPLETE": {
+    "status": 422,
+    "category": "BUSINESS_VALIDATION",
+    "retryable": false,
+    "recovery": "CORRECT_REQUEST"
+  },
+  "QUOTA_EXCEEDED": {
+    "status": 429,
+    "category": "QUOTA",
+    "retryable": true,
+    "recovery": "BACKOFF_SAME_KEY"
+  },
+  "DEPENDENCY_UNAVAILABLE": {
+    "status": 503,
+    "category": "OPERATIONAL_FAILURE",
+    "retryable": true,
+    "recovery": "GET_BEFORE_RETRY"
+  },
+  "OUTCOME_UNKNOWN": {
+    "status": 503,
+    "category": "OPERATIONAL_FAILURE",
+    "retryable": true,
+    "recovery": "GET_BEFORE_RETRY"
+  },
+  "LEDGER_RECONCILIATION_REQUIRED": {
+    "status": 503,
+    "category": "OPERATIONAL_FAILURE",
+    "retryable": false,
+    "recovery": "RECONCILE"
+  },
+  "INTERNAL_ERROR": {
+    "status": 500,
+    "category": "OPERATIONAL_FAILURE",
+    "retryable": false,
+    "recovery": "CHECK_STATUS"
+  }
+}

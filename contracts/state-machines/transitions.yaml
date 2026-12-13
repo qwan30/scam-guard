@@ -1,0 +1,5654 @@
+agent_registry.activate:
+  aggregate: agent_registry
+  command: activate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: agents.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - approved_digest
+  - compatible
+  from:
+  - APPROVED
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: ACTIVE
+agent_registry.approve:
+  aggregate: agent_registry
+  command: approve
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: agents.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - distinct_approver
+  from:
+  - SHADOW
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: APPROVED
+agent_registry.draft:
+  aggregate: agent_registry
+  command: draft
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: agents.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - '-'
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_ENGINEER
+  success: 201
+  to: DRAFT
+agent_registry.evaluate:
+  aggregate: agent_registry
+  command: evaluate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: agents.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - DRAFT
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EVALUATED
+agent_registry.retire:
+  aggregate: agent_registry
+  command: retire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: agents.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - APPROVED
+  - ACTIVE
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: RETIRED
+agent_registry.rollback:
+  aggregate: agent_registry
+  command: rollback
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: agents.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - approved_digest
+  - compatible
+  from:
+  - ACTIVE
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: ROLLED_BACK
+agent_registry.shadow:
+  aggregate: agent_registry
+  command: shadow
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: agents.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - EVALUATED
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: SHADOW
+appeal.assign:
+  aggregate: appeal
+  command: assign
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: appeals.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - SUBMITTED
+  guard: G18
+  locks:
+  - appeal
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: ASSIGNED
+appeal.inconclusive:
+  aggregate: appeal
+  command: inconclusive
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: appeals.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - UNDER_REVIEW
+  guard: G18
+  locks:
+  - appeal
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: INCONCLUSIVE
+appeal.notify:
+  aggregate: appeal
+  command: notify
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: appeals.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - UPHELD
+  - OVERTURNED
+  - INCONCLUSIVE
+  guard: G18
+  locks:
+  - appeal
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: NOTIFIED
+appeal.overturn:
+  aggregate: appeal
+  command: overturn
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: appeals.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - UNDER_REVIEW
+  guard: G18
+  locks:
+  - appeal
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: OVERTURNED
+appeal.review:
+  aggregate: appeal
+  command: review
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: appeals.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - ASSIGNED
+  guard: G18
+  locks:
+  - appeal
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: UNDER_REVIEW
+appeal.submit:
+  aggregate: appeal
+  command: submit
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: appeals.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - '-'
+  guard: G18
+  locks:
+  - appeal
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 201
+  to: SUBMITTED
+appeal.uphold:
+  aggregate: appeal
+  command: uphold
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: appeals.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - UNDER_REVIEW
+  guard: G18
+  locks:
+  - appeal
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: UPHELD
+assessment.create:
+  aggregate: assessment
+  command: create
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: assessment.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - assessment
+  order: A1.5a
+  replay: R
+  roles:
+  - PARTNER
+  success: 201
+  to: ADVISORY
+benchmark.cancel:
+  aggregate: benchmark
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: benchmark.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - benchmark
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANCELLED
+benchmark.enqueue:
+  aggregate: benchmark
+  command: enqueue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: benchmark.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - benchmark
+  order: A1.5a
+  replay: R
+  roles:
+  - LAB_OPERATOR
+  success: 202
+  to: QUEUED
+benchmark.fail:
+  aggregate: benchmark
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: benchmark.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - benchmark
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+benchmark.finish:
+  aggregate: benchmark
+  command: finish
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: benchmark.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  guard: G20
+  locks:
+  - authority
+  - benchmark
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+benchmark.retry:
+  aggregate: benchmark
+  command: retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: benchmark.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - FAILED
+  guard: G20
+  locks:
+  - authority
+  - benchmark
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: QUEUED
+benchmark.start:
+  aggregate: benchmark
+  command: start
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: benchmark.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - benchmark
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RUNNING
+case.assign:
+  aggregate: case
+  command: assign
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - OPEN
+  - REOPENED
+  - ASSIGNED
+  - INVESTIGATING
+  guard: G08
+  locks:
+  - case
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  - SERVICE_IDENTITY
+  success: 200
+  to: ASSIGNED
+case.begin:
+  aggregate: case
+  command: begin
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - ASSIGNED
+  guard: G08
+  locks:
+  - case
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: INVESTIGATING
+case.dismiss:
+  aggregate: case
+  command: dismiss
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - REVIEW_PENDING
+  guard: G08
+  locks:
+  - case
+  - review
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: DISMISSED
+case.inconclusive:
+  aggregate: case
+  command: inconclusive
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - REVIEW_PENDING
+  guard: G08
+  locks:
+  - case
+  - review
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: INCONCLUSIVE
+case.open:
+  aggregate: case
+  command: open
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - '-'
+  guard: G08
+  locks:
+  - case
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 201
+  to: OPEN
+case.reopen:
+  aggregate: case
+  command: reopen
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - new_evidence
+  - distinct_approver
+  from:
+  - RESOLVED
+  - DISMISSED
+  - INCONCLUSIVE
+  guard: G09
+  locks:
+  - case
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: REOPENED
+case.request_more:
+  aggregate: case
+  command: request_more
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - REVIEW_PENDING
+  guard: G08
+  locks:
+  - case
+  - review
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: INVESTIGATING
+case.resolve:
+  aggregate: case
+  command: resolve
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - REVIEW_PENDING
+  guard: G08
+  locks:
+  - case
+  - review
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: RESOLVED
+case.revise_members_or_evidence:
+  aggregate: case
+  command: revise_members_or_evidence
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - OPEN
+  - ASSIGNED
+  - INVESTIGATING
+  - REOPENED
+  guard: G08
+  locks:
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: '='
+case.submit_review:
+  aggregate: case
+  command: submit_review
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: cases.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - INVESTIGATING
+  guard: G08
+  locks:
+  - case
+  - review
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: REVIEW_PENDING
+consent.grant:
+  aggregate: consent
+  command: grant
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: consent.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - consent
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 201
+  to: ACTIVE
+consent.withdraw:
+  aggregate: consent
+  command: withdraw
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: consent.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - ACTIVE
+  guard: G11
+  locks:
+  - authority
+  - consent
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: WITHDRAWN
+correction.analyze:
+  aggregate: correction
+  command: analyze
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - QUARANTINED
+  guard: G14
+  locks:
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: IMPACT_ANALYSIS
+correction.apply:
+  aggregate: correction
+  command: apply
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  - distinct_approver
+  from:
+  - IMPACT_ANALYSIS
+  guard: G14
+  locks:
+  - authority
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: CORRECTED
+correction.close:
+  aggregate: correction
+  command: close
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  - complete_lineage
+  - watermarks
+  from:
+  - VALIDATED
+  guard: G14
+  locks:
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CLOSED
+correction.detect:
+  aggregate: correction
+  command: detect
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - '-'
+  guard: G14
+  locks:
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - ADMIN
+  success: 201
+  to: DETECTED
+correction.escalate:
+  aggregate: correction
+  command: escalate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - DETECTED
+  - QUARANTINED
+  - IMPACT_ANALYSIS
+  - CORRECTED
+  - PROPAGATING
+  - VALIDATED
+  guard: G14
+  locks:
+  - authority
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: UNRESOLVED
+correction.propagate:
+  aggregate: correction
+  command: propagate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - CORRECTED
+  guard: G14
+  locks:
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: PROPAGATING
+correction.quarantine:
+  aggregate: correction
+  command: quarantine
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - DETECTED
+  guard: G14
+  locks:
+  - authority
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: QUARANTINED
+correction.resume:
+  aggregate: correction
+  command: resume
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - UNRESOLVED
+  guard: G14
+  locks:
+  - authority
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: IMPACT_ANALYSIS
+correction.validate:
+  aggregate: correction
+  command: validate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: corrections.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - PROPAGATING
+  guard: G14
+  locks:
+  - correction
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: VALIDATED
+deletion_request.block:
+  aggregate: deletion_request
+  command: block
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - RECEIVED
+  - ACCESS_REVOKED
+  - ENUMERATING
+  - PURGING
+  - VERIFYING
+  - COMPLETED_ONLINE
+  guard: G11
+  locks:
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: BLOCKED
+deletion_request.complete:
+  aggregate: deletion_request
+  command: complete
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  - online_verified
+  - backup_expired
+  from:
+  - COMPLETED_ONLINE
+  guard: G11
+  locks:
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+deletion_request.enumerate:
+  aggregate: deletion_request
+  command: enumerate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - ACCESS_REVOKED
+  guard: G11
+  locks:
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: ENUMERATING
+deletion_request.online_complete:
+  aggregate: deletion_request
+  command: online_complete
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  - online_verified
+  from:
+  - VERIFYING
+  guard: G11
+  locks:
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED_ONLINE
+deletion_request.partial:
+  aggregate: deletion_request
+  command: partial
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - ACCESS_REVOKED
+  - ENUMERATING
+  - PURGING
+  - VERIFYING
+  - COMPLETED_ONLINE
+  guard: G11
+  locks:
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: PARTIAL
+deletion_request.purge:
+  aggregate: deletion_request
+  command: purge
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - ENUMERATING
+  guard: G11
+  locks:
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: PURGING
+deletion_request.receive:
+  aggregate: deletion_request
+  command: receive
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - '-'
+  guard: G11
+  locks:
+  - authority
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 202
+  to: RECEIVED
+deletion_request.resume:
+  aggregate: deletion_request
+  command: resume
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - PARTIAL
+  - BLOCKED
+  guard: G11
+  locks:
+  - authority
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: ENUMERATING
+deletion_request.revoke_access:
+  aggregate: deletion_request
+  command: revoke_access
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - RECEIVED
+  guard: G11
+  locks:
+  - authority
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: ACCESS_REVOKED
+deletion_request.verify:
+  aggregate: deletion_request
+  command: verify
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: deletion.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - PURGING
+  guard: G11
+  locks:
+  - deletion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: VERIFYING
+evidence.complete_upload:
+  aggregate: evidence
+  command: complete_upload
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.submitted.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - INITIATED
+  guard: G10
+  locks:
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 202
+  to: UPLOADED
+evidence.delete_or_expire:
+  aggregate: evidence
+  command: delete_or_expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.status.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - INITIATED
+  - UPLOADED
+  - QUARANTINED
+  - PROCESSING
+  - READY
+  - REJECTED
+  - FAILED
+  guard: G11
+  locks:
+  - authority
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  - SERVICE_IDENTITY
+  success: 202
+  to: DELETED
+evidence.fail:
+  aggregate: evidence
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - UPLOADED
+  - QUARANTINED
+  - PROCESSING
+  guard: G10
+  locks:
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+evidence.initiate:
+  aggregate: evidence
+  command: initiate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - '-'
+  guard: G10
+  locks:
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 201
+  to: INITIATED
+evidence.quarantine:
+  aggregate: evidence
+  command: quarantine
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - UPLOADED
+  guard: G10
+  locks:
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: QUARANTINED
+evidence.ready:
+  aggregate: evidence
+  command: ready
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.ready.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - PROCESSING
+  guard: G10
+  locks:
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: READY
+evidence.reject:
+  aggregate: evidence
+  command: reject
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - UPLOADED
+  - QUARANTINED
+  - PROCESSING
+  guard: G10
+  locks:
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: REJECTED
+evidence.retry:
+  aggregate: evidence
+  command: retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - FAILED
+  guard: G10
+  locks:
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: QUARANTINED
+evidence.scan_clean:
+  aggregate: evidence
+  command: scan_clean
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - QUARANTINED
+  guard: G10
+  locks:
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: PROCESSING
+evidence_binding.candidate:
+  aggregate: evidence_binding
+  command: candidate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - UNLINKED
+  - UNAVAILABLE
+  guard: G10
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANDIDATE
+evidence_binding.conflict:
+  aggregate: evidence_binding
+  command: conflict
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - CANDIDATE
+  - MATCHED_CONTEXT
+  - VERIFIED_BINDING
+  guard: G14
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CONFLICTING
+evidence_binding.create:
+  aggregate: evidence_binding
+  command: create
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - '-'
+  guard: G10
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 201
+  to: UNLINKED
+evidence_binding.expire:
+  aggregate: evidence_binding
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - deadline_reached
+  from:
+  - UNLINKED
+  - CANDIDATE
+  - MATCHED_CONTEXT
+  - VERIFIED_BINDING
+  - MISMATCH
+  - CONFLICTING
+  - UNAVAILABLE
+  guard: G07
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+evidence_binding.match_context:
+  aggregate: evidence_binding
+  command: match_context
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - CANDIDATE
+  guard: G10
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: MATCHED_CONTEXT
+evidence_binding.mismatch:
+  aggregate: evidence_binding
+  command: mismatch
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - CANDIDATE
+  - MATCHED_CONTEXT
+  guard: G10
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: MISMATCH
+evidence_binding.revoke:
+  aggregate: evidence_binding
+  command: revoke
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - retention_policy
+  - access_fence
+  from:
+  - UNLINKED
+  - CANDIDATE
+  - MATCHED_CONTEXT
+  - VERIFIED_BINDING
+  - MISMATCH
+  - CONFLICTING
+  - UNAVAILABLE
+  guard: G11
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: REVOKED
+evidence_binding.unavailable:
+  aggregate: evidence_binding
+  command: unavailable
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - no_post
+  - failure_recorded
+  from:
+  - UNLINKED
+  - CANDIDATE
+  - MATCHED_CONTEXT
+  guard: G19
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: UNAVAILABLE
+evidence_binding.verify:
+  aggregate: evidence_binding
+  command: verify
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  - exact_intent
+  - owner_epoch
+  from:
+  - MATCHED_CONTEXT
+  guard: G10
+  locks:
+  - authority
+  - intent
+  - evidence
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: VERIFIED_BINDING
+evidence_request.cancel:
+  aggregate: evidence_request
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.requests.status.v1
+  facts:
+  - owner
+  - purpose
+  - request_revision
+  from:
+  - OPEN
+  guard: G16
+  locks:
+  - request
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: CANCELLED
+evidence_request.decline:
+  aggregate: evidence_request
+  command: decline
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.requests.status.v1
+  facts:
+  - owner
+  - purpose
+  - request_revision
+  from:
+  - OPEN
+  guard: G16
+  locks:
+  - request
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: DECLINED
+evidence_request.expire:
+  aggregate: evidence_request
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.requests.status.v1
+  facts:
+  - owner
+  - purpose
+  - request_revision
+  from:
+  - OPEN
+  guard: G16
+  locks:
+  - request
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+evidence_request.fulfill:
+  aggregate: evidence_request
+  command: fulfill
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.requests.status.v1
+  facts:
+  - owner
+  - purpose
+  - request_revision
+  from:
+  - OPEN
+  guard: G16
+  locks:
+  - request
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: FULFILLED
+evidence_request.request:
+  aggregate: evidence_request
+  command: request
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.requests.status.v1
+  facts:
+  - owner
+  - purpose
+  - request_revision
+  from:
+  - '-'
+  guard: G16
+  locks:
+  - case
+  - request
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 201
+  to: OPEN
+experiment.cancel:
+  aggregate: experiment
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: experiment.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - experiment
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANCELLED
+experiment.enqueue:
+  aggregate: experiment
+  command: enqueue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: experiment.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - experiment
+  order: A1.5a
+  replay: R
+  roles:
+  - LAB_OPERATOR
+  success: 202
+  to: QUEUED
+experiment.fail:
+  aggregate: experiment
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: experiment.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - experiment
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+experiment.finish:
+  aggregate: experiment
+  command: finish
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: experiment.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  guard: G20
+  locks:
+  - authority
+  - experiment
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+experiment.retry:
+  aggregate: experiment
+  command: retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: experiment.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - FAILED
+  guard: G20
+  locks:
+  - authority
+  - experiment
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: QUEUED
+experiment.start:
+  aggregate: experiment
+  command: start
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: experiment.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - experiment
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RUNNING
+export.cancel:
+  aggregate: export
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: export.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - export
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANCELLED
+export.enqueue:
+  aggregate: export
+  command: enqueue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: export.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - export
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 202
+  to: QUEUED
+export.fail:
+  aggregate: export
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: export.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - export
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+export.finish:
+  aggregate: export
+  command: finish
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: export.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  guard: G20
+  locks:
+  - authority
+  - export
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+export.retry:
+  aggregate: export
+  command: retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: export.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - FAILED
+  guard: G20
+  locks:
+  - authority
+  - export
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: QUEUED
+export.start:
+  aggregate: export
+  command: start
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: export.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - export
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RUNNING
+finding.invalidate:
+  aggregate: finding
+  command: invalidate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: finding.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - REVIEWED
+  - VERIFIED
+  guard: G14
+  locks:
+  - authority
+  - finding
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: STALE
+finding.publish:
+  aggregate: finding
+  command: publish
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: finding.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  from:
+  - '-'
+  guard: G17
+  locks:
+  - authority
+  - finding
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: VERIFIED
+finding.review:
+  aggregate: finding
+  command: review
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: finding.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - VERIFIED
+  guard: G08
+  locks:
+  - authority
+  - finding
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: REVIEWED
+group.create:
+  aggregate: group
+  command: create
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: group.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - '-'
+  guard: G08
+  locks:
+  - authority
+  - group
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 201
+  to: ACTIVE
+group.revise:
+  aggregate: group
+  command: revise
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: group.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - ACTIVE
+  guard: G08
+  locks:
+  - authority
+  - group
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: '='
+identity_link.expire:
+  aggregate: identity_link
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: identity_link.status.v1
+  facts:
+  - deadline_reached
+  from:
+  - CANDIDATE
+  - VERIFIED
+  guard: G07
+  locks:
+  - authority
+  - identity_link
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+identity_link.propose:
+  aggregate: identity_link
+  command: propose
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: identity_link.status.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - '-'
+  guard: G12
+  locks:
+  - authority
+  - identity_link
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANDIDATE
+identity_link.revoke:
+  aggregate: identity_link
+  command: revoke
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: identity_link.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - CANDIDATE
+  - VERIFIED
+  guard: G14
+  locks:
+  - authority
+  - identity_link
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: REVOKED
+identity_link.verify:
+  aggregate: identity_link
+  command: verify
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: identity_link.status.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - CANDIDATE
+  guard: G12
+  locks:
+  - authority
+  - identity_link
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: VERIFIED
+incident.close:
+  aggregate: incident
+  command: close
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: incidents.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - OUTCOME_READY
+  guard: G18
+  locks:
+  - incident
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CLOSED
+incident.investigate:
+  aggregate: incident
+  command: investigate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: incidents.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - TRIAGED
+  - ACTION_REQUIRED
+  guard: G18
+  locks:
+  - incident
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: INVESTIGATING
+incident.record_outcome:
+  aggregate: incident
+  command: record_outcome
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: incidents.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - INVESTIGATING
+  - ACTION_REQUIRED
+  guard: G18
+  locks:
+  - incident
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: OUTCOME_READY
+incident.reopen:
+  aggregate: incident
+  command: reopen
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: incidents.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - CLOSED
+  guard: G18
+  locks:
+  - incident
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: INVESTIGATING
+incident.request_action:
+  aggregate: incident
+  command: request_action
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: incidents.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - INVESTIGATING
+  guard: G18
+  locks:
+  - incident
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: ACTION_REQUIRED
+incident.submit:
+  aggregate: incident
+  command: submit
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: incidents.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - '-'
+  guard: G18
+  locks:
+  - incident
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 201
+  to: RECEIVED
+incident.triage:
+  aggregate: incident
+  command: triage
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: incidents.status.v1
+  facts:
+  - owner_or_reviewer
+  - reference
+  - independent_when_required
+  from:
+  - RECEIVED
+  guard: G18
+  locks:
+  - incident
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: TRIAGED
+ingestion.cancel:
+  aggregate: ingestion
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: ingestion.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - ingestion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANCELLED
+ingestion.enqueue:
+  aggregate: ingestion
+  command: enqueue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: ingestion.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - ingestion
+  order: A1.5a
+  replay: R
+  roles:
+  - LAB_OPERATOR
+  success: 202
+  to: QUEUED
+ingestion.fail:
+  aggregate: ingestion
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: ingestion.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - ingestion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+ingestion.finish:
+  aggregate: ingestion
+  command: finish
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: ingestion.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  guard: G20
+  locks:
+  - authority
+  - ingestion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+ingestion.retry:
+  aggregate: ingestion
+  command: retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: ingestion.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - FAILED
+  guard: G20
+  locks:
+  - authority
+  - ingestion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: QUEUED
+ingestion.start:
+  aggregate: ingestion
+  command: start
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: ingestion.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - ingestion
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RUNNING
+integration_client.create:
+  aggregate: integration_client
+  command: create
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: integration_client.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - integration_client
+  order: A1.5a
+  replay: R
+  roles:
+  - ADMIN
+  success: 201
+  to: ACTIVE
+integration_client.revoke:
+  aggregate: integration_client
+  command: revoke
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: integration_client.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - ACTIVE
+  guard: G14
+  locks:
+  - authority
+  - integration_client
+  order: A1.5a
+  replay: R
+  roles:
+  - ADMIN
+  success: 200
+  to: REVOKED
+integration_client.rotate:
+  aggregate: integration_client
+  command: rotate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: integration_client.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - ACTIVE
+  guard: G20
+  locks:
+  - authority
+  - integration_client
+  order: A1.5a
+  replay: R
+  roles:
+  - ADMIN
+  success: 200
+  to: '='
+intervention.complete:
+  aggregate: intervention
+  command: complete
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: intervention.status.v1
+  facts:
+  - lease
+  - envelope
+  - epochs
+  - controls
+  - deadline
+  from:
+  - PENDING
+  guard: G03
+  locks:
+  - authority
+  - intervention
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+intervention.expire:
+  aggregate: intervention
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: intervention.status.v1
+  facts:
+  - deadline_reached
+  from:
+  - PENDING
+  guard: G07
+  locks:
+  - authority
+  - intervention
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+intervention.open:
+  aggregate: intervention
+  command: open
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: intervention.status.v1
+  facts:
+  - lease
+  - envelope
+  - epochs
+  - controls
+  - deadline
+  from:
+  - '-'
+  guard: G03
+  locks:
+  - authority
+  - intervention
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: PENDING
+intervention.revoke:
+  aggregate: intervention
+  command: revoke
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: intervention.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - PENDING
+  - COMPLETED
+  guard: G14
+  locks:
+  - authority
+  - intervention
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: REVOKED
+investigation_run.abstain:
+  aggregate: investigation_run
+  command: abstain
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  from:
+  - SNAPSHOT_READY
+  - PLANNED
+  - RUNNING
+  - VERIFYING
+  guard: G17
+  locks:
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: ABSTAINED
+investigation_run.cancel:
+  aggregate: investigation_run
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - cancel_predicate
+  from:
+  - QUEUED
+  - SNAPSHOT_READY
+  - PLANNED
+  - RUNNING
+  - VERIFYING
+  guard: G17
+  locks:
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANCELLED
+investigation_run.complete:
+  aggregate: investigation_run
+  command: complete
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  - verified
+  from:
+  - VERIFYING
+  guard: G17
+  locks:
+  - case
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+investigation_run.enqueue:
+  aggregate: investigation_run
+  command: enqueue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  from:
+  - '-'
+  guard: G17
+  locks:
+  - case
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 202
+  to: QUEUED
+investigation_run.fail:
+  aggregate: investigation_run
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - fail_predicate
+  from:
+  - QUEUED
+  - SNAPSHOT_READY
+  - PLANNED
+  - RUNNING
+  - VERIFYING
+  guard: G17
+  locks:
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+investigation_run.plan:
+  aggregate: investigation_run
+  command: plan
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  from:
+  - SNAPSHOT_READY
+  guard: G17
+  locks:
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: PLANNED
+investigation_run.publish_partial:
+  aggregate: investigation_run
+  command: publish_partial
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  - verified
+  from:
+  - VERIFYING
+  guard: G17
+  locks:
+  - case
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: PARTIAL
+investigation_run.snapshot:
+  aggregate: investigation_run
+  command: snapshot
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  from:
+  - QUEUED
+  guard: G17
+  locks:
+  - case
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: SNAPSHOT_READY
+investigation_run.stale:
+  aggregate: investigation_run
+  command: stale
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - stale_predicate
+  from:
+  - QUEUED
+  - SNAPSHOT_READY
+  - PLANNED
+  - RUNNING
+  - VERIFYING
+  guard: G17
+  locks:
+  - authority
+  - case
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: STALE
+investigation_run.start:
+  aggregate: investigation_run
+  command: start
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  from:
+  - PLANNED
+  guard: G17
+  locks:
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RUNNING
+investigation_run.timeout:
+  aggregate: investigation_run
+  command: timeout
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - timeout_predicate
+  from:
+  - QUEUED
+  - SNAPSHOT_READY
+  - PLANNED
+  - RUNNING
+  - VERIFYING
+  guard: G17
+  locks:
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: TIMED_OUT
+investigation_run.verify:
+  aggregate: investigation_run
+  command: verify
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: investigations.status.v1
+  facts:
+  - lease
+  - scope
+  - snapshot
+  - budget
+  - deadline
+  from:
+  - RUNNING
+  guard: G17
+  locks:
+  - case
+  - run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: VERIFYING
+membership.add:
+  aggregate: membership
+  command: add
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: membership.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - '-'
+  guard: G08
+  locks:
+  - authority
+  - membership
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 201
+  to: ACTIVE
+membership.remove:
+  aggregate: membership
+  command: remove
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: membership.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - ACTIVE
+  guard: G08
+  locks:
+  - authority
+  - membership
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: REMOVED
+model.activate:
+  aggregate: model
+  command: activate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.activated.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - approved_digest
+  - compatible
+  from:
+  - CANARY
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: ACTIVE
+model.approve:
+  aggregate: model
+  command: approve
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - distinct_approver
+  from:
+  - SHADOW
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: APPROVED
+model.canary:
+  aggregate: model
+  command: canary
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - approved_digest
+  - compatible
+  from:
+  - APPROVED
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: CANARY
+model.evaluate:
+  aggregate: model
+  command: evaluate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - TRAINED
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EVALUATED
+model.register:
+  aggregate: model
+  command: register
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - EVALUATED
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 201
+  to: REGISTERED
+model.retire:
+  aggregate: model
+  command: retire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - REGISTERED
+  - SHADOW
+  - APPROVED
+  - CANARY
+  - ACTIVE
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: RETIRED
+model.rollback:
+  aggregate: model
+  command: rollback
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.activated.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - approved_digest
+  - compatible
+  from:
+  - ACTIVE
+  - CANARY
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: ROLLED_BACK
+model.shadow:
+  aggregate: model
+  command: shadow
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - REGISTERED
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: SHADOW
+model.train:
+  aggregate: model
+  command: train
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: models.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - '-'
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_ENGINEER
+  success: 201
+  to: TRAINED
+notification.ack:
+  aggregate: notification
+  command: ack
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: notifications.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - PENDING
+  - DELIVERED
+  - FAILED
+  guard: G20
+  locks:
+  - notification
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: '='
+notification.deliver:
+  aggregate: notification
+  command: deliver
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: notifications.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - PENDING
+  guard: G20
+  locks:
+  - notification
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: DELIVERED
+notification.enqueue:
+  aggregate: notification
+  command: enqueue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: notifications.requested.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - notification
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: PENDING
+notification.fail:
+  aggregate: notification
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: notifications.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - PENDING
+  guard: G20
+  locks:
+  - notification
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+notification.retry:
+  aggregate: notification
+  command: retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: notifications.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - FAILED
+  guard: G20
+  locks:
+  - notification
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: PENDING
+outcome.adjudicate:
+  aggregate: outcome
+  command: adjudicate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: outcome.status.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - UNVERIFIED
+  guard: G12
+  locks:
+  - authority
+  - outcome
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: ADJUDICATED
+outcome.submit:
+  aggregate: outcome
+  command: submit
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: outcome.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - outcome
+  order: A1.5a
+  replay: R
+  roles:
+  - PARTNER
+  success: 201
+  to: UNVERIFIED
+policy.activate:
+  aggregate: policy
+  command: activate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: policies.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - approved_digest
+  - compatible
+  from:
+  - APPROVED
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: ACTIVE
+policy.approve:
+  aggregate: policy
+  command: approve
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: policies.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - distinct_approver
+  from:
+  - SHADOW
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: APPROVED
+policy.draft:
+  aggregate: policy
+  command: draft
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: policies.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - '-'
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_ENGINEER
+  success: 201
+  to: DRAFT
+policy.evaluate:
+  aggregate: policy
+  command: evaluate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: policies.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - DRAFT
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_ENGINEER
+  success: 200
+  to: EVALUATED
+policy.retire:
+  aggregate: policy
+  command: retire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: policies.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - APPROVED
+  - ACTIVE
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: RETIRED
+policy.rollback:
+  aggregate: policy
+  command: rollback
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: policies.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  - approved_digest
+  - compatible
+  from:
+  - ACTIVE
+  guard: G13
+  locks:
+  - authority
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - RISK_APPROVER
+  success: 200
+  to: ROLLED_BACK
+policy.shadow:
+  aggregate: policy
+  command: shadow
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: policies.status.v1
+  facts:
+  - checksum_match
+  - prerequisites
+  from:
+  - EVALUATED
+  guard: G13
+  locks:
+  - registry
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: SHADOW
+recipient_verification.request:
+  aggregate: recipient_verification
+  command: request
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: recipient_verification.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - recipient_verification
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 201
+  to: RECORDED
+reconciliation.approve:
+  aggregate: reconciliation
+  command: approve
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation.status.v1
+  facts:
+  - scope
+  - evidence
+  - distinct_approver
+  from:
+  - RESOLUTION_PROPOSED
+  guard: G15
+  locks:
+  - exception
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: APPROVED
+reconciliation.escalate:
+  aggregate: reconciliation
+  command: escalate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation.status.v1
+  facts:
+  - scope
+  - evidence
+  from:
+  - OPEN
+  - INVESTIGATING
+  - RESOLUTION_PROPOSED
+  - APPROVED
+  guard: G15
+  locks:
+  - exception
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: UNRESOLVED
+reconciliation.investigate:
+  aggregate: reconciliation
+  command: investigate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation.status.v1
+  facts:
+  - scope
+  - evidence
+  from:
+  - OPEN
+  - UNRESOLVED
+  guard: G15
+  locks:
+  - exception
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: INVESTIGATING
+reconciliation.open:
+  aggregate: reconciliation
+  command: open
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation.exception.v1
+  facts:
+  - scope
+  - evidence
+  from:
+  - '-'
+  guard: G15
+  locks:
+  - exception
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 201
+  to: OPEN
+reconciliation.propose:
+  aggregate: reconciliation
+  command: propose
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation.status.v1
+  facts:
+  - scope
+  - evidence
+  from:
+  - INVESTIGATING
+  guard: G15
+  locks:
+  - exception
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: RESOLUTION_PROPOSED
+reconciliation.validate_reconciled:
+  aggregate: reconciliation
+  command: validate_reconciled
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation.status.v1
+  facts:
+  - scope
+  - evidence
+  - known_outcome
+  - balanced
+  from:
+  - APPROVED
+  guard: G15
+  locks:
+  - exception
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RECONCILED
+reconciliation_run.cancel:
+  aggregate: reconciliation_run
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation_run.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - reconciliation_run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANCELLED
+reconciliation_run.enqueue:
+  aggregate: reconciliation_run
+  command: enqueue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation_run.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - reconciliation_run
+  order: A1.5a
+  replay: R
+  roles:
+  - ADMIN
+  success: 202
+  to: QUEUED
+reconciliation_run.fail:
+  aggregate: reconciliation_run
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation_run.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - reconciliation_run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+reconciliation_run.finish:
+  aggregate: reconciliation_run
+  command: finish
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation_run.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  guard: G20
+  locks:
+  - authority
+  - reconciliation_run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+reconciliation_run.retry:
+  aggregate: reconciliation_run
+  command: retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation_run.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - FAILED
+  guard: G20
+  locks:
+  - authority
+  - reconciliation_run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: QUEUED
+reconciliation_run.start:
+  aggregate: reconciliation_run
+  command: start
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reconciliation_run.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - reconciliation_run
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RUNNING
+report.inconclusive:
+  aggregate: report
+  command: inconclusive
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reports.status.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - TRIAGED
+  guard: G12
+  locks:
+  - report
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: INCONCLUSIVE
+report.reject:
+  aggregate: report
+  command: reject
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reports.status.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - TRIAGED
+  guard: G12
+  locks:
+  - report
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: REJECTED
+report.revoke:
+  aggregate: report
+  command: revoke
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reports.status.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - RECEIVED
+  - TRIAGED
+  - VERIFIED
+  - REJECTED
+  - INCONCLUSIVE
+  guard: G12
+  locks:
+  - authority
+  - report
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: REVOKED
+report.submit:
+  aggregate: report
+  command: submit
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reports.status.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - '-'
+  guard: G12
+  locks:
+  - report
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 201
+  to: RECEIVED
+report.triage:
+  aggregate: report
+  command: triage
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reports.status.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - RECEIVED
+  guard: G12
+  locks:
+  - report
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: TRIAGED
+report.verify:
+  aggregate: report
+  command: verify
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reports.status.v1
+  facts:
+  - report_scope
+  - provenance
+  - independent_review
+  from:
+  - TRIAGED
+  guard: G12
+  locks:
+  - authority
+  - report
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: VERIFIED
+review_grant.consume:
+  aggregate: review_grant
+  command: consume
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - owner
+  - exact_intent
+  - epochs
+  - controls
+  - confirmed
+  - deadline
+  - nonce
+  - funds
+  - ledger
+  - grant
+  from:
+  - ISSUED
+  guard: G04
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CONSUMED
+review_grant.expire:
+  aggregate: review_grant
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - deadline_reached
+  from:
+  - ISSUED
+  guard: G07
+  locks:
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+review_grant.issue:
+  aggregate: review_grant
+  command: issue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - distinct_approver
+  - held
+  - exact_intent
+  - waivable
+  - deadline
+  from:
+  - '-'
+  guard: G05
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 201
+  to: ISSUED
+review_grant.revoke:
+  aggregate: review_grant
+  command: revoke
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - ISSUED
+  guard: G14
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: REVOKED
+review_request.approve:
+  aggregate: review_request
+  command: approve
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  - distinct_approver
+  - exact_intent
+  - deadline
+  from:
+  - PROPOSED
+  guard: G08
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: APPROVED
+review_request.cancel:
+  aggregate: review_request
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - cancel_authority
+  - unposted
+  from:
+  - OPEN
+  - PROPOSED
+  - APPROVED
+  guard: G06
+  locks:
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANCELLED
+review_request.consume:
+  aggregate: review_request
+  command: consume
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - owner
+  - exact_intent
+  - epochs
+  - controls
+  - confirmed
+  - deadline
+  - nonce
+  - funds
+  - ledger
+  - grant
+  from:
+  - APPROVED
+  guard: G04
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CONSUMED
+review_request.expire:
+  aggregate: review_request
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - deadline_reached
+  from:
+  - OPEN
+  - PROPOSED
+  - APPROVED
+  guard: G07
+  locks:
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+review_request.open:
+  aggregate: review_request
+  command: open
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - '-'
+  guard: G08
+  locks:
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  - SERVICE_IDENTITY
+  success: 201
+  to: OPEN
+review_request.propose:
+  aggregate: review_request
+  command: propose
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - OPEN
+  guard: G08
+  locks:
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - ANALYST
+  success: 200
+  to: PROPOSED
+review_request.reject_proposal:
+  aggregate: review_request
+  command: reject_proposal
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  from:
+  - PROPOSED
+  guard: G08
+  locks:
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: REJECTED
+review_request.revoke:
+  aggregate: review_request
+  command: revoke
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: reviews.status.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - APPROVED
+  guard: G14
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: REVOKED
+risk.evaluate:
+  aggregate: risk
+  command: evaluate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - risk
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: ASSESSED
+risk_tag.expire:
+  aggregate: risk_tag
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.tag.changed.v1
+  facts:
+  - deadline_reached
+  from:
+  - CANDIDATE
+  - VERIFIED
+  guard: G07
+  locks:
+  - authority
+  - risk_tag
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+risk_tag.propose:
+  aggregate: risk_tag
+  command: propose
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.tag.changed.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - '-'
+  guard: G12
+  locks:
+  - authority
+  - risk_tag
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANDIDATE
+risk_tag.revoke:
+  aggregate: risk_tag
+  command: revoke
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.tag.changed.v1
+  facts:
+  - source_revision
+  - reason
+  - authority_fence
+  from:
+  - CANDIDATE
+  - VERIFIED
+  guard: G14
+  locks:
+  - authority
+  - risk_tag
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: REVOKED
+risk_tag.verify:
+  aggregate: risk_tag
+  command: verify
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.tag.changed.v1
+  facts:
+  - report_scope
+  - provenance
+  from:
+  - CANDIDATE
+  guard: G12
+  locks:
+  - authority
+  - risk_tag
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: VERIFIED
+scam_check.cancel:
+  aggregate: scam_check
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scamchecks.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - QUEUED
+  - PROCESSING
+  guard: G20
+  locks:
+  - job
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: CANCELLED
+scam_check.expire:
+  aggregate: scam_check
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scamchecks.status.v1
+  facts:
+  - deadline_reached
+  from:
+  - QUEUED
+  - PROCESSING
+  - READY
+  guard: G07
+  locks:
+  - job
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+scam_check.fail:
+  aggregate: scam_check
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scamchecks.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - QUEUED
+  - PROCESSING
+  guard: G10
+  locks:
+  - job
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+scam_check.ready:
+  aggregate: scam_check
+  command: ready
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scamchecks.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - PROCESSING
+  guard: G10
+  locks:
+  - job
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: READY
+scam_check.start:
+  aggregate: scam_check
+  command: start
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scamchecks.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - QUEUED
+  guard: G10
+  locks:
+  - job
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: PROCESSING
+scam_check.submit:
+  aggregate: scam_check
+  command: submit
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scamchecks.status.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  from:
+  - '-'
+  guard: G10
+  locks:
+  - job
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 202
+  to: QUEUED
+scenario.cancel:
+  aggregate: scenario
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scenario.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - scenario
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: CANCELLED
+scenario.enqueue:
+  aggregate: scenario
+  command: enqueue
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scenario.status.v1
+  facts:
+  - scope
+  - dedup
+  from:
+  - '-'
+  guard: G20
+  locks:
+  - authority
+  - scenario
+  order: A1.5a
+  replay: R
+  roles:
+  - LAB_OPERATOR
+  success: 202
+  to: QUEUED
+scenario.fail:
+  aggregate: scenario
+  command: fail
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scenario.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - scenario
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: FAILED
+scenario.finish:
+  aggregate: scenario
+  command: finish
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scenario.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - RUNNING
+  guard: G20
+  locks:
+  - authority
+  - scenario
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: COMPLETED
+scenario.retry:
+  aggregate: scenario
+  command: retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scenario.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - FAILED
+  guard: G20
+  locks:
+  - authority
+  - scenario
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: QUEUED
+scenario.start:
+  aggregate: scenario
+  command: start
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: scenario.status.v1
+  facts:
+  - scope
+  - dedup
+  - job_fence
+  from:
+  - QUEUED
+  guard: G20
+  locks:
+  - authority
+  - scenario
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RUNNING
+transfer_intent.approve_release_and_reevaluate:
+  aggregate: transfer_intent
+  command: approve_release_and_reevaluate
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.status.v1
+  facts:
+  - distinct_approver
+  - held
+  - exact_intent
+  - waivable
+  - deadline
+  from:
+  - HELD
+  guard: G05
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 202
+  to: EVALUATING
+transfer_intent.bind_evidence:
+  aggregate: transfer_intent
+  command: bind_evidence
+  destinations:
+    ALLOW_READY: RETRY_REQUIRED
+    EVALUATING: RETRY_REQUIRED
+    STEP_UP_PENDING: RETRY_REQUIRED
+    WARN_PENDING: RETRY_REQUIRED
+  effects:
+  - increment_intent_version
+  - invalidate_grant
+  - clear_decision
+  - preserve_hold_deadline
+  - invalidate_review
+  - invalidate_lease
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - consent
+  - source_revision
+  - scan_policy
+  - owner
+  - exact_intent
+  - owner_epoch
+  from:
+  - CREATED
+  - EVALUATING
+  - RETRY_REQUIRED
+  - ALLOW_READY
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  - HELD
+  guard: G10
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - authorization
+  on_invalidate:
+    command: transfer_intent.invalidate_decision
+    event: payments.status.v1
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: '='
+transfer_intent.cancel:
+  aggregate: transfer_intent
+  command: cancel
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.status.v1
+  facts:
+  - cancel_authority
+  - unposted
+  from:
+  - CREATED
+  - EVALUATING
+  - RETRY_REQUIRED
+  - ALLOW_READY
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  - HELD
+  guard: G06
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: CANCELLED
+transfer_intent.confirm_and_post:
+  aggregate: transfer_intent
+  command: confirm_and_post
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.posted.v1
+  facts:
+  - owner
+  - exact_intent
+  - epochs
+  - controls
+  - confirmed
+  - deadline
+  - nonce
+  - funds
+  - ledger
+  - grant
+  from:
+  - ALLOW_READY
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  guard: G04
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - accounts
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: POSTED
+transfer_intent.create:
+  aggregate: transfer_intent
+  command: create
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.intent.v1
+  facts:
+  - owner
+  - destination
+  - amount
+  - currency
+  - unique_reference
+  from:
+  - '-'
+  guard: G01
+  locks:
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 201
+  to: CREATED
+transfer_intent.evaluate_allow:
+  aggregate: transfer_intent
+  command: evaluate_allow
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.decision.v1
+  facts:
+  - lease
+  - envelope
+  - epochs
+  - controls
+  - deadline
+  from:
+  - EVALUATING
+  guard: G03
+  locks:
+  - authority
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: ALLOW_READY
+transfer_intent.evaluate_deny:
+  aggregate: transfer_intent
+  command: evaluate_deny
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.decision.v1
+  facts:
+  - lease
+  - envelope
+  - epochs
+  - controls
+  - deadline
+  from:
+  - EVALUATING
+  guard: G03
+  locks:
+  - authority
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: DENIED
+transfer_intent.evaluate_hold:
+  aggregate: transfer_intent
+  command: evaluate_hold
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.decision.v1
+  facts:
+  - lease
+  - envelope
+  - epochs
+  - controls
+  - deadline
+  - durable_case
+  from:
+  - EVALUATING
+  guard: G03
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: HELD
+transfer_intent.evaluate_retry:
+  aggregate: transfer_intent
+  command: evaluate_retry
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.decision.v1
+  facts:
+  - no_post
+  - failure_recorded
+  - lease
+  - revision
+  - envelope
+  from:
+  - EVALUATING
+  guard: G19
+  locks:
+  - authority
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RETRY_REQUIRED
+transfer_intent.evaluate_step_up:
+  aggregate: transfer_intent
+  command: evaluate_step_up
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.decision.v1
+  facts:
+  - lease
+  - envelope
+  - epochs
+  - controls
+  - deadline
+  from:
+  - EVALUATING
+  guard: G03
+  locks:
+  - authority
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: STEP_UP_PENDING
+transfer_intent.evaluate_warn:
+  aggregate: transfer_intent
+  command: evaluate_warn
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: risk.decision.v1
+  facts:
+  - lease
+  - envelope
+  - epochs
+  - controls
+  - deadline
+  from:
+  - EVALUATING
+  guard: G03
+  locks:
+  - authority
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: WARN_PENDING
+transfer_intent.expire:
+  aggregate: transfer_intent
+  command: expire
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.status.v1
+  facts:
+  - deadline_reached
+  from:
+  - CREATED
+  - EVALUATING
+  - RETRY_REQUIRED
+  - ALLOW_READY
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  - HELD
+  guard: G07
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: EXPIRED
+transfer_intent.funds_changed_after_review:
+  aggregate: transfer_intent
+  command: funds_changed_after_review
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.status.v1
+  facts:
+  - no_post
+  - failure_recorded
+  from:
+  - ALLOW_READY
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  guard: G19
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - accounts
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 422
+  to: RETRY_REQUIRED
+transfer_intent.invalidate_decision:
+  aggregate: transfer_intent
+  command: invalidate_decision
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.status.v1
+  facts:
+  - no_post
+  - failure_recorded
+  from:
+  - EVALUATING
+  - ALLOW_READY
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  guard: G19
+  locks:
+  - authority
+  - review
+  - intent
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - SERVICE_IDENTITY
+  success: 200
+  to: RETRY_REQUIRED
+transfer_intent.record_step_up_or_warn_ack:
+  aggregate: transfer_intent
+  command: record_step_up_or_warn_ack
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.status.v1
+  facts:
+  - lease
+  - envelope
+  - epochs
+  - controls
+  - deadline
+  - owner
+  - exact_intent
+  - nonce
+  - challenge
+  from:
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  guard: G03
+  locks:
+  - authority
+  - intent
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: '='
+transfer_intent.review_deny:
+  aggregate: transfer_intent
+  command: review_deny
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.status.v1
+  facts:
+  - assigned
+  - reason
+  - independent_when_required
+  - distinct_approver
+  - exact_intent
+  - deadline
+  - epochs
+  from:
+  - HELD
+  guard: G08
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - authorization
+  order: A1.5a
+  replay: R
+  roles:
+  - REVIEWER
+  success: 200
+  to: DENIED
+transfer_intent.revoke_evidence:
+  aggregate: transfer_intent
+  command: revoke_evidence
+  destinations:
+    ALLOW_READY: RETRY_REQUIRED
+    EVALUATING: RETRY_REQUIRED
+    STEP_UP_PENDING: RETRY_REQUIRED
+    WARN_PENDING: RETRY_REQUIRED
+  effects:
+  - increment_intent_version
+  - invalidate_grant
+  - clear_decision
+  - preserve_hold_deadline
+  - invalidate_review
+  - invalidate_lease
+  - request_deletion
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: evidence.binding.changed.v1
+  facts:
+  - retention_policy
+  - access_fence
+  - owner
+  - exact_intent
+  - owner_epoch
+  from:
+  - CREATED
+  - EVALUATING
+  - RETRY_REQUIRED
+  - ALLOW_READY
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  - HELD
+  guard: G11
+  locks:
+  - authority
+  - case
+  - review
+  - intent
+  - authorization
+  on_invalidate:
+    command: transfer_intent.invalidate_decision
+    event: payments.status.v1
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  success: 200
+  to: '='
+transfer_intent.start_evaluation:
+  aggregate: transfer_intent
+  command: start_evaluation
+  errors:
+  - 403
+  - 409
+  - 412
+  - 428
+  event: payments.status.v1
+  facts:
+  - lease
+  - revision
+  - deadline
+  from:
+  - CREATED
+  - RETRY_REQUIRED
+  - ALLOW_READY
+  - WARN_PENDING
+  - STEP_UP_PENDING
+  guard: G02
+  locks:
+  - authority
+  - intent
+  order: A1.5a
+  replay: R
+  roles:
+  - CONSUMER
+  - SERVICE_IDENTITY
+  success: 202
+  to: EVALUATING

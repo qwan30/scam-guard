@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "key": "0000000000000001",
+  "other_key": "0000000000000002",
+  "lease_seconds": 30,
+  "replay_seconds": 604800,
+  "retry_seconds": 86400,
+  "concurrent_clients": 32,
+  "scenarios": [
+    {"name": "unknown outcome after commit", "expected": "REPLAY"},
+    {"name": "changed amount", "body": {"amount_minor": 42}, "expected": "IDEMPOTENCY_CONFLICT"},
+    {"name": "same reference new key", "new_key": true, "expected": "REPLAY"},
+    {"name": "changed amount new key", "body": {"amount_minor": 42}, "new_key": true, "expected": "CLIENT_REFERENCE_CONFLICT"},
+    {"name": "expired key", "elapsed": 604800, "expected": "IDEMPOTENCY_REPLAY_EXPIRED"},
+    {"name": "expired reference new key", "elapsed": 604801, "new_key": true, "expected": "IDEMPOTENCY_REPLAY_EXPIRED"},
+    {"name": "expired key with changed body", "elapsed": 604801, "body": {"currency": "USD"}, "expected": "IDEMPOTENCY_CONFLICT"},
+    {"name": "access revoked", "authorized": false, "expected": "RESOURCE_NOT_FOUND"}
+  ]
+}

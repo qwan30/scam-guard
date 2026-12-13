@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel.invalid/problem-details.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Use approved localized templates only. Never interpolate requests, evidence or exception text. Include state and references only after an access check.",
+  "required": [
+    "type",
+    "title",
+    "detail",
+    "instance",
+    "status",
+    "category",
+    "error_code",
+    "retryable",
+    "request_id",
+    "trace_id"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "pattern": "^(about:blank|urn:sentinel:problem:[a-z-]+)$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^@<>{}\\r\\n\\\\]*$",
+      "not": {
+        "pattern": "\\d{6}|Bearer |https?://|Traceback"
+      }
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^@<>{}\\r\\n\\\\]*$",
+      "not": {
+        "pattern": "\\d{6}|Bearer |https?://|Traceback"
+      }
+    },
+    "instance": {
+      "type": "string",
+      "pattern": "^urn:sentinel:request:[a-zA-Z0-9_-]{1,128}$"
+    },
+    "status": {
+      "type": "integer"
+    },
+    "category": {
+      "type": "string"
+    },
+    "error_code": {
+      "type": "string",
+      "enum": [
+        "AUTHENTICATION_REQUIRED",
+        "CLIENT_REFERENCE_CONFLICT",
+        "CONTROL_INCOMPLETE",
+        "DEPENDENCY_UNAVAILABLE",
+        "FORBIDDEN",
+        "IDEMPOTENCY_CONFLICT",
+        "IDEMPOTENCY_KEY_REQUIRED",
+        "IDEMPOTENCY_REPLAY_EXPIRED",
+        "INSUFFICIENT_FUNDS",
+        "INSUFFICIENT_FUNDS_AFTER_REVIEW",
+        "INTERNAL_ERROR",
+        "INVALID_AMOUNT",
+        "INVALID_RECIPIENT",
+        "LEDGER_RECONCILIATION_REQUIRED",
+        "MALFORMED_REQUEST",
+        "OPERATION_IN_PROGRESS",
+        "OUTCOME_UNKNOWN",
+        "PRECONDITION_REQUIRED",
+        "QUOTA_EXCEEDED",
+        "REEVALUATION_REQUIRED",
+        "RESOURCE_EXPIRED",
+        "RESOURCE_NOT_FOUND",
+        "STATE_CONFLICT",
+        "VERSION_CONFLICT"
+      ]
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+    },
+    "trace_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+    },
+    "authoritative_state": {
+      "type": "string",
+      "pattern": "^[A-Z_]{1,64}$"
+    },
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "operation_ref": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,128}$"
+    },
+    "retry_after_seconds": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "status": {
+          "const": 400
+        },
+        "category": {
+          "const": "BUSINESS_VALIDATION"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "MALFORMED_REQUEST",
+            "IDEMPOTENCY_KEY_REQUIRED"
+          ]
+        },
+        "retry_after_seconds": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 401
+        },
+        "category": {
+          "const": "AUTHORIZATION_FAILURE"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "AUTHENTICATION_REQUIRED"
+          ]
+        },
+        "retry_after_seconds": false,
+        "authoritative_state": false,
+        "expected_version": false,
+        "operation_ref": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 403
+        },
+        "category": {
+          "const": "AUTHORIZATION_FAILURE"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "FORBIDDEN"
+          ]
+        },
+        "retry_after_seconds": false,
+        "authoritative_state": false,
+        "expected_version": false,
+        "operation_ref": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 404
+        },
+        "category": {
+          "const": "AUTHORIZATION_FAILURE"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "RESOURCE_NOT_FOUND"
+          ]
+        },
+        "retry_after_seconds": false,
+        "authoritative_state": false,
+        "expected_version": false,
+        "operation_ref": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 409
+        },
+        "category": {
+          "const": "CONCURRENCY_CONFLICT"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "IDEMPOTENCY_CONFLICT",
+            "STATE_CONFLICT",
+            "REEVALUATION_REQUIRED",
+            "CLIENT_REFERENCE_CONFLICT"
+          ]
+        },
+        "retry_after_seconds": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 409
+        },
+        "category": {
+          "const": "CONCURRENCY_CONFLICT"
+        },
+        "retryable": {
+          "const": true
+        },
+        "error_code": {
+          "enum": [
+            "OPERATION_IN_PROGRESS"
+          ]
+        }
+      },
+      "required": [
+        "operation_ref",
+        "retry_after_seconds"
+      ]
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 410
+        },
+        "category": {
+          "const": "CONCURRENCY_CONFLICT"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "IDEMPOTENCY_REPLAY_EXPIRED",
+            "RESOURCE_EXPIRED"
+          ]
+        },
+        "retry_after_seconds": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 412
+        },
+        "category": {
+          "const": "CONCURRENCY_CONFLICT"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "VERSION_CONFLICT"
+          ]
+        },
+        "retry_after_seconds": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 428
+        },
+        "category": {
+          "const": "CONCURRENCY_CONFLICT"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "PRECONDITION_REQUIRED"
+          ]
+        },
+        "retry_after_seconds": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 422
+        },
+        "category": {
+          "const": "BUSINESS_VALIDATION"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "INVALID_AMOUNT",
+            "INVALID_RECIPIENT",
+            "INSUFFICIENT_FUNDS",
+            "INSUFFICIENT_FUNDS_AFTER_REVIEW",
+            "CONTROL_INCOMPLETE"
+          ]
+        },
+        "retry_after_seconds": false
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 429
+        },
+        "category": {
+          "const": "QUOTA"
+        },
+        "retryable": {
+          "const": true
+        },
+        "error_code": {
+          "enum": [
+            "QUOTA_EXCEEDED"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 503
+        },
+        "category": {
+          "const": "OPERATIONAL_FAILURE"
+        },
+        "retryable": {
+          "const": true
+        },
+        "error_code": {
+          "enum": [
+            "DEPENDENCY_UNAVAILABLE",
+            "OUTCOME_UNKNOWN"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 503
+        },
+        "category": {
+          "const": "OPERATIONAL_FAILURE"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "LEDGER_RECONCILIATION_REQUIRED"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": 500
+        },
+        "category": {
+          "const": "OPERATIONAL_FAILURE"
+        },
+        "retryable": {
+          "const": false
+        },
+        "error_code": {
+          "enum": [
+            "INTERNAL_ERROR"
+          ]
+        },
+        "retry_after_seconds": false
+      }
+    }
+  ]
+}

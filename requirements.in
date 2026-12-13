@@ -4,3 +4,5 @@ rfc8785
 openapi-spec-validator
 pytest
 referencing
+ruff==0.15.16
+testcontainers==4.13.3

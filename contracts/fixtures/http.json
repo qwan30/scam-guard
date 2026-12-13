@@ -1,0 +1,32 @@
+{
+  "request": {
+    "payer_account_id": "acct_demo_a",
+    "recipient_id": "recipient_demo_b",
+    "amount_minor": 1500000,
+    "currency": "VND",
+    "evidence_ids": ["ev_demo_1"],
+    "client_reference": "demo_transfer_1"
+  },
+  "problem": {
+    "type": "urn:sentinel:problem:reevaluation-required",
+    "title": "Fresh evaluation required",
+    "status": 409,
+    "detail": "The previous decision is no longer valid. Refresh this transfer before confirming again.",
+    "instance": "urn:sentinel:request:req_demo_123",
+    "error_code": "REEVALUATION_REQUIRED",
+    "category": "CONCURRENCY_CONFLICT",
+    "retryable": false,
+    "request_id": "req_demo_123",
+    "trace_id": "trace_demo_123",
+    "authoritative_state": "RETRY_REQUIRED",
+    "expected_version": 5
+  },
+  "invalid_problem_changes": [
+    {"error_code": "DENY"},
+    {"category": "RISK_ACTION"},
+    {"status": 503},
+    {"retryable": true},
+    {"detail": "contact invalid@example.org"},
+    {"raw_evidence": "untrusted text"}
+  ]
+}

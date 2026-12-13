@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "aggregate_id": {
+      "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+      "type": "string"
+    },
+    "aggregate_version": {
+      "maximum": 9007199254740991,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "available_at": {
+      "format": "date-time",
+      "pattern": "Z$",
+      "type": "string"
+    },
+    "causation_id": {
+      "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+      "type": "string"
+    },
+    "correlation_id": {
+      "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+      "type": "string"
+    },
+    "event_id": {
+      "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+      "type": "string"
+    },
+    "event_type": {
+      "const": "payments.intent.v1"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "pattern": "Z$",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_minor": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "currency": {
+          "const": "VND"
+        },
+        "payer_account_id": {
+          "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+          "type": "string"
+        },
+        "recipient_ref": {
+          "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "payer_account_id",
+        "recipient_ref",
+        "amount_minor",
+        "currency"
+      ],
+      "type": "object"
+    },
+    "producer_source": {
+      "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "tenant_id": {
+      "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+      "type": "string"
+    },
+    "trace_id": {
+      "pattern": "^[A-Za-z0-9_./:-]{1,160}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "producer_source",
+    "event_type",
+    "tenant_id",
+    "aggregate_id",
+    "trace_id",
+    "causation_id",
+    "correlation_id",
+    "aggregate_version",
+    "schema_version",
+    "occurred_at",
+    "available_at",
+    "payload"
+  ],
+  "type": "object"
+}

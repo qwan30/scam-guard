@@ -1,0 +1,272 @@
+NFR-01:
+  numerator_or_statistic: p95/p99 end-to-end Risk ms
+  denominator: all valid calls incl timeout
+  window: healthy + mixed 15 min
+  proposed_target: p95 ≤100ms, p99 ≤250ms incl HTTP/queue, 200 RPS sustained on stated
+    hardware; hard deadline 250ms returns explicit degraded/retry; count timeouts/errors
+    not exclude
+  owner: WP05 WP14
+  evidence: sli/NFR-01.json
+  test: T-NFR-01
+  escalation: risk-timeout
+  runbook: Open circuit, use approved fallback or null retry. Check authority and
+    deadlines before recovery.
+NFR-02:
+  numerator_or_statistic: false merges or rewrites
+  denominator: independent identity pairs
+  window: E16
+  proposed_target: 0 observed critical false merges/auto destination rewrites in critical
+    fixtures; pair/cluster precision/recall and abstention CI on independent pack
+  owner: WP04
+  evidence: sli/NFR-02.json
+  test: T-NFR-02
+  escalation: authority
+  runbook: Revoke critical epoch first. Rebuild projections and compare watermarks.
+NFR-03:
+  numerator_or_statistic: verified bound revisions
+  denominator: all evidence used
+  window: E16
+  proposed_target: 100% decision-used bound evidence has authorized source, revision,
+    binding/status/cutoff in tests; no wrong/mismatched/revoked binding in critical
+    suite
+  owner: WP04 WP06
+  evidence: sli/NFR-03.json
+  test: T-NFR-03
+  escalation: authority
+  runbook: Revoke critical epoch first. Rebuild projections and compare watermarks.
+NFR-04:
+  numerator_or_statistic: false interventions by action
+  denominator: mature negatives
+  window: E17
+  proposed_target: Report recall@fixed validation FPR and actual WARN/HOLD/DENY errors
+    on confirmed negatives; no regression beyond preregistered margin, severe actions
+    separately
+  owner: WP05 WP11 WP13
+  evidence: sli/NFR-04.json
+  test: T-NFR-04
+  escalation: model
+  runbook: Stop promotion, rollback approved artifact and inspect mature cohorts.
+NFR-05:
+  numerator_or_statistic: sum squared probability errors and bin gaps
+  denominator: calibrated eligible examples
+  window: E07
+  proposed_target: Brier/ECE/reliability and coverage; no probability claim if unsupported;
+    evaluate missingness/OOD/error slices
+  owner: WP05 WP13
+  evidence: sli/NFR-05.json
+  test: T-NFR-05
+  escalation: model
+  runbook: Stop promotion, rollback approved artifact and inspect mature cohorts.
+NFR-06:
+  numerator_or_statistic: supported claims and valid reasons
+  denominator: checkable claims and decisions
+  window: E15
+  proposed_target: Every decision has valid reason codes; ≥95% supported checkable
+    claims proposed; zero critical unsupported actionable claims in test suite; traceable
+    original sources and counter-evidence
+  owner: WP08 WP09
+  evidence: sli/NFR-06.json
+  test: T-NFR-06
+  escalation: agent
+  runbook: Cancel run, disable route, revoke credentials, check spend and reverify
+    sources.
+NFR-07:
+  numerator_or_statistic: valid timely responses incl explicit degraded
+  denominator: all eligible requests
+  window: healthy + mixed 15 min
+  proposed_target: Proposed sandbox payment decision SLI ≥99.9% valid responses during
+    defined healthy/mixed-load window; distinguish successful degraded decision vs
+    unavailable, completed payment vs API response; fault matrix for model/cache/graph/Kafka/LLM
+  owner: WP14
+  evidence: sli/NFR-07.json
+  test: T-NFR-07
+  escalation: risk-timeout
+  runbook: Open circuit, use approved fallback or null retry. Check authority and
+    deadlines before recovery.
+NFR-08:
+  numerator_or_statistic: invalid postings or stale commits
+  denominator: all tested commits
+  window: B and recovery
+  proposed_target: 0 observed unauthorized/duplicate/unbalanced postings, negative
+    balances or stale-epoch bypass in property/concurrency/fault suite
+  owner: WP02 WP12
+  evidence: sli/NFR-08.json
+  test: T-NFR-08
+  escalation: ledger
+  runbook: Stop affected writes. Recompute totals at cutoff. Require dual approval
+    for compensation.
+NFR-09:
+  numerator_or_statistic: p95 propagation and correction seconds
+  denominator: expected changes incl delayed
+  window: sustained + correction
+  proposed_target: Feature/event lag p95 ≤5s at defined sustained load; authoritative
+    known critical revocation fenced synchronously at commit (0 stale uses); measure
+    projection correction p95 target ≤60s separately and report long-tail
+  owner: WP03 WP04 WP12
+  evidence: sli/NFR-09.json
+  test: T-NFR-09
+  escalation: authority
+  runbook: Revoke critical epoch first. Rebuild projections and compare watermarks.
+NFR-10:
+  numerator_or_statistic: recovery duration and lost commit interval
+  denominator: each durable restart and full loss
+  window: fault until verified recovery
+  proposed_target: Process-crash RTO ≤60s initial target, no lost committed ledger
+    on durable DB restart (RPO 0 for tested failure mode); backup restore target RPO
+    ≤15min/RTO ≤30min for synthetic full-loss drill, no silent data loss claim; verify
+    checksums
+  owner: WP12 WP14
+  evidence: sli/NFR-10.json
+  test: T-NFR-10
+  escalation: restore
+  runbook: Isolate restored state. Apply external journal, compare checksums, audit
+    and postings before reconnect.
+NFR-11:
+  numerator_or_statistic: p95 query latency, events processed
+  denominator: scoped queries and elapsed seconds
+  window: 1M attempts, 15 min
+  proposed_target: 1m attempts/50k accounts, 1k events/s sustained 15min, 5m stress
+    conditional; scoped query p95 ≤2s, cursor/caps, mixed high-degree/concurrent workloads,
+    payload/resource report
+  owner: WP03 WP07 WP08 WP14
+  evidence: sli/NFR-11.json
+  test: T-NFR-11
+  escalation: queue
+  runbook: Shed optional jobs and escalate urgent cases. Check aging, never auto-approve.
+NFR-12:
+  numerator_or_statistic: successful tasks
+  denominator: assigned tasks by study cohort
+  window: E20
+  proposed_target: Normal ALLOW no extra mandatory action; user understands state
+    and next action; initial task success ≥90% on consented sandbox tasks if available;
+    compare legitimate completion/false abandonment against baseline, WCAG 2.2 AA
+    target for core flows [R54], manual keyboard/screen reader tests
+  owner: WP10 WP15
+  evidence: sli/NFR-12.json
+  test: T-NFR-12
+  escalation: ux
+  runbook: Repeat keyboard and screen reader paths. Fix copy and focus, rerun tasks.
+NFR-13:
+  numerator_or_statistic: unauthorized effects or leaks
+  denominator: all isolation probes
+  window: A D E
+  proposed_target: 0 observed cross-tenant leaks, unauthorized agent actions, raw
+    secrets in logs; consent and deletion tests; least privilege, provider off by
+    default; no external raw data
+  owner: WP04 WP09 WP14
+  evidence: sli/NFR-13.json
+  test: T-NFR-13
+  escalation: privacy
+  runbook: Fence sources and invalidate exports. Purge eligible derivatives, verify
+    backup expiry.
+NFR-14:
+  numerator_or_statistic: all run costs incl failures
+  denominator: eligible thousands and correct cases
+  window: fixed benchmark
+  proposed_target: Record CPU/RAM/GPU, cost/1k evaluated transfers, cost per correct
+    case, review cost/queue; cap token/tool/query budgets; choose lower cost non-inferior
+    candidate
+  owner: WP07 WP09 WP13
+  evidence: sli/NFR-14.json
+  test: T-NFR-14
+  escalation: agent
+  runbook: Cancel run, disable route, revoke credentials, check spend and reverify
+    sources.
+NFR-15:
+  numerator_or_statistic: cohort positives detected
+  denominator: mature positives by holdout
+  window: E09
+  proposed_target: Temporal/held-out families, cold-start, missing/conflicting evidence,
+    drift; CIs and unknown coverage; no test tuning
+  owner: WP03 WP05 WP13
+  evidence: sli/NFR-15.json
+  test: T-NFR-15
+  escalation: model
+  runbook: Stop promotion, rollback approved artifact and inspect mature cohorts.
+NFR-16:
+  numerator_or_statistic: p95 create and commit ms
+  denominator: attempts excluding human duration
+  window: mixed 15 min
+  proposed_target: p95 create/evaluate ≤400ms, commit ≤300ms excl human; lost response
+    resume and status, normal payments independent of agent/OCR jobs
+  owner: WP02 WP10 WP14
+  evidence: sli/NFR-16.json
+  test: T-NFR-16
+  escalation: risk-timeout
+  runbook: Open circuit, use approved fallback or null retry. Check authority and
+    deadlines before recovery.
+NFR-17:
+  numerator_or_statistic: repeat successes and propagated errors
+  denominator: assigned runs incl timeout
+  window: E15
+  proposed_target: Global deadlines/budgets §15; no runaway/reentrant runs, no writes,
+    partial/abstain on timeout; repeat-pass and error propagation; review not blocked
+  owner: WP09
+  evidence: sli/NFR-17.json
+  test: T-NFR-17
+  escalation: agent
+  runbook: Cancel run, disable route, revoke credentials, check spend and reverify
+    sources.
+NFR-18:
+  numerator_or_statistic: overdue and unserved cases
+  denominator: eligible arrivals by lane
+  window: staffed simulated shift
+  proposed_target: Measured arrival/service distributions, SLA by lane, no lost eligible
+    cases, urgent escalation, no approve-to-clear; proposed 10min review/30min hold
+    expiry in staffed demo
+  owner: WP08 WP10 WP11
+  evidence: sli/NFR-18.json
+  test: T-NFR-18
+  escalation: queue
+  runbook: Shed optional jobs and escalate urgent cases. Check aging, never auto-approve.
+NFR-19:
+  numerator_or_statistic: unexplained differences
+  denominator: closed-period items and amounts
+  window: after recovery
+  proposed_target: 0 unexplained financial discrepancy after completed tested recovery;
+    pending/unknown visible; count/time/amount of unmatched, lag and audit
+  owner: WP12
+  evidence: sli/NFR-19.json
+  test: T-NFR-19
+  escalation: ledger
+  runbook: Stop affected writes. Recompute totals at cutoff. Require dual approval
+    for compensation.
+NFR-20:
+  numerator_or_statistic: covered branches
+  denominator: all critical branches per module
+  window: each build
+  proposed_target: 3 primary services, versioned OpenAPI/events, migrations, reproducible
+    Compose CPU baseline; independent rollback, critical modules ≥80% branch coverage
+    target plus invariants, CI checks
+  owner: WP02 WP14 WP15
+  evidence: sli/NFR-20.json
+  test: T-NFR-20
+  escalation: build
+  runbook: Hold deployment. Restore compatible image and test schema before resuming.
+NFR-21:
+  numerator_or_statistic: fenced decisions and timely purges
+  denominator: affected pending and eligible artifacts
+  window: at commit and 24h
+  proposed_target: Every known affected pending decision invalidated before commit,
+    corrected/revoked source not presented as current; demo request acknowledged immediately,
+    eligible online/raw/index deletion target ≤24h, backup retention disclosed; test
+    stale checkpoint/restore
+  owner: WP03 WP04 WP09 WP12
+  evidence: sli/NFR-21.json
+  test: T-NFR-21
+  escalation: privacy
+  runbook: Fence sources and invalidate exports. Purge eligible derivatives, verify
+    backup expiry.
+NFR-22:
+  numerator_or_statistic: complete linked traces
+  denominator: synthetic release traces incl failures
+  window: E21
+  proposed_target: Correlation IDs from intent to decision, case, agent and posting;
+    versioned audit, metrics with bounded cardinality, alert and runbook coverage;
+    no secret/PII logs
+  owner: WP14
+  evidence: sli/NFR-22.json
+  test: T-NFR-22
+  escalation: telemetry
+  runbook: Check propagation and redaction across outbox relay. Verify correlated
+    replay.

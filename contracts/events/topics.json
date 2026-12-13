@@ -1,0 +1,754 @@
+{
+  "account.ledger.changed.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "feature-builder",
+      "projection",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "account_id"
+    ],
+    "ordering": "contiguous",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "agents.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "appeals.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "assessment.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "authority.epoch.changed.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "benchmark.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "cases.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "case_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "consent.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "corrections.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "deletion.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "events.dlq.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "operations"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "relay",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "evidence.binding.changed.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "evidence.ready.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "evidence_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "evidence.requests.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "evidence.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "evidence.submitted.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "evidence_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "experiment.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "export.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "finding.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "group.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "identity.corrected.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "identity_link.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "incidents.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "ingestion.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "integration_client.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "intervention.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "investigations.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "labels.revoked.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "offline-label-store"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "labels.verified.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "offline-label-store"
+    ],
+    "key": [
+      "tenant_id",
+      "entity_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "membership.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "models.activated.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "risk-api"
+    ],
+    "key": [
+      "tenant_id",
+      "task"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "models.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "risk-api"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "notifications.requested.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "notifications.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "outcome.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "payments.intent.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "feature-builder",
+      "projection",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "payer_account_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "payments.posted.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "feature-builder",
+      "projection",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "transfer_or_operation_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "payments.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "feature-builder",
+      "projection",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "intent_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "policies.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "recipient_verification.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "reconciliation.exception.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "reconciliation.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "reconciliation_run.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "reports.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "report_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "reviews.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "risk.decision.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "feature-builder",
+      "projection",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "intent_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "risk.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "feature-builder",
+      "projection",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "risk.tag.changed.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "feature-builder",
+      "projection",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "entity_ref"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "scamchecks.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  },
+  "scenario.status.v1": {
+    "compatibility": "BACKWARD_TRANSITIVE + forward-safe optional",
+    "consumers": [
+      "intelligence-worker",
+      "audit"
+    ],
+    "key": [
+      "tenant_id",
+      "aggregate_id"
+    ],
+    "ordering": "snapshot_on_gap",
+    "producer": "core",
+    "replay": "isolated namespace, original identity, no live writes",
+    "schema_revision": 1
+  }
+}

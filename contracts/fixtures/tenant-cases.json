@@ -1,0 +1,24 @@
+{
+  "denied": [
+    "missing scope",
+    "foreign tenant",
+    "changed purpose",
+    "wrong revision",
+    "revoked at read",
+    "revoked at publish",
+    "restore before journal"
+  ],
+  "operations": [
+    "read",
+    "write",
+    "resume",
+    "replay",
+    "export",
+    "restore"
+  ],
+  "same_id": "same",
+  "tenants": [
+    "tenant_a",
+    "tenant_b"
+  ]
+}

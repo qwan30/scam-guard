@@ -1,0 +1,15 @@
+{
+  "aggregate_id": "subject",
+  "aggregate_version": "aggregateversion",
+  "available_at": "availableat",
+  "causation_id": "causationid",
+  "correlation_id": "correlationid",
+  "event_id": "id",
+  "event_type": "type",
+  "occurred_at": "time",
+  "payload": "data",
+  "producer_source": "source",
+  "schema_version": "dataschema",
+  "tenant_id": "tenantid",
+  "trace_id": "traceid"
+}
