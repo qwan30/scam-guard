@@ -472,6 +472,14 @@
       "test": "A0–A6",
       "version": "1"
     },
+    "contracts/fixtures/host-comparison.json": {
+      "gate": "A",
+      "owner": "WP01/14",
+      "section": "18.1",
+      "sha256": "a2aea2159081e27eaa987bbdef51031de77c8d3ae5817cb2c2d4a3d3368b9321",
+      "test": "A0–A6",
+      "version": "1"
+    },
     "contracts/fixtures/host.json": {
       "gate": "A",
       "owner": "WP01/14",

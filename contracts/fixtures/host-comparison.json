@@ -1,0 +1,156 @@
+{
+  "baseline": {
+    "rows": [
+      {
+        "host_intent_ref": "accepted",
+        "result": "POSTED"
+      },
+      {
+        "host_intent_ref": "warn",
+        "result": "CANCELLED"
+      },
+      {
+        "host_intent_ref": "extra-check",
+        "result": "DECLINED"
+      },
+      {
+        "host_intent_ref": "review",
+        "result": "UNKNOWN"
+      },
+      {
+        "host_intent_ref": "refusal",
+        "result": "POSTED"
+      },
+      {
+        "host_intent_ref": "timeout",
+        "result": "CANCELLED"
+      }
+    ],
+    "traffic_sha256": "3d3b94054aa2e90dee90db4390a144152af5ce5d81a0f266f68ea588812b2f73"
+  },
+  "shadow": {
+    "rows": [
+      {
+        "advisory": {
+          "action": "ALLOW",
+          "assessment_id": "shadow_accepted",
+          "expires_at": "2026-12-01T08:02:00Z",
+          "operational_status": "OK",
+          "reason_categories": [
+            "PAYEE"
+          ]
+        },
+        "host_intent_ref": "accepted",
+        "result": "POSTED",
+        "unverified_feedback": {
+          "assessment_id": "shadow_accepted",
+          "client_reference": "outcome_accepted",
+          "observed_at": "2026-12-01T08:03:00Z",
+          "result": "POSTED",
+          "source_version": 1
+        }
+      },
+      {
+        "advisory": {
+          "action": "WARN",
+          "assessment_id": "shadow_warn",
+          "expires_at": "2026-12-01T08:02:00Z",
+          "operational_status": "OK",
+          "reason_categories": [
+            "PAYEE"
+          ]
+        },
+        "host_intent_ref": "warn",
+        "result": "CANCELLED",
+        "unverified_feedback": {
+          "assessment_id": "shadow_warn",
+          "client_reference": "outcome_warn",
+          "observed_at": "2026-12-01T08:03:00Z",
+          "result": "CANCELLED",
+          "source_version": 1
+        }
+      },
+      {
+        "advisory": {
+          "action": "STEP_UP",
+          "assessment_id": "shadow_extra-check",
+          "expires_at": "2026-12-01T08:02:00Z",
+          "operational_status": "OK",
+          "reason_categories": [
+            "PAYEE"
+          ]
+        },
+        "host_intent_ref": "extra-check",
+        "result": "DECLINED",
+        "unverified_feedback": {
+          "assessment_id": "shadow_extra-check",
+          "client_reference": "outcome_extra-check",
+          "observed_at": "2026-12-01T08:03:00Z",
+          "result": "DECLINED",
+          "source_version": 1
+        }
+      },
+      {
+        "advisory": {
+          "action": "HOLD",
+          "assessment_id": "shadow_review",
+          "expires_at": "2026-12-01T08:02:00Z",
+          "operational_status": "OK",
+          "reason_categories": [
+            "PAYEE"
+          ]
+        },
+        "host_intent_ref": "review",
+        "result": "UNKNOWN",
+        "unverified_feedback": {
+          "assessment_id": "shadow_review",
+          "client_reference": "outcome_review",
+          "observed_at": "2026-12-01T08:03:00Z",
+          "result": "UNKNOWN",
+          "source_version": 1
+        }
+      },
+      {
+        "advisory": {
+          "action": "DENY",
+          "assessment_id": "shadow_refusal",
+          "expires_at": "2026-12-01T08:02:00Z",
+          "operational_status": "OK",
+          "reason_categories": [
+            "PAYEE"
+          ]
+        },
+        "host_intent_ref": "refusal",
+        "result": "POSTED",
+        "unverified_feedback": {
+          "assessment_id": "shadow_refusal",
+          "client_reference": "outcome_refusal",
+          "observed_at": "2026-12-01T08:03:00Z",
+          "result": "POSTED",
+          "source_version": 1
+        }
+      },
+      {
+        "advisory": {
+          "action": null,
+          "assessment_id": "shadow_timeout",
+          "expires_at": null,
+          "operational_status": "UNAVAILABLE",
+          "reason_categories": [
+            "TECHNICAL"
+          ]
+        },
+        "host_intent_ref": "timeout",
+        "result": "CANCELLED",
+        "unverified_feedback": {
+          "assessment_id": "shadow_timeout",
+          "client_reference": "outcome_timeout",
+          "observed_at": "2026-12-01T08:03:00Z",
+          "result": "CANCELLED",
+          "source_version": 1
+        }
+      }
+    ],
+    "traffic_sha256": "3d3b94054aa2e90dee90db4390a144152af5ce5d81a0f266f68ea588812b2f73"
+  }
+}

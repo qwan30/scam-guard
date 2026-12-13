@@ -1,0 +1,1078 @@
+{
+  "R1": {
+    "claim_and_design_use": "thematic alignment. Page uses JavaScript in normal browser; search index exposed topic text.",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2248,
+    "status": "METADATA_ONLY",
+    "title": "MoMo TechDay 2026 — Exam / official contest topic.",
+    "urls": [
+      "https://techday.momo.vn/topic.html"
+    ]
+  },
+  "R10": {
+    "claim_and_design_use": "collaborative AML analytics and privacy challenges; simulated findings.",
+    "hypotheses": [
+      "H-GRAPH"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2257,
+    "status": "METADATA_ONLY",
+    "title": "BIS Innovation Hub — Project Aurora.",
+    "urls": [
+      "https://www.bis.org/project/aurora"
+    ]
+  },
+  "R11": {
+    "claim_and_design_use": "temporal graph design, batch/realtime inference; paper-specific latency results.",
+    "hypotheses": [
+      "H-GRAPH",
+      "H-EFF"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2258,
+    "status": "METADATA_ONLY",
+    "title": "Lu et al. — BRIGHT: Graph Neural Networks in Real-Time Fraud Detection (ACM CIKM 2022).",
+    "urls": [
+      "https://arxiv.org/abs/2205.13084",
+      "https://www.sigweb.hosting.acm.org/toc/cikm22.html"
+    ]
+  },
+  "R12": {
+    "claim_and_design_use": "synthetic data and graph evaluation.",
+    "hypotheses": [
+      "H-GRAPH"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2259,
+    "status": "METADATA_ONLY",
+    "title": "Altman et al. — Realistic Synthetic Financial Transactions for Anti-Money Laundering Models, NeurIPS 2023.",
+    "urls": [
+      "https://research.ibm.com/publications/realistic-synthetic-financial-transactions-for-anti-money-laundering-models",
+      "https://arxiv.org/abs/2306.16424"
+    ]
+  },
+  "R13": {
+    "claim_and_design_use": "dataset access, AML labels, separate data license CDLA-Sharing-1.0.",
+    "hypotheses": [
+      "H-GRAPH"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2260,
+    "status": "METADATA_ONLY",
+    "title": "IBM AML-Data.",
+    "urls": [
+      "https://github.com/IBM/AML-Data"
+    ]
+  },
+  "R14": {
+    "claim_and_design_use": "financial social graph anomaly benchmark; node labels.",
+    "hypotheses": [
+      "H-GRAPH"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2261,
+    "status": "METADATA_ONLY",
+    "title": "Huang et al. — DGraph: A Large-Scale Financial Dataset for Graph Anomaly Detection, NeurIPS 2022 Datasets and Benchmarks.",
+    "urls": [
+      "https://proceedings.nips.cc/paper_files/paper/2022/hash/8f1918f71972789db39ec0d85bb31110-Abstract-Datasets_and_Benchmarks.html"
+    ]
+  },
+  "R15": {
+    "claim_and_design_use": "untrusted input and architectural trust boundaries.",
+    "hypotheses": [
+      "H-TRUST",
+      "H-MAS"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2262,
+    "status": "METADATA_ONLY",
+    "title": "OWASP GenAI Security Project — LLM01:2026 Prompt Injection.",
+    "urls": [
+      "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+    ]
+  },
+  "R16": {
+    "claim_and_design_use": "limited tools, permissions and autonomy.",
+    "hypotheses": [
+      "H-TRUST",
+      "H-MAS"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2263,
+    "status": "METADATA_ONLY",
+    "title": "OWASP GenAI Security Project — LLM03:2026 Excessive Agency.",
+    "urls": [
+      "https://genai.owasp.org/llm2026/llm032026-excessive-agency/"
+    ]
+  },
+  "R17": {
+    "claim_and_design_use": "noncommercial restrictions, privacy, attribution and freshness; check latest terms before integration.",
+    "hypotheses": [
+      "H-CTX",
+      "H-TRUST"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2264,
+    "status": "METADATA_ONLY",
+    "title": "Google Safe Browsing v5 documentation / terms.",
+    "urls": [
+      "https://developers.google.com/safe-browsing/reference",
+      "https://developers.google.com/safe-browsing/terms"
+    ]
+  },
+  "R18": {
+    "claim_and_design_use": "synthetic banking transaction simulation reference, optional adapter.",
+    "hypotheses": [
+      "H-GRAPH"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2265,
+    "status": "METADATA_ONLY",
+    "title": "IBM AMLSim.",
+    "urls": [
+      "https://github.com/IBM/AMLSim"
+    ]
+  },
+  "R19": {
+    "claim_and_design_use": "verify consent/license and content independently before use; not a peer-reviewed validation claim.",
+    "hypotheses": [
+      "H-CTX",
+      "H-TRUST"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "QUARANTINE",
+    "source_line": 2266,
+    "status": "METADATA_ONLY",
+    "title": "Vietnamese Quality-Assured SMS Scam Dataset repository (candidate, self-described provenance).",
+    "urls": [
+      "https://github.com/trannguyenthaituan251209/vietnamese_sms_dataset"
+    ]
+  },
+  "R2": {
+    "claim_and_design_use": "AI monitoring and intervention.",
+    "hypotheses": [
+      "H-UX",
+      "H-OPS"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2249,
+    "status": "METADATA_ONLY",
+    "title": "MoMo — Hỗ trợ xử lý lừa đảo và lấy cắp tài khoản.",
+    "urls": [
+      "https://www.momo.vn/hoi-dap/momo-ho-tro-xu-ly-lua-dao-va-lay-cap-tai-khoan-nhu-the-nao"
+    ]
+  },
+  "R20": {
+    "claim_and_design_use": "strong simple graph baselines, static graph task.",
+    "hypotheses": [
+      "H-GRAPH",
+      "H-EFF"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2268,
+    "status": "METADATA_ONLY",
+    "title": "Tang et al. — GADBench: Revisiting and Benchmarking Supervised Graph Anomaly Detection. NeurIPS 2023 Datasets and Benchmarks.",
+    "urls": [
+      "https://papers.neurips.cc/paper_files/paper/2023/hash/5eaafd67434a4cfb1cf829722c65f184-Abstract-Datasets_and_Benchmarks.html",
+      "https://github.com/squareRoot3/GADBench"
+    ]
+  },
+  "R21": {
+    "claim_and_design_use": "efficient tabular baseline.",
+    "hypotheses": [
+      "H-GRAPH",
+      "H-EFF"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2269,
+    "status": "METADATA_ONLY",
+    "title": "Ke et al. — LightGBM: A Highly Efficient Gradient Boosting Decision Tree. NeurIPS 2017.",
+    "urls": [
+      "https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html"
+    ]
+  },
+  "R22": {
+    "claim_and_design_use": "calibration, neural logits.",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2270,
+    "status": "METADATA_ONLY",
+    "title": "Guo et al. — On Calibration of Modern Neural Networks. ICML 2017.",
+    "urls": [
+      "https://proceedings.mlr.press/v70/guo17a.html"
+    ]
+  },
+  "R23": {
+    "claim_and_design_use": "metric selection.",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2271,
+    "status": "METADATA_ONLY",
+    "title": "Saito & Rehmsmeier — The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets. PLOS ONE 2015.",
+    "urls": [
+      "https://doi.org/10.1371/journal.pone.0118432"
+    ]
+  },
+  "R24": {
+    "claim_and_design_use": "GraphSAGE, inductive candidate.",
+    "hypotheses": [
+      "H-GRAPH",
+      "H-EFF"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2272,
+    "status": "METADATA_ONLY",
+    "title": "Hamilton et al. — Inductive Representation Learning on Large Graphs. NeurIPS 2017.",
+    "urls": [
+      "https://proceedings.neurips.cc/paper_files/paper/2017/hash/5dd9db5e033da9c6fb5ba83c7a7ebea9-Abstract.html"
+    ]
+  },
+  "R25": {
+    "claim_and_design_use": "PC-GNN sampling.",
+    "hypotheses": [
+      "H-GRAPH"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2273,
+    "status": "METADATA_ONLY",
+    "title": "Liu et al. — Pick and Choose: A GNN-based Imbalanced Learning Approach for Fraud Detection. WWW 2021.",
+    "urls": [
+      "https://doi.org/10.1145/3442381.3449989"
+    ]
+  },
+  "R26": {
+    "claim_and_design_use": "temporal drift evaluation.",
+    "hypotheses": [
+      "H-GRAPH"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2274,
+    "status": "METADATA_ONLY",
+    "title": "Investigating the Robustness of Graph Neural Networks to Data Drift: A Case Study on Financial Transaction Data. IEEE Access 2025.",
+    "urls": [
+      "https://doi.org/10.1109/ACCESS.2025.3611817",
+      "https://ieeexplore.ieee.org/document/11172673/"
+    ]
+  },
+  "R27": {
+    "claim_and_design_use": "recent two-stage candidate, abstract-level evidence; no independent replication.",
+    "hypotheses": [
+      "H-GRAPH",
+      "H-EFF"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2275,
+    "status": "METADATA_ONLY",
+    "title": "Graph Neural Networks for Real-Time Transaction Fraud Detection in Payment Networks. IEEE SmartNets 2026.",
+    "urls": [
+      "https://ieeexplore.ieee.org/document/11604901/"
+    ]
+  },
+  "R28": {
+    "claim_and_design_use": "candidate Vietnamese LM, not fraud-specific benchmark.",
+    "hypotheses": [
+      "H-CTX"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2276,
+    "status": "METADATA_ONLY",
+    "title": "Nguyen & Nguyen — PhoBERT: Pre-trained language models for Vietnamese. Findings of EMNLP 2020.",
+    "urls": [
+      "https://aclanthology.org/2020.findings-emnlp.92/",
+      "https://github.com/VinAIResearch/PhoBERT"
+    ]
+  },
+  "R29": {
+    "claim_and_design_use": "multimodal phishing evidence concepts.",
+    "hypotheses": [
+      "H-CTX"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2277,
+    "status": "METADATA_ONLY",
+    "title": "Liu et al. — Inferring Phishing Intention via Webpage Appearance and Dynamics: A Deep Vision Based Approach. USENIX Security 2022.",
+    "urls": [
+      "https://www.usenix.org/conference/usenixsecurity22/presentation/liu-ruofan"
+    ]
+  },
+  "R3": {
+    "claim_and_design_use": "public self-reported warning/behavior statistics and protection features; not independent effectiveness study.",
+    "hypotheses": [
+      "H-UX"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2250,
+    "status": "METADATA_ONLY",
+    "title": "MoMo — Kiểm trước tin sau, public security communication (2026).",
+    "urls": [
+      "https://www.momo.vn/tin-tuc/thong-cao-bao-chi/momo-cung-chinh-phu-xay-dung-phan-xa-kiem-truoc-8964"
+    ]
+  },
+  "R30": {
+    "claim_and_design_use": "contextual attention and verification task design.",
+    "hypotheses": [
+      "H-UX"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2278,
+    "status": "METADATA_ONLY",
+    "title": "Lain et al. — URL Inspection Tasks: Helping Users Detect Phishing Links in Emails. USENIX Security 2025.",
+    "urls": [
+      "https://www.usenix.org/conference/usenixsecurity25/presentation/lain"
+    ]
+  },
+  "R31": {
+    "claim_and_design_use": "warning UX and behavior.",
+    "hypotheses": [
+      "H-UX"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2279,
+    "status": "METADATA_ONLY",
+    "title": "Akhawe & Felt — Alice in Warningland: A Large-Scale Field Study of Browser Security Warning Effectiveness. USENIX Security 2013.",
+    "urls": [
+      "https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/akhawe"
+    ]
+  },
+  "R32": {
+    "claim_and_design_use": "related work taxonomy.",
+    "hypotheses": [
+      "H-GRAPH"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2280,
+    "status": "METADATA_ONLY",
+    "title": "Graph neural networks for financial fraud detection: a review. Frontiers of Computer Science, online 2024.",
+    "urls": [
+      "https://doi.org/10.1007/s11704-024-40474-y"
+    ]
+  },
+  "R33": {
+    "claim_and_design_use": "Streaming subgraph features + boosting outperformed tested standard GNN baselines on minority F1 and throughput in AML/phishing setups; B3a",
+    "hypotheses": [
+      "H-GRAPH",
+      "H-EFF"
+    ],
+    "limitation": "Publisher abstract; not APP or equal hardware across authors' setups",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2497,
+    "status": "METADATA_ONLY",
+    "title": "IBM Graph Feature Preprocessor",
+    "urls": [
+      "https://research.ibm.com/publications/graph-feature-preprocessor-real-time-subgraph-based-feature-extraction-for-financial-crime-detection"
+    ]
+  },
+  "R34": {
+    "claim_and_design_use": "Edge-aware graph transformer; author-reported 8–17% higher F1, average 2.4× throughput vs their baselines",
+    "hypotheses": [
+      "H-GRAPH",
+      "H-EFF"
+    ],
+    "limitation": "Abstract, not directly comparable to B3a or APP; optional",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2498,
+    "status": "METADATA_ONLY",
+    "title": "IBM FraudGT",
+    "urls": [
+      "https://research.ibm.com/publications/fraudgt-a-simple-effective-and-efficient-graph-transformer-for-financial-fraud-detection"
+    ]
+  },
+  "R35": {
+    "claim_and_design_use": "Public historical behaviour checks, OTP, recipient warnings and report verification; UI/action described varies by context/page",
+    "hypotheses": [
+      "H-TRUST",
+      "H-UX"
+    ],
+    "limitation": "Vendor educational/help content; no exact policy/algorithm/data; do not infer uniform warning/hold behavior",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2499,
+    "status": "METADATA_ONLY",
+    "title": "MoMo help",
+    "urls": [
+      "https://www.momo.vn/hoi-dap",
+      "https://www.momo.vn/blog/cach-kiem-tra-so-tai-khoan-lua-dao-c198dt2856",
+      "https://www.momo.vn/an-toan-bao-mat/bao-cao-lua-dao"
+    ]
+  },
+  "R36": {
+    "claim_and_design_use": "Reported warning scale and at-risk value; provenance/recipient adapter motivation",
+    "hypotheses": [
+      "H-TRUST",
+      "H-UX"
+    ],
+    "limitation": "Aggregate, suspected transactions, no causal or row-level evidence",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2500,
+    "status": "METADATA_ONLY",
+    "title": "Government portal report on NHNN SIMO",
+    "urls": [
+      "https://baochinhphu.vn/nhnn-chan-lua-dao-hon-5200-ty-dong-canh-bao-46-trieu-giao-dich-nghi-ngo-10226070218174313.htm"
+    ]
+  },
+  "R37": {
+    "claim_and_design_use": "Four outcomes, account name verification not guarantee fraud detection/refund",
+    "hypotheses": [
+      "H-TRUST",
+      "H-UX"
+    ],
+    "limitation": "UK domestic service; mock only",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2501,
+    "status": "METADATA_ONLY",
+    "title": "Pay.UK Confirmation of Payee FAQ",
+    "urls": [
+      "https://www.wearepay.uk/what-we-do/overlay-services/confirmation-of-payee/faqs/"
+    ]
+  },
+  "R38": {
+    "claim_and_design_use": "Public API/network signals/reasons, 99% scores under 200ms internal 2026 data",
+    "hypotheses": [
+      "H-TRUST",
+      "H-OPS"
+    ],
+    "limitation": "Vendor data, different hardware/population; not competitor test",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2502,
+    "status": "METADATA_ONLY",
+    "title": "Mastercard Consumer Fraud Risk",
+    "urls": [
+      "https://www.mastercard.com/global/en/business/cybersecurity-fraud-prevention/financial-crime-management/consumer-fraud-risk.html"
+    ]
+  },
+  "R39": {
+    "claim_and_design_use": "Unified fraud score and Featurespace capabilities, emphasis on unnecessary alerts",
+    "hypotheses": [
+      "H-TRUST",
+      "H-OPS"
+    ],
+    "limitation": "Vendor press release; no independent test, do not adopt reported lift as target",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2503,
+    "status": "METADATA_ONLY",
+    "title": "Visa enhanced A2A Protect",
+    "urls": [
+      "https://corporate.visa.com/en/sites/visa-perspectives/newsroom/enhanced-a2a-protect.html"
+    ]
+  },
+  "R4": {
+    "claim_and_design_use": "reporting and verification product reference.",
+    "hypotheses": [
+      "H-UX",
+      "H-OPS"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2251,
+    "status": "METADATA_ONLY",
+    "title": "MoMo — Báo cáo lừa đảo.",
+    "urls": [
+      "https://www.momo.vn/an-toan-bao-mat/bao-cao-lua-dao"
+    ]
+  },
+  "R40": {
+    "claim_and_design_use": "Firm-level sent/received/reimbursement metrics and denominator; 2024 pre-policy report",
+    "hypotheses": [
+      "H-UX",
+      "H-OPS"
+    ],
+    "limitation": "Aggregate UK claims; not training data",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2504,
+    "status": "METADATA_ONLY",
+    "title": "PSR APP fraud performance data",
+    "urls": [
+      "https://www.psr.org.uk/information-for-consumers/app-fraud-performance-data/"
+    ]
+  },
+  "R41": {
+    "claim_and_design_use": "Q2 2026 closed claims, resolution and reimbursement distinct from detection",
+    "hypotheses": [
+      "H-UX",
+      "H-OPS"
+    ],
+    "limitation": "UK Faster Payments and policy scope; no Vietnam rights assertion",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2505,
+    "status": "METADATA_ONLY",
+    "title": "PSR APP reimbursement dashboard",
+    "urls": [
+      "https://www.psr.org.uk/information-for-consumers/app-scams-reimbursement-dashboard/"
+    ]
+  },
+  "R42": {
+    "claim_and_design_use": "Updated model-risk governance supersedes SR11-7, traditional model validation and independent challenge; excludes generative/agentic AI",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "US supervisory guidance, primarily larger regulated institutions; design reference, not Vietnam compliance",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2506,
+    "status": "METADATA_ONLY",
+    "title": "Federal Reserve SR 26-2, 17/04/2026",
+    "urls": [
+      "https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm",
+      "https://www.federalreserve.gov/frrs/guidance/supervisory-guidance-on-model-risk-management.htm",
+      "https://www.occ.treas.gov/news-issuances/news-releases/2026/nr-occ-2026-29.html"
+    ]
+  },
+  "R43": {
+    "claim_and_design_use": "Govern, Map, Measure, Manage lifecycle",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Voluntary reference (2023); not certification or claim latest revision",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2507,
+    "status": "METADATA_ONLY",
+    "title": "NIST AI RMF 1.0 Core",
+    "urls": [
+      "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
+    ]
+  },
+  "R44": {
+    "claim_and_design_use": "Critical operations, dependency mapping, severe scenario testing, incident learning",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "General principles, not bank SLO numeric standards",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2508,
+    "status": "METADATA_ONLY",
+    "title": "BCBS Principles for operational resilience — executive summary",
+    "urls": [
+      "https://www.bis.org/publications/fsi-summary-principles-operational-resilience-executive-summary"
+    ]
+  },
+  "R45": {
+    "claim_and_design_use": "Randomized online intervention evaluation; warning/action UX design",
+    "hypotheses": [
+      "H-UX"
+    ],
+    "limitation": "Summary/event page, not replicated or full paper; hypothetical payments",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2509,
+    "status": "METADATA_ONLY",
+    "title": "Open Banking behavioural insights experiment",
+    "urls": [
+      "https://www.openbanking.org.uk/event/using-behavioral-insights-and-experimentation-to-prevent-app-fraud/"
+    ]
+  },
+  "R46": {
+    "claim_and_design_use": "180 configurations; centralized agents helped parallel Finance-Agent, tested multi-agent worse for sequential PlanCraft",
+    "hypotheses": [
+      "H-MAS"
+    ],
+    "limitation": "Research blog, task/model-specific, not APP benchmark",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2510,
+    "status": "METADATA_ONLY",
+    "title": "Google Research, Towards a science of scaling agent systems",
+    "urls": [
+      "https://www.research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/"
+    ]
+  },
+  "R47": {
+    "claim_and_design_use": "14 failure modes grouped into design, coordination, verification/termination",
+    "hypotheses": [
+      "H-MAS"
+    ],
+    "limitation": "Abstract version; no claim exact framework/sample counts across revisions",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2511,
+    "status": "METADATA_ONLY",
+    "title": "Cemri et al., Why Do Multi-Agent LLM Systems Fail?",
+    "urls": [
+      "https://arxiv.org/abs/2503.13657"
+    ]
+  },
+  "R48": {
+    "claim_and_design_use": "Agent-specific threat categories mapped in §15.5",
+    "hypotheses": [
+      "H-TRUST",
+      "H-MAS"
+    ],
+    "limitation": "Community risk guidance, not security certification",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2512,
+    "status": "METADATA_ONLY",
+    "title": "OWASP Top 10 for Agentic Applications 2026",
+    "urls": [
+      "https://genai.owasp.org/top-10-for-agentic-applications-2026/"
+    ]
+  },
+  "R49": {
+    "claim_and_design_use": "Decisions affect observable labels; motivates selection-aware evaluation",
+    "hypotheses": [
+      "H-TRUST",
+      "H-OPS"
+    ],
+    "limitation": "General statistical issue, no proof sampling fixes all APP bias",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2513,
+    "status": "METADATA_ONLY",
+    "title": "Lakkaraju et al., Selective Labels Problem",
+    "urls": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC5958915/"
+    ]
+  },
+  "R5": {
+    "claim_and_design_use": "SIMO reported warnings/cancellations through July 2026; cancellation is not confirmed fraud.",
+    "hypotheses": [
+      "H-UX"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2252,
+    "status": "METADATA_ONLY",
+    "title": "VietnamNet — Vietnam bank alerts stop 1.6 million suspected scam transactions (Aug 2026 reporting).",
+    "urls": [
+      "https://vietnamnet.vn/en/vietnam-bank-alerts-stop-1-6-million-suspected-scam-transactions-2545014.html"
+    ]
+  },
+  "R50": {
+    "claim_and_design_use": "Orchestrator-worker and token/cost trade-offs",
+    "hypotheses": [
+      "H-MAS"
+    ],
+    "limitation": "Engineering experience in research tasks; not fraud quality or cost",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2514,
+    "status": "METADATA_ONLY",
+    "title": "Anthropic multi-agent research system",
+    "urls": [
+      "https://www.anthropic.com/research/multi-agent-research-system"
+    ]
+  },
+  "R51": {
+    "claim_and_design_use": "Transaction/identity tables with missing identities and relative time; optional tabular benchmark",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Access/license/rules pending, e-commerce fraud not APP",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2515,
+    "status": "METADATA_ONLY",
+    "title": "IEEE-CIS Fraud Detection competition data",
+    "urls": [
+      "https://www.kaggle.com/c/ieee-fraud-detection/data"
+    ]
+  },
+  "R52": {
+    "claim_and_design_use": "Workflow vs agent, persistence, orchestrator/parallel patterns",
+    "hypotheses": [
+      "H-MAS"
+    ],
+    "limitation": "Docs checked; exact release/API/dependency/license verify at implementation",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2516,
+    "status": "METADATA_ONLY",
+    "title": "LangGraph workflows and agents documentation",
+    "urls": [
+      "https://docs.langchain.com/oss/python/langgraph/workflows-agents"
+    ]
+  },
+  "R53": {
+    "claim_and_design_use": "Repeated-run consistency and tool/policy task evaluation, pass^k inspiration",
+    "hypotheses": [
+      "H-MAS"
+    ],
+    "limitation": "Not fraud benchmark; implement domain-specific rubric",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2517,
+    "status": "METADATA_ONLY",
+    "title": "Yao et al., tau-bench",
+    "urls": [
+      "https://arxiv.org/abs/2406.12045"
+    ]
+  },
+  "R54": {
+    "claim_and_design_use": "WCAG 2.2 testable accessibility criteria",
+    "hypotheses": [
+      "H-UX"
+    ],
+    "limitation": "Target AA, no conformance claim before audit",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2518,
+    "status": "METADATA_ONLY",
+    "title": "W3C WCAG 2 overview",
+    "urls": [
+      "https://www.w3.org/WAI/standards-guidelines/wcag/"
+    ]
+  },
+  "R55": {
+    "claim_and_design_use": "Personal data law discovery",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Registry metadata only, full legal review required",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2519,
+    "status": "METADATA_ONLY",
+    "title": "Luật 91/2025/QH15",
+    "urls": [
+      "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroupid="
+    ]
+  },
+  "R56": {
+    "claim_and_design_use": "Implementing personal data law discovery",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Metadata only",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2520,
+    "status": "METADATA_ONLY",
+    "title": "Nghị định 356/2025/NĐ-CP",
+    "urls": [
+      "https://vanban.chinhphu.vn/?docid=216387&pageid=27160"
+    ]
+  },
+  "R57": {
+    "claim_and_design_use": "Non-cash payment legal discovery",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Metadata only",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2521,
+    "status": "METADATA_ONLY",
+    "title": "Nghị định 52/2024/NĐ-CP",
+    "urls": [
+      "https://vanban.chinhphu.vn/?classid=1&docid=210262&orggroupid=2&pageid=27160"
+    ]
+  },
+  "R58": {
+    "claim_and_design_use": "Future-effective amendment to NĐ52; check effective rules at pilot date",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Metadata only, not yet in effect as of 13/12/2026",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2522,
+    "status": "METADATA_ONLY",
+    "title": "Nghị định 436/2026/NĐ-CP (amendment)",
+    "urls": [
+      "https://vanban.chinhphu.vn/?classid=1&docid=220546&pageid=27160&typegroupid=4"
+    ]
+  },
+  "R59": {
+    "claim_and_design_use": "REUSE common error contract A3.2",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "Sentinel extensions/domain statuses owned locally",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2530,
+    "status": "METADATA_ONLY",
+    "title": "RFC 9457 Problem Details",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc9457.html"
+    ]
+  },
+  "R6": {
+    "claim_and_design_use": "SIMO context. Secondary report of SBV figures.",
+    "hypotheses": [
+      "H-UX"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2253,
+    "status": "METADATA_ONLY",
+    "title": "VOV — State Bank blocks nearly VND4 trillion in suspected fraudulent transactions (02 Apr 2026).",
+    "urls": [
+      "https://english.vov.vn/en/economy/state-bank-blocks-nearly-vnd4-trillion-in-suspected-fraudulent-transactions-post1280658.vov"
+    ]
+  },
+  "R60": {
+    "claim_and_design_use": "ADAPT envelope mapping A2.4",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "No global ordering or exactly-once guarantee; not native conformance claim",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2531,
+    "status": "METADATA_ONLY",
+    "title": "CloudEvents spec",
+    "urls": [
+      "https://github.com/cloudevents/spec",
+      "https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md"
+    ]
+  },
+  "R61": {
+    "claim_and_design_use": "ADAPT append-only ledger, idempotency fingerprint, concurrency/property/outbox tests WP02/12",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "Small reference, no Sentinel auth/tenancy/epoch semantics; build core ourselves",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2532,
+    "status": "METADATA_ONLY",
+    "title": "Y-sebaei/double-entry-ledger",
+    "urls": [
+      "https://github.com/Y-sebaei/double-entry-ledger"
+    ]
+  },
+  "R62": {
+    "claim_and_design_use": "ADAPT point-in-time parity, leakage and gated retrain test patterns WP03/13",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "IEEE-CIS task differs from APP; no direct model reuse",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2533,
+    "status": "METADATA_ONLY",
+    "title": "i-hridaysaha/fraud-detection-platform",
+    "urls": [
+      "https://github.com/i-hridaysaha/fraud-detection-platform"
+    ]
+  },
+  "R63": {
+    "claim_and_design_use": "ADAPT temporal GNN research/test ideas WP07",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "No proof wins against B3/B3a; verify rights/runtime before use",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2534,
+    "status": "METADATA_ONLY",
+    "title": "Chrisolande/CounterFraud-GNN",
+    "urls": [
+      "https://github.com/Chrisolande/CounterFraud-GNN"
+    ]
+  },
+  "R64": {
+    "claim_and_design_use": "ADAPT model-test discipline for multi-tenant/ReBAC/temporal grants",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Keep Spring Security + domain checks first; runtime adoption only ADR",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2535,
+    "status": "METADATA_ONLY",
+    "title": "OpenFGA sample stores",
+    "urls": [
+      "https://github.com/openfga/sample-stores",
+      "https://github.com/openfga/spring-boot-starter"
+    ]
+  },
+  "R65": {
+    "claim_and_design_use": "ADAPT durable typed workflow/checkpoint/HITL WP09",
+    "hypotheses": [
+      "H-MAS"
+    ],
+    "limitation": "Checkpoint never case/payment authority, reauthorize scope on resume",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2536,
+    "status": "METADATA_ONLY",
+    "title": "LangGraph",
+    "urls": [
+      "https://github.com/langchain-ai/langgraph",
+      "https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/persistence.mdx"
+    ]
+  },
+  "R66": {
+    "claim_and_design_use": "ADAPT governance/measurement/release evidence",
+    "hypotheses": [
+      "H-TRUST"
+    ],
+    "limitation": "Voluntary framework, no regulatory certification",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2537,
+    "status": "METADATA_ONLY",
+    "title": "NIST AI RMF",
+    "urls": [
+      "https://www.nist.gov/itl/ai-risk-management-framework",
+      "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence"
+    ]
+  },
+  "R67": {
+    "claim_and_design_use": "REUSE threat checklist; build typed gateway and default-deny policy",
+    "hypotheses": [
+      "H-TRUST",
+      "H-MAS"
+    ],
+    "limitation": "Security guidance, not proof of security",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2538,
+    "status": "METADATA_ONLY",
+    "title": "OWASP agentic applications 2026",
+    "urls": [
+      "https://genai.owasp.org/agentic-applications-2026/",
+      "https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/"
+    ]
+  },
+  "R68": {
+    "claim_and_design_use": "KEEP 3.1.x; no forced upgrade",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "Check pinned tooling and schema compatibility",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2539,
+    "status": "METADATA_ONLY",
+    "title": "OpenAPI 3.1",
+    "urls": [
+      "https://spec.openapis.org/oas/v3.1"
+    ]
+  },
+  "R69": {
+    "claim_and_design_use": "New design reference for deterministic request/envelope hashing",
+    "hypotheses": [
+      "H-OPS"
+    ],
+    "limitation": "Added during revision; not separately checked in review; verify implementation and vectors at Gate A",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2540,
+    "status": "METADATA_ONLY",
+    "title": "RFC 8785 JSON Canonicalization Scheme",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc8785.html"
+    ]
+  },
+  "R7": {
+    "claim_and_design_use": "definition and consumer protection context; UK rules not assumed applicable in Vietnam.",
+    "hypotheses": [
+      "H-UX",
+      "H-OPS"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2254,
+    "status": "METADATA_ONLY",
+    "title": "UK Payment Systems Regulator — APP fraud reimbursement protections.",
+    "urls": [
+      "https://www.psr.org.uk/information-for-consumers/app-fraud-reimbursement-protections/"
+    ]
+  },
+  "R8": {
+    "claim_and_design_use": "distinctions in payment fraud; jurisdiction-specific.",
+    "hypotheses": [
+      "H-UX",
+      "H-OPS"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2255,
+    "status": "METADATA_ONLY",
+    "title": "UK FCA — Fraudulent payments.",
+    "urls": [
+      "https://www.fca.org.uk/consumers/fraudulent-payments"
+    ]
+  },
+  "R9": {
+    "claim_and_design_use": "synthetic network analytics results.",
+    "hypotheses": [
+      "H-GRAPH",
+      "H-OPS"
+    ],
+    "limitation": "Inherited summary only. Verify source, rights, task and split before adaptation.",
+    "reproduction": "NOT_RUN",
+    "rights": "REFERENCE_ONLY",
+    "source_line": 2256,
+    "status": "METADATA_ONLY",
+    "title": "BIS Innovation Hub / Bank of England — Project Hertha: identifying financial crime patterns in real-time retail payment systems (05 Jun 2025).",
+    "urls": [
+      "https://www.bis.org/publications/project-hertha-identifying-financial-crime-patterns-real-time-retail-payment-systems"
+    ]
+  }
+}

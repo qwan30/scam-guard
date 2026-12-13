@@ -1,7 +1,29 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from alpha import transfer, security, machine
+from alpha import transfer, security, machine, host
+
+
+def test_shadow_uses_identical_traffic_without_host_effects():
+    batch = host.traffic()
+    baseline = host.replay(batch, False)
+    shadow = host.replay(batch, True)
+    assert baseline["traffic_sha256"] == shadow["traffic_sha256"]
+    assert len(baseline["rows"]) == len(shadow["rows"]) == 6
+    for original, result in zip(baseline["rows"], shadow["rows"], strict=True):
+        assert original == {k: result[k] for k in ("host_intent_ref", "result")}
+        assert result["unverified_feedback"]["result"] == original["result"]
+    assert {r["advisory"]["action"] for r in shadow["rows"]} == {
+        "ALLOW",
+        "WARN",
+        "HOLD",
+        "DENY",
+        "STEP_UP",
+        None,
+    }
+    assert (
+        host.replay(batch[:-1], False)["traffic_sha256"] != baseline["traffic_sha256"]
+    )
 
 
 def test_host_scope():
@@ -27,8 +49,13 @@ def test_rollbacks_need_independent_approval_for_the_exact_digest():
     assert machine.activate(
         rollback, "ACTIVE", facts, latest, old, approvals, {old}
     ) == (old, 6)
-    with pytest.raises(ValueError):
-        machine.activate(rollback, "ACTIVE", facts, latest, ("v1", "c" * 64), approvals)
+    altered = ("v1", "c" * 64)
+    with pytest.raises(ValueError, match="GUARD_REJECTED"):
+        machine.activate(
+            rollback, "ACTIVE", facts, latest, altered, approvals, {altered}
+        )
+    with pytest.raises(ValueError, match="prior version"):
+        machine.activate(rollback, "ACTIVE", facts, latest, old, approvals)
     with pytest.raises(ValueError):
         machine.activate(activate, "SHADOW", facts, (old, 4), candidate, approvals)
 

@@ -22,6 +22,22 @@ Bước thử đầu tiên dùng host giả lập chạy shadow. Host giữ quy�
 
 [Ví dụ](../contracts/fixtures/host.json) mô tả một lệnh 1.500.000 VND. Client có scope assess gửi Assessment tới POST /api/v1/integrations/assessments, lưu ID shadow_1, rồi đọc lại theo cùng tenant và host. PartnerDecision chỉ trả WARN và nhóm PAYEE, trạng thái, thời hạn và ID. Scope feedback gửi Outcome CANCELLED kèm phiên bản và thời điểm. Lặp cùng fingerprint và khóa lấy lại kết quả đã lưu sau khi kiểm tra quyền. Khác scope, tenant hay host không truy cập được. Không chuyển tư vấn thành grant. [OpenAPI](../contracts/openapi/openapi.yaml) quy định header, kiểu dữ liệu và lỗi.
 
+## So sánh trên cùng traffic
+
+[Sáu tình huống](../contracts/fixtures/host-comparison.json) cố định cả giao dịch và kết quả do host chọn. Luồng gốc ghi kết quả host. Luồng shadow thêm tư vấn và phản hồi chưa xác minh. Cùng hash đầu vào, từng cặp phải giữ cùng mã lệnh và kết quả. Trường hợp host ghi POSTED khi tư vấn DENY cố tình kiểm tra ranh giới quyền. Nhánh timeout trả null. Xem [nguồn và quyền](data-cards/host.md) trước khi mở rộng.
+
+| Actor | Nhiệm vụ | Dữ liệu được phép | Hành động | Biên nhận |
+|---|---|---|---|---|
+| Người chuyển | Xác minh và quyết định | Lệnh của mình, thông báo đã lọc | Gắn hoặc thu hồi bằng chứng, xác nhận, hủy | Receipt, trạng thái xóa theo ID |
+| Host | Thử shadow | Tham chiếu của đúng client và tenant | Xin tư vấn, gửi kết quả | Assessment ID, feedback ID |
+| Core và Risk | Đánh giá | Snapshot có phiên bản và quyền hiện hành | Risk tư vấn, Core kiểm tra và lưu | Decision ID và hash |
+| Analyst | Điều tra | Ca được giao, phản chứng còn quyền | Đề xuất và yêu cầu dữ kiện | Proposal và phiên bản ca |
+| Reviewer | Duyệt độc lập | Đúng yêu cầu, intent và thời hạn | Duyệt hoặc trả lại | Grant có phạm vi hoặc quyết định từ chối |
+| Risk Engineer và Approver | Quản lý phiên bản | Artifact, checksum và báo cáo | Tác giả trình, người khác duyệt | Approval và activation revision |
+| Admin và vận hành | Đối soát hoặc sửa sai | Chỉ hàng đợi được cấp quyền | Mở việc, kiểm tra và chuyển duyệt | Audit ID và trạng thái việc |
+| Lab Operator | So sánh phương án | Dữ liệu mô phỏng riêng | Chạy workload đã khóa | Manifest hash và kết quả |
+| Support | Tra cứu cùng khách | Chỉ biên nhận khách được phép chia sẻ | Hướng dẫn khách tự đọc trạng thái | Mã yêu cầu, không cấp thêm quyền API |
+
 ## Câu hỏi phỏng vấn chưa kiểm chứng
 
 | Người tham gia | Yêu cầu minh chứng | Điều làm thay đổi hướng |

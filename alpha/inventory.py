@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import encoded, events, lab, machine, read, security
+from . import encoded, events, host, lab, machine, read, research, security
 
 INDEX = Path("docs/contract-index.json")
 MIGRATIONS = Path("services/core/src/main/resources/db/migration")
@@ -97,7 +97,14 @@ def index():
 
 
 def outputs():
-    return machine.outputs() | security.outputs() | lab.outputs() | events.outputs()
+    return (
+        machine.outputs()
+        | security.outputs()
+        | lab.outputs()
+        | events.outputs()
+        | host.outputs()
+        | research.outputs()
+    )
 
 
 def check(actual=None):

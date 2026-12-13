@@ -14,7 +14,7 @@ py -3.12 -m venv .venv
 .venv/Scripts/python gate_a.py
 ```
 
-On Linux use `python3.12 -m venv .venv`, activate the environment, install the same requirements and run `make gate-a`. CI runs the same Python entry point. It fails on missing tools, uncommitted files, any skipped dependency due to an unavailable service, or an unsuccessful subprocess.
+On Windows use `git clone --config core.longpaths=true` when cloning into a long path because an archived image has a long filename. On Linux use `python3.12 -m venv .venv`, activate the environment, install the same requirements and run `make gate-a`. CI runs the same Python entry point. It fails on missing tools, uncommitted files or an unsuccessful subprocess.
 
 ## Change a contract
 
