@@ -11,7 +11,7 @@
 | WP03 | [In progress](../wp/WP03/progress.md) with simulator, Parquet publication, Kafka checks and Redis parity | Complete isolation, lineage, replay, independent review and integrated acceptance |
 | WP04 | [In progress](../wp/WP04/progress.md) with authenticated mock-directory recipient verification, consent, owner epoch and Unicode result handling | Evidence upload, processing, binding, physical deletion and fault recovery |
 | WP05 | [In progress](../wp/WP05/progress.md) with timeout, fallback, control and decision persistence from the sandbox Core | Online features, policy registry, calibration and independent evaluation |
-| WP06–07 | Evaluation interfaces | Baselines, graph, evidence models and calibration |
+| WP06 | [In progress](../wp/WP06/progress.md) with consent-scoped local evidence processing and cancellation | Event integration, deletion worker, OCR/QR fixture coverage and independent evaluation |`n| WP07 | Temporal graph and evaluation interfaces | B3/B3a/B4/B4a, baselines and calibration |
 | WP08 | Membership, case and report schema | Live queues, query plans and investigation workflow |
 | WP09 | Investigation state and capability constraints | Actual agent runtime, verifier and adversarial suites |
 | WP10 | Consumer projection and control requests | Accessible end-to-end consumer UI |
