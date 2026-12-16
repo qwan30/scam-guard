@@ -2,7 +2,7 @@
 
 > **Product:** Financial Scam Prevention & Investigation Platform  
 > **Version:** 1.3.1 — Contract-closure design revision, trustworthy decisions, multi-agent & competitive benchmarks | **Date:** 2026-12-13  
-> **Status:** Active sandbox specification with WP01 contract amendments (see docs/release-gates.md for current evidence); product benchmarks pending; UI/visual design **NOT DECIDED IN THIS SPEC**.  
+> **Status** Active sandbox v1.3.1 + WP01 + [review 1](#review-1). Gate A evidence belongs to build 9da883df. Benchmarks and visual design remain open. See [release gates](docs/release-gates.md).
 > **Repository (retained):** `sentinel-fraud-intelligence` | **Language:** Vietnamese + English engineering terms.  
 > **Environment:** Independent fintech sandbox, synthetic transactions, no actual MoMo data or integration.
 
@@ -2602,3 +2602,12 @@ The changes in this active edition and the versioned registries under contracts/
 5. Warning acknowledgment records one scoped control completion. It cannot confirm a payment. Confirm requires fresh matching controls and an unspent nonce.
 6. Deletion access is fenced at acceptance. Owner status survives removal, independently authorized. Online completion does not establish backup expiry.
 7. The A1.5a seed plus contracts/state-machines/transitions.yaml define the complete transition set. The adapter registry binds operations, worker identities, guard facts, locks and errors. Reject undefined state-command pairs. Composite commands run under the union of required locks in A1.5a global order. Use created_at and a unique id as cursor tie breaker. Partition keys use UTF-8 JSON arrays [tenant_id, key] without whitespace. Amend contracts and regenerate the index together.
+
+## Review 1
+
+**Bổ sung ngày 16/12/2026 trước WP02.** Giữ nguyên ID, phạm vi P0/P1, các challenger bắt buộc, K1–K7 và điều kiện §18.2. Phần này bổ sung §7, §11, §14–17, A3 và A7. Các con số về hiệu quả, chi phí và cỡ mẫu trong [kế hoạch kiểm chứng](docs/plan/06-pre-wp02.md) là giả định cần khóa trước thử nghiệm. [Đối chiếu nguồn](docs/plan/07-sources.md) tách bằng chứng bên ngoài khỏi kết quả của Sentinel.
+
+1. **Giá trị cần chứng minh.** Ưu tiên đo phần lừa đảo chuyển tiền do chính người trả bị thao túng (APP) còn lọt qua kiểm soát của host. So sánh luồng hiện hành, luồng có xác minh độc lập đơn giản và cùng luồng có ngữ cảnh hợp lệ. Luôn giữ bảo vệ bắt buộc và đường không cung cấp bằng chứng. Chấm riêng khả năng điều tra, sửa sai và giá trị của bộ kiểm định. Shadow chỉ đánh giá tích hợp và khác biệt quyết định, không ước lượng tác động hành vi.
+2. **Hợp đồng đối tác.** Dùng [một định nghĩa](contracts/model-schemas/assessment-id.schema.json) cho PartnerDecision.assessment_id, id của GET /integrations/assessments/{id} và Outcome.assessment_id. Chuỗi ASCII phân biệt hoa thường, 1–128 ký tự chữ, số hoặc `_ . : -` (không có khoảng trắng), loại hai chuỗi `.` và `..`. So sánh chính xác sau giải mã đường dẫn một lần. Xác minh quyền theo tenant và host trước khi tra hoặc ghi phản hồi. Giữ nguyên tập trường đóng. Không suy quyền thanh toán, gắn bằng chứng hoặc nhãn thật từ mã này.
+3. **Dữ liệu và thử nghiệm.** Đếm mỗi ý định đủ điều kiện một lần kể cả thiếu bằng chứng, lỗi và thử lại. Chỉ dùng dữ liệu đã xảy ra và đã biết khi chấm. Outcome là quan sát. Nhãn APP, kết quả ghi sổ, thiệt hại, thu hồi và điều chỉnh phải có nguồn, phiên bản và mốc chín riêng. Khóa trước quần thể, cơ chế lấy mẫu xác minh cả hai phía, cụm, lực thống kê, đối chứng, giới hạn ma sát và quy tắc nâng phiên bản. Thiếu quyền thì chặn phép thử, thiếu lực thì kết luận chưa rõ. Cả hai đều không cho phép nâng phiên bản.
+4. **Tác động và quyền triển khai.** Tách hiệu quả mô hình khỏi tác động người dùng và giá trị ròng của bên chịu chi phí. Báo cả thiệt hại còn lại, chuyển lại, chi phí cơ hội, tải duyệt và sai số. Kết quả mô phỏng không xác nhận lợi ích tiền thật. Trước mọi xử lý dữ liệu thật phải xác định vai trò, căn cứ, phạm vi AI hỗ trợ hoặc tự động, quyền can thiệp và trách nhiệm theo từng dịch vụ tại Việt Nam. Gate E chỉ kết thúc sandbox. Mọi bước với đối tác thật cần quyết định độc lập theo §18.2.
