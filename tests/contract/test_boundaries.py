@@ -38,6 +38,31 @@ def test_host_scope():
         assert not security.host_access(caller, resource, scope)
 
 
+def test_deletion_exception_metadata_is_safe():
+    import json
+    from pathlib import Path
+    import yaml
+    import jsonschema
+
+    doc = yaml.safe_load(Path("contracts/openapi/openapi.yaml").read_bytes())
+    schema = doc["components"]["schemas"]["Deletion"]
+    actor = dict(tenant="a", principal="me", active=True)
+    record = actor | dict(
+        id="req",
+        version=1,
+        status="BLOCKED",
+        updated_at="2026-12-01T08:00:00Z",
+        eligible_completion_at=None,
+        reason="secret",
+        exception_ref="secret",
+    )
+    receipt = security.receipt(actor, record)
+    jsonschema.validate(receipt, schema)
+    assert receipt["exception_code"] == "REVIEW_REQUIRED"
+    assert "secret" not in json.dumps(receipt)
+    assert security.receipt(actor | {"tenant": "b"}, record) is None
+
+
 def test_rollbacks_need_independent_approval_for_the_exact_digest():
     registry = machine.registry()
     old, candidate = ("v1", "a" * 64), ("v2", "b" * 64)

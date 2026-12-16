@@ -117,13 +117,47 @@ def check_api():
                     if "assessments" in path:
                         assert response["description"] == "PartnerDecision"
     assert paths["/risk/decisions/{id}"]["get"]["x-role"] == "ANALYST"
+    source = (ROOT / "SPEC.md").read_text(encoding="utf8")
+    assert (
+        "| GET | /risk/decisions/{id} | assigned analyst only, never partner or service |"
+        in source
+    )
     assert paths["/deletion-requests/{id}"]["get"]["x-role"] == "CONSUMER"
     assert set(schemas["Deletion"]["properties"]) == {
         "id",
         "version",
         "status",
         "updated_at",
+        "eligible_completion_at",
+        "exception_code",
     }
+    deletion = Draft202012Validator(schemas["Deletion"], format_checker=FormatChecker())
+    receipt = dict(
+        id="req",
+        version=2,
+        status="PARTIAL",
+        updated_at="2026-12-01T00:00:00Z",
+        eligible_completion_at=None,
+        exception_code="PURGE_PENDING",
+    )
+    deletion.validate(receipt)
+    deletion.validate(
+        receipt
+        | dict(
+            status="COMPLETED_ONLINE",
+            exception_code="BACKUP_PENDING",
+            eligible_completion_at="2026-12-08T00:00:00Z",
+        )
+    )
+    deletion.validate(receipt | dict(status="COMPLETED", exception_code=None))
+    for change in (
+        dict(source_ref="private"),
+        dict(exception_code="internal stack"),
+        dict(exception_code=None),
+        dict(status="COMPLETED"),
+        dict(status="COMPLETED_ONLINE"),
+    ):
+        assert not deletion.is_valid(receipt | change)
     transfer = Draft202012Validator(schemas["Transfer"])
     for replay in read(FIXTURES / "decision-vectors.json")["replays"]:
         Draft202012Validator(schemas["Confirm"]).validate(

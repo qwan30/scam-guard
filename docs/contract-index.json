@@ -572,7 +572,7 @@
       "gate": "A",
       "owner": "WP02/10/14",
       "section": "A3",
-      "sha256": "700acbcc211e4cc29f40bd4f35a3792f59eb3ed1ff8a5985876092238a196d78",
+      "sha256": "47de0cdfe32c9525d17fa333752d03c154ccd0a0924ae4aa6409b5930b2e5e1f",
       "test": "RC-T03/07/17",
       "version": "1"
     },
@@ -2609,6 +2609,6 @@
       "test_id": "T-WP15"
     }
   },
-  "source_commit": "d2925a8f983418a8912963da99f33e9630e3e1d5",
-  "spec_sha256": "1bf2c204ace201711e007eef5984c829f36cf1a6cf8c2e400dff5718256b01d7"
+  "source_commit": "c16680d1601c0b21ade354fe64dcd226254b54c9",
+  "spec_sha256": "9e89fe0651db2ea88979259c6da648c096e061f02ec23cb68388a5a164abf4fc"
 }

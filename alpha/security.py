@@ -139,7 +139,18 @@ def receipt(caller, record):
         not caller.get(k) or caller[k] != record[k] for k in ("tenant", "principal")
     ):
         return None
-    return {key: record[key] for key in ("id", "version", "status", "updated_at")}
+    result = {key: record[key] for key in ("id", "version", "status", "updated_at")}
+    code = {
+        "PARTIAL": "PURGE_PENDING",
+        "BLOCKED": "REVIEW_REQUIRED",
+        "COMPLETED_ONLINE": "BACKUP_PENDING",
+    }.get(record["status"])
+    return result | dict(
+        exception_code=code,
+        eligible_completion_at=(
+            record["backup_expires_at"] if code == "BACKUP_PENDING" else None
+        ),
+    )
 
 
 def deletion_status(proofs, backup_expired):

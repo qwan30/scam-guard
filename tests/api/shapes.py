@@ -188,6 +188,10 @@ RESPONSES = {
     "Deletion": resource(
         "RECEIVED ACCESS_REVOKED ENUMERATING PURGING VERIFYING COMPLETED_ONLINE COMPLETED PARTIAL BLOCKED",
         updated_at=UTC,
+        eligible_completion_at={"anyOf": [UTC, {"type": "null"}]},
+        exception_code={
+            "enum": ["PURGE_PENDING", "REVIEW_REQUIRED", "BACKUP_PENDING", None]
+        },
     ),
     "ScamCheck": resource(
         "QUEUED PROCESSING READY FAILED CANCELLED EXPIRED",
@@ -279,3 +283,21 @@ RESPONSES = {
     ),
     "LabArtifact": record(artifact_id=ID, sha256=HASH, kind=ID),
 }
+
+RESPONSES["Deletion"]["oneOf"] = [
+    {
+        "properties": {
+            "status": enum(states),
+            "exception_code": {"const": code},
+            "eligible_completion_at": UTC
+            if code == "BACKUP_PENDING"
+            else {"type": "null"},
+        }
+    }
+    for states, code in (
+        ("RECEIVED ACCESS_REVOKED ENUMERATING PURGING VERIFYING COMPLETED", None),
+        ("PARTIAL", "PURGE_PENDING"),
+        ("BLOCKED", "REVIEW_REQUIRED"),
+        ("COMPLETED_ONLINE", "BACKUP_PENDING"),
+    )
+]

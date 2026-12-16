@@ -46,5 +46,7 @@ Bước thử đầu tiên dùng host giả lập chạy shadow. Host giữ quy�
 | Điều tra viên và reviewer | Hãy dựng lại một ca nhầm người nhận và chỉ ra bằng chứng phản bác, thời gian, thao tác trùng và bước chuyển cấp | Nếu nhóm ca che mất thành viên, giữ hàng đợi từng ca và đánh giá lại |
 | Hỗ trợ và người trả tiền | Sau cảnh báo hoặc thu hồi đồng ý, khách tìm trạng thái, hủy hoặc khiếu nại ở đâu? | Nếu không hoàn thành độc lập, sửa hướng dẫn và thử lại bằng nhiệm vụ quan sát |
 | Đội tích hợp và Security | Host nhận biết timeout, lệnh trùng và mất quyền bằng tín hiệu nào? | Không có readback và ràng buộc scope thì chỉ chạy mô phỏng |
+| Risk Lead | Điều tra viên được phép dùng nguồn nào, ai phê duyệt và khi nào quyền đó hết hiệu lực? | Thiếu chủ nguồn hoặc căn cứ sử dụng thì cách ly dữ liệu |
+| Analyst và Support | Thời hạn phản hồi cảnh báo, duyệt HOLD, yêu cầu xóa và chuyển cấp là bao lâu? | Ghi giới hạn theo từng hàng đợi và thử lại với ca sát hạn |
 
-Chưa phỏng vấn người thật. [Các giả thuyết](research-hypotheses.md) là kế hoạch đo. Không có kết luận ROI, tính mới, hiệu quả hay quyền triển khai thực tế.
+Chưa phỏng vấn người thật. Mọi giả thuyết về người mua là UNVALIDATED. Tác vụ mô phỏng là PROXY_ONLY. [Các giả thuyết](research-hypotheses.md) là kế hoạch đo. Không có kết luận ROI, tính mới, hiệu quả hay quyền triển khai thực tế.
