@@ -1,0 +1,17 @@
+# WP03 integration log
+
+## 2026-12-16 · In progress on codex/sandbox from 8e42b96
+
+This record tracks development checks. Gate A remains on 9da883df. No Gate B or C decision is attached to this working tree.
+
+| Trace | Check and finding | Remaining work |
+|---|---|---|
+| FR-22 | Independent review reproduced an already known recipient and a shared device with only one user. Reserved a new pair and established prior use by another sender. Both parameter regressions passed independent re-review. | Replay speeds, regenerated benchmark and service execution of challenges |
+| WP03 | Independent review changed the released count to 900 and version to wrong. Reproduced false acceptance. Regenerating the report from approved bytes now rejects changes. Re-review passed on 20k rows. | Source registry, operator authorization, quarantine recovery, distribution checks and downstream lineage |
+| QA-B07 | Exact Redis and offline integer comparisons cover the 24-hour boundary, late availability, duplicate, revocation, tenant scope and a value above 2^53. Parquet roundtrip verified separately. Review found inconsistent rejection of conflicting older revisions. The new regression failed before tracking every visible revision and passed in both orders after the change. Independent re-review confirmed rejection across all six permutations. | Stream ingestion, cache freshness and expanded feature set |
+| WP02 / WP03 | The wallet journal assertion failed on the original producer. Intent events now partition by tenant and payer. The transfer remains the aggregate. Full PostgreSQL wallet rerun and independent re-review passed on the diff committed as db37959. | Broker integration and replay privilege checks |
+| WP03 / WP13 | Held-out challenge generation and tamper checks passed independent review within generator scope. | Evaluator isolation, split checks and single-use controls |
+
+The dev run used seed 42 after both scenario fixes. Its runtime manifest SHA-256 was 672f8a13f71e9e6e554470f0d8a476daf4a9dc207e020acec2393ee5a6fb9f94. Local publication dev2 produced manifest e204c7056cc0093569a188ebeeb0a12cb4f69510acc541c29cc9108517cf7fa6. The feature reader decoded 20,000 attempts. This local fixture used a grant constructed from generated data to exercise the reader. Source-owner authorization remains open.
+
+See [local checks](checks.txt). Repeat with Python 3.12, the batch and features requirements, pytest and Docker. Use the repository wallet environment for make wp02. These results precede integrated candidate verification.
