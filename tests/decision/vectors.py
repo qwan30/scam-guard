@@ -285,6 +285,16 @@ def projections(http):
         expires_at=END,
         reason_categories=["PAYEE"],
     )
+    for accept, values in (
+        (True, ["a.b", "a:b", "X" * 128]),
+        (False, [".", "..", "a\n", "x/y", "X" * 129]),
+    ):
+        for value in values:
+            yield dict(
+                schema="partner-decision",
+                payload=partner | {"assessment_id": value},
+                accept=accept,
+            )
     advisory = {
         k: BASE[k]
         for k in (

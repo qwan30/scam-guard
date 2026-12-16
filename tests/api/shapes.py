@@ -1,4 +1,14 @@
+import json
+from pathlib import Path
+
 from problems import ID, VERSION
+
+ASSESSMENT_ID = json.loads(
+    (
+        Path(__file__).resolve().parents[2]
+        / "contracts/model-schemas/assessment-id.schema.json"
+    ).read_bytes()
+)
 
 HASH = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
 UTC = {"type": "string", "format": "date-time", "pattern": "Z$"}
@@ -109,7 +119,7 @@ REQUESTS = {
     ),
     "Outcome": record(
         client_reference=REFERENCE,
-        assessment_id=ID,
+        assessment_id=ASSESSMENT_ID,
         observed_at=UTC,
         source_version=VERSION,
         result=enum("POSTED DECLINED CANCELLED UNKNOWN"),

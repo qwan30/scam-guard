@@ -460,7 +460,7 @@
       "gate": "A",
       "owner": "WP01/14",
       "section": "18.1",
-      "sha256": "2652adf6037477080c870ab7ab72056e2e5250364585c9d1db5cd5ba47a2c41e",
+      "sha256": "5d0d7b6f2dade093f5fb07b2ac036ecb22d3df63d6d44bd247139428e2f9166b",
       "test": "A0–A6",
       "version": "1"
     },
@@ -528,6 +528,14 @@
       "test": "A0–A6",
       "version": "1"
     },
+    "contracts/model-schemas/assessment-id.schema.json": {
+      "gate": "A",
+      "owner": "WP02/05",
+      "section": "12.2a",
+      "sha256": "3285ed2aaf2cc9c15eb6e984c7fa8d644e4adbf40bfca6e7ca97c682bcbca5e7",
+      "test": "RC-T01",
+      "version": "1"
+    },
     "contracts/model-schemas/consumer-decision.schema.json": {
       "gate": "A",
       "owner": "WP02/05",
@@ -548,7 +556,7 @@
       "gate": "A",
       "owner": "WP02/05",
       "section": "12.2a",
-      "sha256": "01a46e398afe380b3b3f2176e8fdebaf09ca1982ff165fae0c90d4d2ba1d1365",
+      "sha256": "719ef4a293ba23b33639ce2e43c7e9e74e15e036aacbc3371c02ebdb5a3f1209",
       "test": "RC-T01",
       "version": "1"
     },
@@ -572,7 +580,7 @@
       "gate": "A",
       "owner": "WP02/10/14",
       "section": "A3",
-      "sha256": "47de0cdfe32c9525d17fa333752d03c154ccd0a0924ae4aa6409b5930b2e5e1f",
+      "sha256": "e558f6a0e4191cb5a8a0310c4b48e5be3d5f1591184109e04ac143c4df98cdf8",
       "test": "RC-T03/07/17",
       "version": "1"
     },
@@ -681,7 +689,7 @@
       "version": "V8"
     }
   },
-  "edition": "1.3.1+WP01",
+  "edition": "1.3.1+WP01.review1",
   "requirements": {
     "ADR-001": {
       "gates": "A",
@@ -2609,6 +2617,6 @@
       "test_id": "T-WP15"
     }
   },
-  "source_commit": "c16680d1601c0b21ade354fe64dcd226254b54c9",
-  "spec_sha256": "9e89fe0651db2ea88979259c6da648c096e061f02ec23cb68388a5a164abf4fc"
+  "source_commit": "75dc0abf8ccd10a86bc4c4debed1d37493f0cdb7",
+  "spec_sha256": "dbf540e71dba3665a5e3f971d40a23ff0c2ea1a411b92a6ff2a597f46ea25cdc"
 }

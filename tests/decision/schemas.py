@@ -1,6 +1,14 @@
 """Closed v1 wire types. Rebuild by running tests/decision/run.py --write."""
 
 import json
+from pathlib import Path
+
+ASSESSMENT_ID = json.loads(
+    (
+        Path(__file__).resolve().parents[2]
+        / "contracts/model-schemas/assessment-id.schema.json"
+    ).read_bytes()
+)
 
 
 def obj(**fields):
@@ -243,7 +251,7 @@ def schemas():
         condition(FAILED, state=choices("RETRY_REQUIRED"), allowed_actions=RETRY)
     ]
     partner = obj(
-        assessment_id=ID,
+        assessment_id=ASSESSMENT_ID,
         operational_status=STATUS,
         action=nullable(ACTION),
         expires_at=nullable(TIME),

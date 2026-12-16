@@ -69,6 +69,46 @@ def check_replay(doc):
         assert outcome == v["expected"], v
 
 
+def check_assessment_ids(paths, schemas, shadow):
+    params = paths["/integrations/assessments/{id}"]["get"]["parameters"]
+    (path_id,) = [p["schema"] for p in params if p["in"] == "path"]
+    partner = read(ROOT / "contracts/model-schemas/partner-decision.schema.json")
+    cases = [
+        (True, ["x", "A-9_z", "a.b", "a:b", "...", "X" * 128]),
+        (
+            False,
+            [
+                "",
+                ".",
+                "..",
+                "x/y",
+                "%2E",
+                "x?y",
+                "#",
+                "x ",
+                "é",
+                "X" * 129,
+                "a\n",
+                "a\r",
+                "a\u2028",
+                None,
+                12,
+            ],
+        ),
+    ]
+    for name in ("PartnerDecision", "Outcome"):
+        assert schemas[name]["properties"]["assessment_id"] == path_id, name
+    assert partner["properties"]["assessment_id"] == path_id
+    for expected, values in cases:
+        for value in values:
+            assert Draft202012Validator(path_id).is_valid(value) == expected, value
+            for name in ("PartnerDecision", "Outcome"):
+                body = shadow[name] | {"assessment_id": value}
+                assert Draft202012Validator(schemas[name]).is_valid(body) == expected, (
+                    body
+                )
+
+
 def check_api():
     for filename, body in artifacts().items():
         assert (API / filename).read_bytes() == body.encode(), filename
@@ -78,6 +118,7 @@ def check_api():
     paths = doc["paths"]
     schemas = doc["components"]["schemas"]
     shadow = read(FIXTURES / "host.json")
+    check_assessment_ids(paths, schemas, shadow)
     for name, data in shadow.items():
         validator = Draft202012Validator(schemas[name], format_checker=FormatChecker())
         validator.validate(data)

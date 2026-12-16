@@ -90,7 +90,7 @@ def index():
     return dict(
         source_commit=commit,
         spec_sha256=digest(SPEC),
-        edition="1.3.1+WP01",
+        edition="1.3.1+WP01.review1",
         requirements=trace(),
         artifacts=artifacts,
     )

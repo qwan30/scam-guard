@@ -6,7 +6,7 @@ from pathlib import Path
 
 from problems import CATALOG, problem_details
 from routes import ROUTES
-from shapes import ID, REQUESTS, RESPONSES, UTC, page, ref
+from shapes import ASSESSMENT_ID, ID, REQUESTS, RESPONSES, UTC, page, ref
 
 ROOT = Path(__file__).resolve().parents[2]
 API = ROOT / "contracts/openapi"
@@ -89,7 +89,8 @@ def header(schema, required=True):
 def operation(row):
     method, path, role, request, status, response, command = row.split()
     ids = re.findall(r"\{(\w+)\}", path)
-    params = [parameter(name, "path", ID) for name in ids]
+    path_schema = ASSESSMENT_ID if path == "/integrations/assessments/{id}" else ID
+    params = [parameter(name, "path", path_schema) for name in ids]
     params += [
         parameter("X-Request-ID", "header", ID),
         parameter("traceparent", "header", TRACE, False),
@@ -186,7 +187,7 @@ def openapi():
         "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
         "info": {
             "title": "Sentinel sandbox API",
-            "version": "1.3.1",
+            "version": "1.3.2",
             "description": "Authenticate every request and derive tenant from principal. Enforce current role, resource scope, consent and version before writes. Agents cannot invoke mutation endpoints. Read GET for authoritative state. DENY, HOLD, WARN and committed null-action responses are successful outcomes.",
         },
         "servers": [{"url": "/api/v1"}],
