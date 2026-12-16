@@ -6,6 +6,8 @@ The active [specification](../../SPEC.md) defines product and safety requirement
 
 ## Decision register
 
+The approved WP01 register below remains historical. [ADR-031](031-assessment-id.md) records a separate post-Alpha schema correction and compatibility checks for the sandbox.
+
 | ADR | Context and selected approach | Verification and response if invalidated |
 |---|---|---|
 | ADR-001 | Authorized scams can pass authentication. Separate APP scenarios and independent truth from generic fraud labels. | WP03/13 audit truth provenance. Quarantine contaminated worlds. |

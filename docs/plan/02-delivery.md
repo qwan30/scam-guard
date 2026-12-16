@@ -4,6 +4,8 @@
 
 ## Cách điều phối
 
+Đợt 0 đã có [bằng chứng A](../release-gates.md). Bắt đầu đợt 1 theo [quyết định trước WP02](06-pre-wp02.md). Dùng schema mã đánh giá ở [ADR-031](../adr/031-assessment-id.md) khi phát lại host và thử đường tích hợp WP14.
+
 Chia công việc theo kết quả người dùng có thể quan sát. Các đường dẫn và lệnh dưới đây là đích cần xây theo A9. Mỗi WP có một chủ trì, có thể đóng góp sớm một phần cho cổng khác và chỉ đóng toàn bộ khi đủ đầu ra. Điều kiện “sau” nói về đầu vào cần dùng để nghiệm thu, không ngăn chuẩn bị thiết kế, dữ liệu thử và tiêu chí.
 
 | Đợt | Đầu vào | Các nhóm có thể làm cùng lúc | Điểm bàn giao |

@@ -1,8 +1,8 @@
 # Sentinel AI · Kế hoạch triển khai toàn bộ sandbox
 
-**Mốc nguồn 13/12/2026** · Thư mục dự án ScamGuard AI · Tên sản phẩm theo đặc tả là Sentinel AI.
+**Cập nhật 16/12/2026** · Dự án ScamGuard AI · Sản phẩm Sentinel AI · [SPEC hiện hành](../../SPEC.md#review-1)
 
-**Bắt đầu bằng WP01.** Việc đầu tiên là thống nhất quyền gọi Risk API, điều kiện gắn bằng chứng và các lệnh chuyển trạng thái còn thiếu. Sau đó dùng cùng bộ dữ liệu kiểm thử để chứng minh API, Core, Risk, giao diện và cơ sở dữ liệu hiểu các quyết định giống nhau. Chưa cho phép các nhóm triển khai song song phần phụ thuộc hợp đồng cho đến khi Gate A đạt.
+**WP01 đã qua Gate A trên bản 9da883df.** [Bản rà soát trước WP02](06-pre-wp02.md) ghi quyết định về sản phẩm, dữ liệu và chi phí. Bước tiếp theo là đường giao dịch an toàn WP02 cùng dữ liệu tổng hợp WP03, thiết kế đo WP13 và kiểm tra tích hợp WP14. Các cổng B–E chưa đạt.
 
 Kết quả cần bàn giao là một sandbox B2B2C chạy từ yêu cầu chuyển tiền đến quyết định, ghi sổ, điều tra, khiếu nại, sửa sai và đánh giá lại chính sách. Mọi giao dịch dùng dữ liệu giả lập. Người chuyển tiền vẫn được bảo vệ khi không gửi ảnh. Nhân viên xử lý được vụ việc khi AI hoặc đồ thị ngừng hoạt động. Đội Risk có thể lặp lại phép đo và quay về phiên bản an toàn.
 
@@ -12,14 +12,15 @@ Kết quả cần bàn giao là một sandbox B2B2C chạy từ yêu cầu chuy�
 | Chia đầu việc, xác định đầu vào, thứ tự tích hợp và điểm kết thúc từng WP | [02 · Lộ trình WP01–WP15](02-delivery.md) | Delivery Lead và từng chủ WP |
 | Thiết kế luồng, tạo fixture và viết kiểm thử xuyên suốt | [03 · Mười hành trình và nghiệm thu UI](03-journeys.md) | Product, UX và QA |
 | Chốt phép đo, xử lý sự cố, triển khai và thu hồi bản phát hành | [04 · Đánh giá và phát hành](04-validation-release.md) | Evaluation Lead, SRE và người duyệt độc lập |
-| Tra yêu cầu, ca thử, chủ sở hữu, cổng và bằng chứng cần nộp | [Ma trận truy vết CSV](traceability.csv) | QA quản lý cùng các chủ WP |
+| Tra yêu cầu, ca thử, chủ sở hữu và bằng chứng | [Trạng thái thực thi](../traceability.csv) và [ma trận kế hoạch gốc](traceability.csv) | QA quản lý cùng các chủ WP |
 | Xem các vòng kiểm tra, chỉnh sửa và giới hạn của kết quả | [05 · Nhật ký review](05-review-log.md) | Người rà soát kế hoạch |
+| Quyết định trước WP02, kiểm tra nguồn và kết quả hồi quy | [06 · Kế hoạch](06-pre-wp02.md) · [07 · Nguồn](07-sources.md) · [08 · Xác minh](08-verification.md) | Product, Risk và Evaluation Lead |
 
 ## Đường đi tới bản phát hành
 
-| Cổng | Điều kiện vào và việc cần chứng minh | Trạng thái thực thi ban đầu |
+| Cổng | Điều kiện vào và việc cần chứng minh | [Trạng thái](../release-gates.md) |
 |---|---|---|
-| A · Contract Alpha | WP01 cùng phần hợp đồng WP02/03/04/05/08/09/11/12/13/14. Đóng các xung đột, sinh artifact và chạy CI đa ngôn ngữ | NOT_STARTED |
+| A · Contract Alpha | WP01 cùng phần hợp đồng WP02/03/04/05/08/09/11/12/13/14. [Biên bản bản dựng gốc](../release-gates.md) và [hồi quy sau A](08-verification.md) tách riêng | PASS · 9da883df |
 | B · An toàn tài chính | Sau A, dùng các phần tài chính WP02/04/05/11/12, fixture WP03 và xét duyệt WP08. Mọi nhánh thanh toán, đua đồng thời, thu hồi quyền và đối soát có bằng chứng | NOT_STARTED |
 | C · Dữ liệu và đánh giá | Sau A, WP03/05/06/07/11/13 kiểm tra dữ liệu và chạy thật nhóm B, M, P. Chốt trước phương pháp, mẫu và ngân sách. Phần L4 và L7 cuối cùng theo D và E | NOT_STARTED |
 | D · Điều tra | Sau A, WP08/09 phối hợp WP06/07/11/12. Kiểm tra thao tác thủ công, truy nguồn và so sánh các tác tử trên mô hình thật | NOT_STARTED |

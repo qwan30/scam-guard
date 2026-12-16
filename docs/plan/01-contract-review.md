@@ -2,6 +2,8 @@
 
 [Trang chính](README.md) · [Lộ trình tiếp theo](02-delivery.md)
 
+> **Hồ sơ lịch sử trước Gate A.** K1–K7 đã đóng trên [9da883df](../release-gates.md). Khi triển khai đọc [SPEC hiện hành](../../SPEC.md), [ADR](../adr/README.md) và [thay đổi sau A](08-verification.md). Hash bên dưới nhận diện tài liệu gốc.
+
 ## Căn cứ chọn nguồn
 
 | Nguồn đã kiểm tra | Kết quả đối chiếu | Quy tắc sử dụng |

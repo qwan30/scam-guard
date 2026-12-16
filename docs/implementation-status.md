@@ -1,5 +1,7 @@
 # Implementation status
 
+[Pre-WP02 review](plan/06-pre-wp02.md) · The [assessment ID correction](adr/031-assessment-id.md) passed [local contract regression](plan/08-verification.md) on `443c899`. Runtime routing, context joins and independently verified APP labels are still pending. No work package or gate status changed.
+
 **WP01 passed Gate A** on the sandbox build `9da883df`. Read [release gates](release-gates.md) for the run evidence and approval state. The [275-row trace](traceability.csv) records Gate A checks separately from later end-to-end acceptance.
 
 | Work package | Implemented boundary | Pending runtime work |

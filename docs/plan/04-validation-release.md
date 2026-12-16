@@ -6,6 +6,8 @@ Tất cả số dưới đây là mục tiêu đề xuất từ §14–17, A5–
 
 ## 1. Chốt cách đo trước khi mở tập cuối
 
+Dùng [giao thức trước WP02](06-pre-wp02.md) để lập phương án so sánh A/B/C, kiểm quyền và nhãn, dự toán mẫu, tải duyệt và chi phí. Các ngưỡng minh họa cần chốt trước thử nghiệm. [Đối chiếu nguồn](07-sources.md) nêu giới hạn khi dùng benchmark ngoài.
+
 1. **WP01/03 kiểm nguồn.** Lập data card và bảng quyền riêng cho dữ liệu, mã, trọng số và nhà cung cấp. Chỉ đưa nguồn được phép vào pipeline. Dùng SentinelPaySim cho APP. Tách nhãn ATO, recipient risk, scam content, AML và tranh chấp. Theo A6.4, kiểm tra điều kiện và chạy thử GADBench nhỏ trên dữ liệu công khai được phép trước E03–E10. Khi phải thích nghi cấu hình, ghi rõ khác biệt. Nếu thiếu quyền, ghi BLOCKED cho phép thử liên quan và xin duyệt nguồn thay thế. Không tự bỏ thí nghiệm bắt buộc hoặc gộp điểm AML với APP.
 2. **WP03/13 tạo hai bộ kịch bản.** Bộ phát triển và bộ độc lập khác tác giả hoặc cách sinh/cấu hình. Nêu giới hạn nếu một người phụ trách. Mốc đầu gồm 1 triệu attempts, 50.000 tài khoản, lịch sử 90 ngày, ít nhất 2.000 mẫu nội dung và 100 case với ít nhất 30 ca mơ hồ. Dùng A5.3 và §5.3. Kiểm sự chồng lấn giữa benign và suspicious, mẫu thiếu độc lập với nhãn và nhóm hiếm. Giữ đáp án ngoài retrieval và log. Kích thước cuối theo phân tích độ chính xác cần đạt.
 3. **WP13 khóa split.** Chia theo thời gian, ví dụ 60% train, 20% cho validation và calibration tách nhau, 20% test. Giữ riêng family/campaign, household, template gần trùng, account mới. Dùng nhãn biết được và đã trưởng thành ở cutoff. Lưu cơ chế chọn case để review, tỷ lệ chưa biết theo action và cohort. Chỉ dùng nhãn đã xác minh cho mục tiêu tương ứng. Quá trình fit không đọc đồ thị tương lai.

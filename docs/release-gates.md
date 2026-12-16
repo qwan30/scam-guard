@@ -45,4 +45,6 @@ Run `python gate_a.py` using [the pinned setup](../README.md). It runs without r
 
 ## Scope limits
 
+The [post-Alpha regression](plan/08-verification.md) on `443c899` covers the amended partner ID contract. It preserves the approval scope and historical evidence above. This run grants no additional authority.
+
 The local administrative harness supplies trusted facts for SQL parity. Its canonical JSON function is restricted to the vector domain. No application grant enables privileged decision or posting helpers. A real identity adapter, durable external journal, physical cache/graph/object deletion, live ledger concurrency, model selection and measured usability remain explicit later-gate work.

@@ -1,5 +1,7 @@
 # 05 · Nhật ký rà soát kế hoạch
 
+Các ghi nhận dưới đây thuộc đợt 13/12. Xem [Gate A](../release-gates.md) và [vòng review sau A ngày 16/12](08-verification.md) để biết trạng thái tiếp theo.
+
 [Trang chính](README.md) · [Quyết định cần chốt](01-contract-review.md) · [Ma trận truy vết](traceability.csv)
 
 **Kết luận ngày 13/12/2026** — Kế hoạch đủ để bắt đầu WP01 và chuẩn bị hợp đồng. Cần đóng K1–K7 và chạy CI trên các artifact thật trước khi qua A. Mọi cổng A–E vẫn ở trạng thái NOT_STARTED. Pilot thật đang bị chặn.
