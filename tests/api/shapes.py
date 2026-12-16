@@ -182,7 +182,7 @@ RESPONSES = {
         control=enum("WARN_ACK IDENTITY_CHALLENGE CONTEXT_VERIFICATION"),
     ),
     "Verification": resource(
-        "PENDING MATCH NO_MATCH UNAVAILABLE", method=ID, optional={"expires_at": UTC}
+        "PENDING MATCH CLOSE_MATCH NO_MATCH UNAVAILABLE", method=ID, optional={"expires_at": UTC}
     ),
     "Binding": record(**INTENT, binding_id=ID, status=enum("UNLINKED CANDIDATE")),
     "Revocation": record(**INTENT, binding_id=ID, status={"const": "REVOKED"}),

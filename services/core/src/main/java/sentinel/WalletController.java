@@ -45,6 +45,7 @@ class WalletController {
             var types = new ObjectMapper(new YAMLFactory()).readTree(contract).at("/components/schemas");
             schemas = Map.of(
                     "create", factory.getSchema(types.required("Transfer")),
+                    "verify-recipient", factory.getSchema(types.required("VerifyRecipient")),
                     "confirm", factory.getSchema(types.required("Confirm")),
                     "step-up", factory.getSchema(types.required("StepUp")),
                     "warning-acknowledgements", factory.getSchema(types.required("WarningAck")));
@@ -92,7 +93,7 @@ class WalletController {
         return response(request, transfers.run(actor, cmd));
     }
 
-    private static String validate(HttpServletRequest request, boolean paginated) throws IOException {
+    static String validate(HttpServletRequest request, boolean paginated) throws IOException {
         String requestId = header(request, Problems.REQUEST);
         if (requestId == null || !requestId.matches(Problems.ID)) throw new Fault("MALFORMED_REQUEST");
         if (!request.getMethod().equals("POST") && request.getInputStream().read() != -1) {
@@ -106,7 +107,7 @@ class WalletController {
         return Problems.trace(request);
     }
 
-    private static UUID target(String id) {
+    static UUID target(String id) {
         if (!id.matches(Problems.ID)) throw new Fault("MALFORMED_REQUEST");
         try {
             var uuid = UUID.fromString(id);
@@ -117,7 +118,7 @@ class WalletController {
         throw new Fault("RESOURCE_NOT_FOUND");
     }
 
-    private static Long precondition(String value, boolean required) {
+    static Long precondition(String value, boolean required) {
         if (value == null && required) throw new Fault("PRECONDITION_REQUIRED");
         if (value == null) return null;
         if (!required || !value.matches("\"[1-9][0-9]{0,15}\"")) throw new Fault("MALFORMED_REQUEST");
@@ -126,7 +127,7 @@ class WalletController {
         return version;
     }
 
-    private JsonNode body(HttpServletRequest request, String op) throws IOException {
+    JsonNode body(HttpServletRequest request, String op) throws IOException {
         var schema = schemas.get(op);
         if (schema == null) {
             if (request.getInputStream().read() != -1) throw new Fault("MALFORMED_REQUEST");
@@ -140,13 +141,14 @@ class WalletController {
         if (bytes.length > MAX_BODY_BYTES) throw new Fault("MALFORMED_REQUEST");
         try {
             JsonNode body = json.readTree(bytes);
+            if (body == null || !body.isObject()) throw new Fault("MALFORMED_REQUEST");
             if (op.equals("create")) {
                 var amount = body.path("amount_minor");
                 if (!amount.isIntegralNumber()) throw new Fault("MALFORMED_REQUEST");
                 if (!amount.canConvertToLong() || amount.longValue() < 1 || amount.longValue() > MAX_INTEGER) {
                     throw new Fault("INVALID_AMOUNT");
                 }
-            } else if (!body.path("intent_version").isIntegralNumber()) {
+            } else if (!op.equals("verify-recipient") && !body.path("intent_version").isIntegralNumber()) {
                 throw new Fault("MALFORMED_REQUEST");
             }
             if (!schema.validate(body).isEmpty()) throw new Fault("MALFORMED_REQUEST");
@@ -156,7 +158,7 @@ class WalletController {
         }
     }
 
-    private static ResponseEntity<ObjectNode> response(HttpServletRequest request, Reply reply) {
+    static ResponseEntity<ObjectNode> response(HttpServletRequest request, Reply reply) {
         var builder = ResponseEntity.status(reply.status()).contentType(MediaType.APPLICATION_JSON)
                 .eTag("\"" + reply.version() + "\"")
                 .header("Cache-Control", "no-store")
