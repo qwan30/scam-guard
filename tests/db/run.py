@@ -126,6 +126,7 @@ def exercise(container, port, password):
         check_events(container, db)
         sql(db, HERE / "fences.sql")
         sql(db, HERE / "associations.sql")
+        sql(db, HERE / "wallet.sql")
         vectors = HERE.parent / "decision/vectors.sql"
         sql(db, vectors)
     execute("pg_dump", "-U", "postgres", "-Fc", "-f", "/tmp/snapshot", "upgrade")

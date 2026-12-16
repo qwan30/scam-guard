@@ -1,0 +1,170 @@
+package sentinel;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.networknt.schema.JsonSchema;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SpecVersion;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.io.IOException;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import static sentinel.Problems.header;
+
+@RestController
+@RequestMapping("/api/v1")
+class WalletController {
+    private static final int MAX_BODY_BYTES = 128 * 1024;
+    private static final long MAX_INTEGER = 9_007_199_254_740_991L;
+    private final WalletReads reads;
+    private final Transfers transfers;
+    private final ObjectMapper json;
+    private final Map<String, JsonSchema> schemas;
+
+    WalletController(WalletReads reads, Transfers transfers, ObjectMapper json) throws IOException {
+        this.reads = reads;
+        this.transfers = transfers;
+        this.json = json;
+        var factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
+        try (var contract = new ClassPathResource("contracts/openapi/openapi.yaml").getInputStream()) {
+            var types = new ObjectMapper(new YAMLFactory()).readTree(contract).at("/components/schemas");
+            schemas = Map.of(
+                    "create", factory.getSchema(types.required("Transfer")),
+                    "confirm", factory.getSchema(types.required("Confirm")),
+                    "step-up", factory.getSchema(types.required("StepUp")),
+                    "warning-acknowledgements", factory.getSchema(types.required("WarningAck")));
+        }
+    }
+
+    @GetMapping("/me")
+    ResponseEntity<ObjectNode> profile(@AuthenticationPrincipal Actor actor, HttpServletRequest request)
+            throws IOException {
+        validate(request, false);
+        return response(request, reads.profile(actor));
+    }
+
+    @GetMapping("/wallet/{collection:accounts|transactions}")
+    ResponseEntity<ObjectNode> wallet(@AuthenticationPrincipal Actor actor, @PathVariable String collection,
+                                      HttpServletRequest request) throws IOException {
+        validate(request, true);
+        String cursor = request.getParameter("cursor");
+        String limit = request.getParameter("limit");
+        if (cursor != null && !cursor.matches(Problems.ID) ||
+                limit != null && !limit.matches("[1-9][0-9]?|100")) {
+            throw new Fault("MALFORMED_REQUEST");
+        }
+        return response(request, reads.list(actor, collection, cursor, limit == null ? 25 : Integer.parseInt(limit)));
+    }
+
+    @GetMapping("/transfers/{id}")
+    ResponseEntity<ObjectNode> status(@AuthenticationPrincipal Actor actor, @PathVariable String id,
+                                      HttpServletRequest request) throws IOException {
+        validate(request, false);
+        return response(request, transfers.status(actor, target(id)));
+    }
+
+    @PostMapping({"/transfers", "/transfers/{id}/{operation:confirm|cancel|reevaluate|step-up|warning-acknowledgements}"})
+    ResponseEntity<ObjectNode> command(@AuthenticationPrincipal Actor actor, HttpServletRequest request,
+                                        @PathVariable(required = false) String id,
+                                        @PathVariable(required = false) String operation) throws IOException {
+        String trace = validate(request, false);
+        String key = header(request, "Idempotency-Key");
+        if (key == null || !key.matches("[!-~]{16,128}")) throw new Fault("IDEMPOTENCY_KEY_REQUIRED");
+        String op = operation == null ? "create" : operation;
+        Long version = precondition(header(request, "If-Match"), id != null);
+        UUID target = id == null ? null : target(id);
+        var cmd = new Command(op, target, body(request, op), key, version, trace);
+        return response(request, transfers.run(actor, cmd));
+    }
+
+    private static String validate(HttpServletRequest request, boolean paginated) throws IOException {
+        String requestId = header(request, Problems.REQUEST);
+        if (requestId == null || !requestId.matches(Problems.ID)) throw new Fault("MALFORMED_REQUEST");
+        if (!request.getMethod().equals("POST") && request.getInputStream().read() != -1) {
+            throw new Fault("MALFORMED_REQUEST");
+        }
+        request.getParameterMap().forEach((name, values) -> {
+            if (!paginated || !Set.of("cursor", "limit").contains(name) || values.length != 1) {
+                throw new Fault("MALFORMED_REQUEST");
+            }
+        });
+        return Problems.trace(request);
+    }
+
+    private static UUID target(String id) {
+        if (!id.matches(Problems.ID)) throw new Fault("MALFORMED_REQUEST");
+        try {
+            var uuid = UUID.fromString(id);
+            if (uuid.toString().equalsIgnoreCase(id)) return uuid;
+        } catch (IllegalArgumentException invalid) {
+            throw new Fault("RESOURCE_NOT_FOUND");
+        }
+        throw new Fault("RESOURCE_NOT_FOUND");
+    }
+
+    private static Long precondition(String value, boolean required) {
+        if (value == null && required) throw new Fault("PRECONDITION_REQUIRED");
+        if (value == null) return null;
+        if (!required || !value.matches("\"[1-9][0-9]{0,15}\"")) throw new Fault("MALFORMED_REQUEST");
+        long version = Long.parseLong(value, 1, value.length() - 1, 10);
+        if (version > MAX_INTEGER) throw new Fault("MALFORMED_REQUEST");
+        return version;
+    }
+
+    private JsonNode body(HttpServletRequest request, String op) throws IOException {
+        var schema = schemas.get(op);
+        if (schema == null) {
+            if (request.getInputStream().read() != -1) throw new Fault("MALFORMED_REQUEST");
+            return json.createObjectNode();
+        }
+        String type = header(request, "Content-Type");
+        if (type == null || !type.split(";", 2)[0].trim().equalsIgnoreCase(MediaType.APPLICATION_JSON_VALUE)) {
+            throw new Fault("MALFORMED_REQUEST");
+        }
+        byte[] bytes = request.getInputStream().readNBytes(MAX_BODY_BYTES + 1);
+        if (bytes.length > MAX_BODY_BYTES) throw new Fault("MALFORMED_REQUEST");
+        try {
+            JsonNode body = json.readTree(bytes);
+            if (op.equals("create")) {
+                var amount = body.path("amount_minor");
+                if (!amount.isIntegralNumber()) throw new Fault("MALFORMED_REQUEST");
+                if (!amount.canConvertToLong() || amount.longValue() < 1 || amount.longValue() > MAX_INTEGER) {
+                    throw new Fault("INVALID_AMOUNT");
+                }
+            } else if (!body.path("intent_version").isIntegralNumber()) {
+                throw new Fault("MALFORMED_REQUEST");
+            }
+            if (!schema.validate(body).isEmpty()) throw new Fault("MALFORMED_REQUEST");
+            return body;
+        } catch (JsonProcessingException malformed) {
+            throw new Fault("MALFORMED_REQUEST");
+        }
+    }
+
+    private static ResponseEntity<ObjectNode> response(HttpServletRequest request, Reply reply) {
+        var builder = ResponseEntity.status(reply.status()).contentType(MediaType.APPLICATION_JSON)
+                .eTag("\"" + reply.version() + "\"")
+                .header("Cache-Control", "no-store")
+                .header(Problems.REQUEST, request.getHeader(Problems.REQUEST));
+        if (request.getMethod().equals("POST")) {
+            builder.header("Idempotency-Replayed", Boolean.toString(reply.replayed()));
+        }
+        if (reply.nonce() != null) builder.header("X-Control-Nonce", reply.nonce());
+        return builder.body(reply.body());
+    }
+}

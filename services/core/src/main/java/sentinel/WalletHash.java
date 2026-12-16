@@ -1,0 +1,62 @@
+package sentinel;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.erdtman.jcs.JsonCanonicalizer;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.util.Base64;
+import java.util.HexFormat;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+@Component
+final class WalletHash {
+    private final SecretKeySpec secret;
+    private final ObjectMapper json;
+
+    WalletHash(@Value("${WALLET_HMAC_KEY}") String key, @Value("${WALLET_JWT_KEY}") String signing, ObjectMapper json) {
+        byte[] bytes = Base64.getDecoder().decode(key);
+        if (bytes.length < 32 || MessageDigest.isEqual(bytes, Base64.getDecoder().decode(signing)))
+            throw new IllegalArgumentException("Use separate wallet keys of at least 32 bytes");
+        this.secret = new SecretKeySpec(bytes, "HmacSHA256");
+        this.json = json;
+    }
+
+    String sign(String text) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(secret);
+            return HexFormat.of().formatHex(mac.doFinal(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static String digest(String text) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static String route(Command c) {
+        return c.target() == null ? "/transfers" : "/transfers/{id}/" + c.operation();
+    }
+
+    String fingerprint(Command c) {
+        var fields = json.createObjectNode().put("schema_version",1).put("method","POST").put("route",route(c))
+                .put("target", c.target() == null ? null : c.target().toString())
+                .put("if_match", c.version() == null ? null : "\"" + c.version() + "\"");
+        fields.putObject("semantic_query");
+        fields.set("body_rfc8785",c.body());
+        try {
+            return digest(new JsonCanonicalizer(fields.toString()).getEncodedString());
+        } catch (java.io.IOException e) {
+            throw new Fault("MALFORMED_REQUEST");
+        }
+    }
+}
