@@ -37,6 +37,8 @@ Chia công việc theo kết quả người dùng có thể quan sát. Các đư
 
 ### WP02 · Core — sổ cái và danh tính thao tác
 
+[Bản bàn giao Core](../../wp/WP02/exit.md) ghi phạm vi chạy thật, kết quả review và phần còn chờ tích hợp tại B.
+
 Sau WP01, tạo hai tenant có UUID trùng, tài khoản được cấp tiền bằng bút toán mở sổ cân bằng, các vai trò A7.3 tách người và luồng thu hồi phiên. Xây theo thứ tự tạo intent → yêu cầu đánh giá → lưu quyết định → hoàn thành control → xác nhận → đọc biên nhận.
 
 1. Dùng VND số nguyên có kiểm tra tràn, kiểm tra chủ sở hữu, số dương, tiền tệ và đích. Phân biệt `intent_version`, `state_version` và `client_reference` bền vững. Đổi số tiền hoặc người nhận tạo intent mới.

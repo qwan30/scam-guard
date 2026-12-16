@@ -1,0 +1,7 @@
+round	review	finding	action	verification	verdict
+1	Transaction reviewer	Policy change could leave a retry without a readable decision	Persist a technical retry with captured epochs	boundaries checks GET and reevaluation after policy change	PASS
+1	Database reviewer	Approval could outlive its active case link	Lock and recheck membership and reason at consumption	boundaries checks detached and revoked grants	PASS
+2	Dependencies and Java review	Initial dependency set flagged by OSV	Upgrade Boot to 4.1.3 and configure MVC security and Jackson 2 explicitly	31 Java tests and OSV on services/core/pom.xml	PASS
+2	HTTP contract checks	Typed HTTP headers arrive as text	Decode boolean and numeric headers before applying OpenAPI types	Success and problem checks on packaged service	PASS
+3	Independent test reviewer	Stopping after receiving HTTP 200 did not test a lost reply	Discard committed response through one-shot loopback relay	Client disconnect and identical receipt after restart with one posting	PASS
+3	Independent test reviewer	Confirm takeover of an expired execution lease	Expire first lease before evaluation finishes	Stale writer rejected, same intent completes with fence token 2	PASS

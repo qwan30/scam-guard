@@ -2,7 +2,7 @@
 
 **Cập nhật 16/12/2026** · Dự án ScamGuard AI · Sản phẩm Sentinel AI · [SPEC hiện hành](../../SPEC.md#review-1)
 
-**WP01 đã qua Gate A trên bản 9da883df.** [Bản rà soát trước WP02](06-pre-wp02.md) ghi quyết định về sản phẩm, dữ liệu và chi phí. Bước tiếp theo là đường giao dịch an toàn WP02 cùng dữ liệu tổng hợp WP03, thiết kế đo WP13 và kiểm tra tích hợp WP14. Các cổng B–E chưa đạt.
+**WP01 đã qua Gate A trên bản 9da883df.** [WP02](../../wp/WP02/exit.md) đã có dịch vụ Core, sổ cái và kiểm thử giao dịch. [Bản rà soát trước WP02](06-pre-wp02.md) giữ nguyên quyết định về sản phẩm, dữ liệu và chi phí. Tiếp tục WP03, thiết kế đo WP13 và kiểm tra tích hợp WP14. Các cổng B–E chưa đạt.
 
 Kết quả cần bàn giao là một sandbox B2B2C chạy từ yêu cầu chuyển tiền đến quyết định, ghi sổ, điều tra, khiếu nại, sửa sai và đánh giá lại chính sách. Mọi giao dịch dùng dữ liệu giả lập. Người chuyển tiền vẫn được bảo vệ khi không gửi ảnh. Nhân viên xử lý được vụ việc khi AI hoặc đồ thị ngừng hoạt động. Đội Risk có thể lặp lại phép đo và quay về phiên bản an toàn.
 
@@ -21,7 +21,7 @@ Kết quả cần bàn giao là một sandbox B2B2C chạy từ yêu cầu chuy�
 | Cổng | Điều kiện vào và việc cần chứng minh | [Trạng thái](../release-gates.md) |
 |---|---|---|
 | A · Contract Alpha | WP01 cùng phần hợp đồng WP02/03/04/05/08/09/11/12/13/14. [Biên bản bản dựng gốc](../release-gates.md) và [hồi quy sau A](08-verification.md) tách riêng | PASS · 9da883df |
-| B · An toàn tài chính | Sau A, dùng các phần tài chính WP02/04/05/11/12, fixture WP03 và xét duyệt WP08. Mọi nhánh thanh toán, đua đồng thời, thu hồi quyền và đối soát có bằng chứng | NOT_STARTED |
+| B · An toàn tài chính | Đã có [kiểm thử Core WP02](../../wp/WP02/exit.md). Cần tích hợp WP04/05/11/12, fixture WP03 và xét duyệt WP08 để nghiệm thu toàn bộ ma trận | IN_PROGRESS |
 | C · Dữ liệu và đánh giá | Sau A, WP03/05/06/07/11/13 kiểm tra dữ liệu và chạy thật nhóm B, M, P. Chốt trước phương pháp, mẫu và ngân sách. Phần L4 và L7 cuối cùng theo D và E | NOT_STARTED |
 | D · Điều tra | Sau A, WP08/09 phối hợp WP06/07/11/12. Kiểm tra thao tác thủ công, truy nguồn và so sánh các tác tử trên mô hình thật | NOT_STARTED |
 | E · Tích hợp sandbox | A–D đạt, đóng WP01–14, WP15 và L1–L7. Chạy đủ hành trình, tải hỗn hợp, phục hồi, khả năng tiếp cận, host giả lập và demo CPU | NOT_STARTED |

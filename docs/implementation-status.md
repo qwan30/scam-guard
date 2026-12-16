@@ -1,13 +1,13 @@
 # Implementation status
 
-[Pre-WP02 review](plan/06-pre-wp02.md) · The [assessment ID correction](adr/031-assessment-id.md) passed [local contract regression](plan/08-verification.md) on `443c899`. Runtime routing, context joins and independently verified APP labels are still pending. No work package or gate status changed.
+[WP02 Core wallet](../wp/WP02/exit.md) passed local sandbox checks and independent re-review on `8e4638a`. Gate B is in progress. The [pre-WP02 review](plan/06-pre-wp02.md) and [assessment ID regression](plan/08-verification.md) on `443c899` remain historical records. Partner routing, context joins and independently verified APP labels are still pending.
 
 **WP01 passed Gate A** on the sandbox build `9da883df`. Read [release gates](release-gates.md) for the run evidence and approval state. The [275-row trace](traceability.csv) records Gate A checks separately from later end-to-end acceptance.
 
 | Work package | Implemented boundary | Pending runtime work |
 |---|---|---|
 | WP01 | Active source, hypotheses, references, ADRs, index, CI and all seven contract groups | Complete for Alpha. Buyer interviews remain unvalidated. |
-| WP02 | Decision, transfer, ledger, errors and replay | Authenticated transaction path and live races |
+| WP02 | **PASS · Core sandbox**. Authenticated wallet, transfer state machine, decision and control checks, fenced VND posting, audit, outbox, receipts and replay | Integration with the other Gate B packages remains open. See [test results and limits](../wp/WP02/exit.md). |
 | WP03 | Events, isolation and data contracts | Seeded world, streaming, lineage and independent truth |
 | WP04 | Evidence scope, revocation and deletion | Upload, processing, physical deletion and faults |
 | WP05 | Advisory, controls, timeout and fallback | Online features and policy evaluation |
@@ -21,4 +21,15 @@
 | WP14 | SLO map, isolation and release checks | Telemetry, recovery and security validation |
 | WP15 | No release claim | Full demonstrations, limitations and dossier |
 
-The [delivery sequence](plan/02-delivery.md) remains intact. Gates B through E have no runtime pass. A real pilot is blocked.
+## WP02 acceptance
+
+| Dimension | Evidence on 2026-12-16 |
+|---|---|
+| Specified | [SPEC WP02](../SPEC.md#L404) and [delivery criteria](plan/02-delivery.md#wp02--core--sổ-cái-và-danh-tính-thao-tác). The WP02 row in the trace covers T-WP02 only. |
+| Implemented | [Java service](../services/core/src/main/java/sentinel), migrations V9 and V10, [runner](../tests/wallet/run.py) and CI step after Gate A. |
+| Tested | 31 Java tests plus live HTTP, PostgreSQL, independent journal checks, policy changes, approval revocation and restart with a lost response. [Review history](../wp/WP02/decision.tsv). |
+| Measured | 32 concurrent creates and 32 confirms on a shared operation yielded one posting and one stored receipt. Two competing debits yielded one success and one 422. No invariant violation observed in this run. No throughput or latency claim. |
+| Blocked | Gate B still needs cross-package fixtures, evidence, policy, case, governance and reconciliation runs. Pilot use remains blocked. |
+| Deferred to owners | WP03 data and stream, WP04 evidence, WP05 scoring, WP08 workflow, WP10 UI, WP11 policy lifecycle, WP12 corrections and recovery, WP14 operational checks. |
+
+The [delivery sequence](plan/02-delivery.md) remains intact. Gates B through E have no runtime pass.

@@ -23,4 +23,19 @@ On Windows use `git clone --config core.longpaths=true` when cloning into a long
 3. Run `python tests/decision/run.py --write`, `python tests/api/generate.py` and `python -m alpha.inventory --write` in that order. Review the diff and commit the artifacts. `make regenerate` runs these steps with the activated interpreter.
 4. Run `python gate_a.py` from a clean checkout. Stop a release on any mismatch. Use an isolated restore to test migration recovery. Changes to persisted contracts require a forward migration and reader compatibility checks.
 
-Only contract oracles run here. Live authorization, payment services, production stores and measured model or UX outcomes belong to later gates. Application roles cannot invoke the privileged posting or decision persistence helpers during Alpha.
+## Run the WP02 wallet
+
+Use the same environment from the repository root. Run `make wp02` or use the following commands in PowerShell with the virtual environment active.
+
+```powershell
+mvn -B -ntp -f tests/db/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies
+mvn -B -ntp -f services/core/pom.xml clean package
+python -X utf8 tests/wallet/run.py
+osv-scanner scan source -L services/core/pom.xml
+```
+
+The [runner](tests/wallet/run.py) migrates an isolated database, seeds two tenants and balanced opening entries, starts the packaged Java service on loopback and sends signed requests. It terminates and restarts that JVM during recovery tests. The database and application credentials are ephemeral. Use the generated data only. The runner closes the service and container at the end. Check `wallet-server.log` locally for startup failures.
+
+For a separate sandbox host, apply [Flyway migrations](services/core/src/main/resources/db/migration) as the migration owner. Provision a non-owner login inheriting `sentinel_wallet`, live sessions and `CONSUMER` grants scoped to `WALLET`. Use [the test seed](tests/wallet/seed.sql) only in an empty disposable instance. Set `WALLET_DATABASE_URL` (JDBC), `WALLET_DATABASE_USER`, `WALLET_DATABASE_PASSWORD` and two independent Base64 secrets of at least 32 random bytes each, `WALLET_JWT_KEY` and `WALLET_HMAC_KEY`. Keep the HMAC key stable across restarts for replay. Start `java -jar services/core/target/wallet-1.0.0.jar`. The default endpoint is `http://127.0.0.1:8080/api/v1`.
+
+[Sandbox.token](tests/wallet/sandbox.py) illustrates HS256 credentials with issuer `https://sandbox.sentinel.invalid`, audience `sentinel-wallet`, expiry and UUID claims `tenant_id`, `sub` and `sid`. Use the [OpenAPI](contracts/openapi/openapi.yaml) request ID, idempotency key and exact ETag on updates. After a lost reply, retry with the same key, body, reference and original precondition. Use GET for the latest state. The [WP02 report](wp/WP02/exit.md) covers simulated Risk and review inputs, the commands exercised and remaining Gate B dependencies.

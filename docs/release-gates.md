@@ -5,7 +5,7 @@
 | Gate | Evidence and status |
 |---|---|
 | A · Contract Alpha | **PASS** on [9da883df](../evidence/A/9da883df80b92c68ca2b9f05aacfb99860aa1368/local-01/manifest.json). User approved the sandbox ADRs and K1–K7 on 2026-12-16. Independent reviewers accepted the corrected contract scope. |
-| B · Financial Safety | NOT_STARTED. Requires the live wallet, command authority checks and transaction races. |
+| B · Financial Safety | **IN_PROGRESS**. [WP02](../wp/WP02/exit.md) contributes the Core wallet and concurrency suite. The integrated runs with WP03/04/05/08/11/12 and the full [Gate B checklist](plan/04-validation-release.md) remain open. |
 | C · Data and evaluation | NOT_STARTED. Requires actual rights, frozen workloads, independent labels and experiments. |
 | D · Investigation | NOT_STARTED. Requires actual agents, independent assessment and negative safety tests. |
 | E · Operational release | NOT_STARTED. Requires combined workloads, recovery and the complete dossier. |
@@ -47,4 +47,4 @@ Run `python gate_a.py` using [the pinned setup](../README.md). It runs without r
 
 The [post-Alpha regression](plan/08-verification.md) on `443c899` covers the amended partner ID contract. It preserves the approval scope and historical evidence above. This run grants no additional authority.
 
-The local administrative harness supplies trusted facts for SQL parity. Its canonical JSON function is restricted to the vector domain. No application grant enables privileged decision or posting helpers. A real identity adapter, durable external journal, physical cache/graph/object deletion, live ledger concurrency, model selection and measured usability remain explicit later-gate work.
+The Alpha administrative harness supplies trusted facts for SQL parity. Its canonical JSON function is restricted to the vector domain. V9 and V10 add separate wallet entry points for the sandbox service. The original privileged journal and decision helpers remain restricted. The [WP02 run](../wp/WP02/exit.md) exercises live ledger concurrency using synthetic identities, local advisory responses and a trusted review fixture. External identity integration, durable external journal, physical cache/graph/object deletion, model selection and measured usability remain open.
