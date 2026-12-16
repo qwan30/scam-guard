@@ -382,7 +382,9 @@ def check_journal(w):
         Draft202012Validator(schema, format_checker=FormatChecker()).validate(event)
         assert json.loads(row["partition_key"]) == [
             event["tenant_id"],
-            event["aggregate_id"],
+            event["payload"]["payer_account_id"]
+            if event["event_type"] == "payments.intent.v1"
+            else event["aggregate_id"],
         ]
     print(
         "PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas"

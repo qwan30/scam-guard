@@ -98,7 +98,7 @@ final class IntentStore {
             """,a.tenant(),id,payer,recipient,a.user(),amount,hash,b.get("client_reference").textValue());
         var payload = json.createObjectNode().put("payer_account_id",payer.toString())
             .put("recipient_ref",recipient.toString()).put("amount_minor",amount).put("currency","VND");
-        emit(a,id,1,"payments.intent.v1",payload,c.trace());
+        emit(a,id,payer,1,"payments.intent.v1",payload,c.trace());
         move(a,current(a,id),"EVALUATING",c.trace());
     }
 
@@ -122,7 +122,7 @@ final class IntentStore {
             """,next,a.tenant(),a.user(),i.id,i.revision)!=1) throw new Fault("VERSION_CONFLICT");
         var data = json.createObjectNode().put("intent_id",i.id.toString())
             .put("resource_ref",i.id.toString()).put("status",next);
-        emit(a,i.id,i.revision+1,"payments.status.v1",data,trace);
+        emit(a,i.id,i.id,i.revision+1,"payments.status.v1",data,trace);
         return current(a,i.id);
     }
 
@@ -136,12 +136,12 @@ final class IntentStore {
             """,action,trace,a.tenant(),a.user(),id);
     }
 
-    private void emit(Actor a, UUID id, long revision, String type, ObjectNode payload, String trace) {
+    private void emit(Actor a, UUID id, UUID partition, long revision, String type, ObjectNode payload, String trace) {
         db.update("""
             insert into outbox(tenant_id,producer_source,aggregate_type,aggregate_id,aggregate_version,
              event_type,schema_version,partition_key,causation_id,correlation_id,trace_id,payload,occurred_at,available_at)
             values (?,'/sentinel/core','transfer',?,?,?,1,?,?,?,?,?::jsonb,clock_timestamp(),clock_timestamp())
-            """,a.tenant(),id,revision,type,json.createArrayNode().add(a.tenant().toString()).add(id.toString()).toString(),
+            """,a.tenant(),id,revision,type,json.createArrayNode().add(a.tenant().toString()).add(partition.toString()).toString(),
                 id,id,trace,payload.toString());
         audit(a,id,type,trace);
     }
