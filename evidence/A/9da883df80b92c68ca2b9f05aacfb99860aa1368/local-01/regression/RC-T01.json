@@ -1,0 +1,18 @@
+{
+  "id": "RC-T01",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "tests/decision/run.py + tests/decision/template.sql",
+  "fixture": "contracts/fixtures/decision-vectors.json",
+  "fixture_sha256": "2652adf6037477080c870ab7ab72056e2e5250364585c9d1db5cd5ba47a2c41e",
+  "expected": "shared Java/Python/DB/OpenAPI vectors; invalid ALLOW+RETRY_REQUIRED, null expiry, stale/invalid refs",
+  "actual": "55 decisions, 24 projection/advisory/problem cases. Java, TS, Python agreed. PostgreSQL persisted accepted decisions in clean and upgraded databases.",
+  "owner": "WP02 WP05",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": [
+    "B"
+  ]
+}

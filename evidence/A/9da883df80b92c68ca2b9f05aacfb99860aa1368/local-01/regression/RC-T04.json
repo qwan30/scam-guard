@@ -1,0 +1,19 @@
+{
+  "id": "RC-T04",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "test_cross_store_denials_and_restore + tests/db/checks.sql",
+  "fixture": "contracts/fixtures/store-roles.json",
+  "fixture_sha256": "c6d04d8d83dd6bbd07a250e2e489b9bb05375f016b6e823fd9eee9dd2330649a",
+  "expected": "same UUID across tenants for PG/Redis/Neo4j/object/vector/Kafka/checkpoint, ACL revoke mid-run",
+  "actual": "12 store models. Actual PostgreSQL role with reused IDs, tenant reset and denied cross-tenant writes.",
+  "owner": "WP04 WP09 WP14",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": [
+    "D",
+    "E"
+  ]
+}

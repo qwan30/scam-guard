@@ -1,10 +1,10 @@
 # Evidence and release decisions
 
-Only the sandbox engineering scope of A is under review. [The specification](../SPEC.md) and [plan](plan/01-contract-review.md) require both executable evidence and approval before downstream release. The approval column below is separate from the test result. A clean local run executes the CI entry point in a fresh clone with full Git history. No remote is configured. No GitHub-hosted run or external signature is claimed.
+[The specification](../SPEC.md) and [plan](plan/01-contract-review.md) require both executable evidence and approval. Local CI runs the same entry point as the checked-in workflow in a fresh Git clone with full history. No Git remote is configured. No GitHub-hosted run or third-party certification is claimed.
 
 | Gate | Evidence and status |
 |---|---|
-| A · Contract Alpha | First clean CI run passed on 610dfe2d. Expanded host comparison, research index and final review require the next run. Owner sign-off pending. |
+| A · Contract Alpha | **PASS** on [9da883df](../evidence/A/9da883df80b92c68ca2b9f05aacfb99860aa1368/local-01/manifest.json). User approved the sandbox ADRs and K1–K7 on 2026-12-16. Independent reviewers accepted the corrected contract scope. |
 | B · Financial Safety | NOT_STARTED. Requires the live wallet, command authority checks and transaction races. |
 | C · Data and evaluation | NOT_STARTED. Requires actual rights, frozen workloads, independent labels and experiments. |
 | D · Investigation | NOT_STARTED. Requires actual agents, independent assessment and negative safety tests. |
@@ -12,6 +12,10 @@ Only the sandbox engineering scope of A is under review. [The specification](../
 | Real pilot | BLOCKED_REAL_PILOT. No external access, real customers or payment authority. |
 
 ## Reproduce the A checks
+
+The [clean-run excerpt](../evidence/A/9da883df80b92c68ca2b9f05aacfb99860aa1368/local-01/runner.txt) records 17 passing contract tests, 95 OpenAPI operations, 55 decisions, 24 projection, advisory and error cases, and 12 replay cases. Flyway validated all eight migrations on a new PostgreSQL database and on a seeded V1 upgrade. Restore, Gitleaks and OSV passed. A [separate negative run](../evidence/A/9da883df80b92c68ca2b9f05aacfb99860aa1368/local-01/negative.txt) rejected an extra specification, a changed event schema and a stale index.
+
+The tested commit is `9da883df80b92c68ca2b9f05aacfb99860aa1368`. The following evidence commit records results without changing the executable build. In [traceability](traceability.csv), filter `gate_a_status` for PASS and follow `gate_a_evidence` to the record for each of 57 rows. Multi-gate requirements retain their separate overall status. Refer to the [implementation status](implementation-status.md) for the remaining runtime checks.
 
 Run `python gate_a.py` using [the pinned setup](../README.md). It runs without regeneration. The [contract index](contract-index.json) contains the exact source revision, SHA-256, owners, tests and artifact digests. See [ADR-001–030 and K1–K7](adr/README.md), [the product analysis](industry-analysis.md), [research register](research.md) and [threat model](threat-model.md).
 
@@ -35,7 +39,9 @@ Run `python gate_a.py` using [the pinned setup](../README.md). It runs without r
 1. Initial tests failed before the Alpha package existed. Database tests then exposed direct snapshot mutation and a SQL comparison bug. Tightened application grants and corrected JSON comparisons.
 2. Independent review rejected the first passing suite. It identified stale evidence state, missing adapter detection, unsafe replay scope, ID and digest parity, expiry and grant binding, unverified deletion and mutable claim records. Added failures for each class and moved decision persistence validation into the migration.
 3. Independent retest found a changed payload could be accepted after parking. It also identified malformed UUIDs and incomplete lease renewal coverage. Preserve identity before parking, reject invalid IDs, and verify heartbeat, fencing and seven days from completion.
-4. Independent code review passed the corrected WP01 regressions. Independent security review of 610dfe2d found no remaining K1–K7 P0 in the reviewed engineering scope and required a clean run and evidence. Risk and Product approval are separate from agent review.
+4. Independent code review passed the corrected WP01 regressions. Security review of 610dfe2d requested a clean run and evidence. Fresh clones of 610dfe2d and f29668e0 passed. Independent QA checked 69 references, six host pairs, 275 source rows and 85 artifact digests on the expanded build.
+5. Business review found that the active specification still permitted service reads of full decisions and the receipt lacked safe exception metadata. Restricted reads to assigned analysts and added safe exception codes with the eligible completion time for the backup wait. Added discovery prompts about permitted evidence and operational deadlines. Independent recheck on 9da883df passed all nine receipt states and 72 combinations of codes and eligibility, 95 API operations and seven boundary tests.
+6. The user explicitly approved the sandbox ADRs and K1–K7 on 2026-12-16. The decision covers the contract scope, including ADR-024–030. No customer interviews or live operations were approved.
 
 ## Scope limits
 

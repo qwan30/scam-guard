@@ -1,0 +1,13 @@
+{
+  "id": "NFR-13",
+  "gate": "A",
+  "scope": "contract only",
+  "owner": "WP04 WP09 WP14",
+  "command": "python gate_a.py",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "actual": "RC-T04 and RC-T06, the threat model and redacted scans. Real service and agent checks remain at D/E.",
+  "fixture": "docs/runbooks/slo-map.yaml",
+  "fixture_sha256": "6b1b894c6b4d2be1ffef7da63294efd275576c083e79f51f3005d03dff93cb2d",
+  "result": "PASS",
+  "log": "../runner.txt"
+}

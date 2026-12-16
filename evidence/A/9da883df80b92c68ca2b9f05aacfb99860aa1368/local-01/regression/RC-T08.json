@@ -1,0 +1,18 @@
+{
+  "id": "RC-T08",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "test_event_roundtrip_and_order + tests/db/run.py",
+  "fixture": "contracts/fixtures/events.json",
+  "fixture_sha256": "a9d4eae33dbaf5837ef53f9ee13b18ca7ac21ed0a746eb832317ec5d3bbf5b15",
+  "expected": "old/new reader, v2 rollout, sequence gap, relay crash/replay",
+  "actual": "50 topic fixtures, old/new reader projection, version rejection, sequence gap, dual identity and outbox schema checks.",
+  "owner": "WP02 WP03 WP12",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": [
+    "B"
+  ]
+}

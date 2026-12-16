@@ -1,5 +1,7 @@
 # WP01 · Architecture decision record
 
+**Approved for the sandbox on 2026-12-16.** The user approved the sandbox ADRs and K1–K7, including ADR-024–030, assigned-analyst access to full decisions, and owner-only deletion receipts with safe exception codes. The approved contract build is `9da883df80b92c68ca2b9f05aacfb99860aa1368`. This decision grants no live payment, provider or pilot access.
+
 The active [specification](../../SPEC.md) defines product and safety requirements. This register records sandbox choices for A13. The governance record is [release-gates.md](../release-gates.md). Responsible reviewers are Product and Risk for 001/012/013/023, Core and Security for 002–004/015–017/024–029, Data and ML for 005–007/010/014/018/019, Investigation for 008/009/011/020, and Evaluation and SRE for 021/022/030. These assignments do not imply personal signatures. Verification references identify acceptance work, including later gates. Performance targets and model selection remain hypotheses until measured.
 
 ## Decision register

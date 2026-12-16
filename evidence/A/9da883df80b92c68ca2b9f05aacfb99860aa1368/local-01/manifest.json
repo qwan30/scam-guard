@@ -1,0 +1,25 @@
+{
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "scope": "WP01 automated contract checks",
+  "hosted_ci": false,
+  "source_sha256": "9e89fe0651db2ea88979259c6da648c096e061f02ec23cb68388a5a164abf4fc",
+  "index_sha256": "c43a25e1d3613f18f4bda5876903aeadfa498b2c602129078744152174d87ee9",
+  "log_sha256": "63b9005738a87fefd24b9f4b730ce7f01b62054aae606fa2c0a724fa622f2601",
+  "evidence": "Sanitized command excerpts. Source log remains local.",
+  "regressions": [
+    "RC-T01",
+    "RC-T03",
+    "RC-T04",
+    "RC-T05",
+    "RC-T06",
+    "RC-T07",
+    "RC-T08",
+    "RC-T09",
+    "RC-T17",
+    "RC-T18"
+  ],
+  "environment": "Windows, Python 3.12.10, Node 22.21.0, Java 21, Maven 3.9.9, PostgreSQL 16.13, Flyway 11.20.2",
+  "approval": "User approved the sandbox ADRs and K1–K7 on 2026-12-16. Independent engineering review passed. No live pilot authority.",
+  "workflow": "python gate_a.py",
+  "result": "PASS"
+}

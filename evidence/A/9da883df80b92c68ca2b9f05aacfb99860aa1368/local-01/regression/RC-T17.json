@@ -1,0 +1,16 @@
+{
+  "id": "RC-T17",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "tests/api/run.py",
+  "fixture": "contracts/openapi/openapi.yaml",
+  "fixture_sha256": "47de0cdfe32c9525d17fa333752d03c154ccd0a0924ae4aa6409b5930b2e5e1f",
+  "expected": "pinned tooling/generation/validation",
+  "actual": "95 OpenAPI 3.1.1 operations validated and exact generator output compared.",
+  "owner": "WP02",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": []
+}

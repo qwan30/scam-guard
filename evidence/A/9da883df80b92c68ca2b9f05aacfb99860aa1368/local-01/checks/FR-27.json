@@ -1,0 +1,13 @@
+{
+  "id": "FR-27",
+  "gate": "A",
+  "scope": "contract only",
+  "owner": "WP02 WP14 WP15",
+  "command": "python gate_a.py",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "actual": "RC-T04 and host comparison. Cross-client and cross-tenant lookups rejected. No live credentials issued.",
+  "fixture": "contracts/fixtures/store-roles.json",
+  "fixture_sha256": "c6d04d8d83dd6bbd07a250e2e489b9bb05375f016b6e823fd9eee9dd2330649a",
+  "result": "PASS",
+  "log": "../runner.txt"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "RC-T06",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "test_independent_journal_fences_restored_and_cached_content + tests/db/fences.sql + test_deletion_exception_metadata_is_safe",
+  "fixture": "contracts/privacy/retention.json",
+  "fixture_sha256": "dd12e41bd29894f3daa0b3ec3bd56ca93e5ee55904294db2197e8cb9aaff5d27",
+  "expected": "evidence/vector/graph/model/checkpoint deletion, backup restore and no stale authorization",
+  "actual": "Revoked content fenced on restore in the model. Owner receipt filters private fields. Parent completion and child proof protections exercised on PostgreSQL.",
+  "owner": "WP03 WP04 WP09 WP12 WP14",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": [
+    "E"
+  ]
+}

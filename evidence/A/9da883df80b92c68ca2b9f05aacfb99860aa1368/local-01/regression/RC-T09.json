@@ -1,0 +1,18 @@
+{
+  "id": "RC-T09",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "tests/db/associations.sql + tests/db/restore.sql",
+  "fixture": "tests/db/seed.sql",
+  "fixture_sha256": "8138296cf08ed879ae1b8654778e158ba78e75b996a4099949068ee16993bb48",
+  "expected": "impossible contradictory FK/junction, projection rebuild",
+  "actual": "Duplicate active report link rejected, corrected active set rebuilt, no reports.case_id after restore.",
+  "owner": "WP08",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": [
+    "B"
+  ]
+}

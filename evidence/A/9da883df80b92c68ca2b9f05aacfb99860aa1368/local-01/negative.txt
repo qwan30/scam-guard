@@ -1,0 +1,5 @@
+9da883df80b92c68ca2b9f05aacfb99860aa1368
+EXPECTED REJECTION one active root SPEC.md required
+EXPECTED REJECTION generated artifact drift: contracts/events/risk.decision.v1.schema.json
+EXPECTED REJECTION contract-index.json drift
+PASS restored unmodified index

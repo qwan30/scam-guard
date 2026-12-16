@@ -1,0 +1,16 @@
+{
+  "id": "RC-T18",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "test_drift_and_duplicate + alpha.inventory.check",
+  "fixture": "docs/contract-index.json",
+  "fixture_sha256": "c43a25e1d3613f18f4bda5876903aeadfa498b2c602129078744152174d87ee9",
+  "expected": "active duplicate/stale generated doc fails CI",
+  "actual": "275 source rows and 85 artifacts checked. Independent negative checkout log in negative.txt.",
+  "owner": "WP01 WP14",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": []
+}

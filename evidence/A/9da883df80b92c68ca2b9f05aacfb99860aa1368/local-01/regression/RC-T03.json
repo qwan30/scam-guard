@@ -1,0 +1,18 @@
+{
+  "id": "RC-T03",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "tests/api/run.py + tests/db/fences.sql",
+  "fixture": "contracts/fixtures/idempotency.json",
+  "fixture_sha256": "69ef170be8f6a7280a489c8464006c901142638d70fd1acf2733892f43020de8",
+  "expected": "replay/same key different body/lease loss/timeout/expiry/changed permissions",
+  "actual": "12 shared replay cases plus API vectors. Heartbeat, stale claim, immutable receipt and 168-hour window checked in PostgreSQL.",
+  "owner": "WP02 WP10",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": [
+    "B"
+  ]
+}

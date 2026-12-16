@@ -1,10 +1,10 @@
 # Implementation status
 
-WP01 implementation is available for the simulated host and Gate A contract checks. Read [release gates](release-gates.md) for the run evidence and approval state. The [275-row trace](traceability.csv) carries the original end-to-end acceptance status. A contract test does not complete the corresponding product requirement.
+**WP01 passed Gate A** on the sandbox build `9da883df`. Read [release gates](release-gates.md) for the run evidence and approval state. The [275-row trace](traceability.csv) records Gate A checks separately from later end-to-end acceptance.
 
 | Work package | Implemented boundary | Pending runtime work |
 |---|---|---|
-| WP01 | Active source, hypotheses, references, ADRs, index, CI and all seven contract groups | Gate review recorded separately |
+| WP01 | Active source, hypotheses, references, ADRs, index, CI and all seven contract groups | Complete for Alpha. Buyer interviews remain unvalidated. |
 | WP02 | Decision, transfer, ledger, errors and replay | Authenticated transaction path and live races |
 | WP03 | Events, isolation and data contracts | Seeded world, streaming, lineage and independent truth |
 | WP04 | Evidence scope, revocation and deletion | Upload, processing, physical deletion and faults |

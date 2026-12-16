@@ -1,0 +1,16 @@
+{
+  "id": "RC-T07",
+  "scope": "A only",
+  "commit": "9da883df80b92c68ca2b9f05aacfb99860aa1368",
+  "command": "python gate_a.py",
+  "case": "tests/api/run.py + test_failure_injection",
+  "fixture": "contracts/fixtures/http.json",
+  "fixture_sha256": "0d90f4ffe46311ee43045eae9ba62902932303b85cd476d5740319dd33b14996",
+  "expected": "HTTP/DTO fixtures, no PII, 2xx DENY vs transport error",
+  "actual": "Problem status, error code and safe fields validated. DENY, degraded action, stored retry and unresolved 503 distinguished.",
+  "owner": "WP02 WP10",
+  "reviewer": "Independent engineering review",
+  "result": "PASS",
+  "log": "../runner.txt",
+  "later_gates": []
+}
