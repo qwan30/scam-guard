@@ -1,5 +1,9 @@
-# WP06 evidence pipeline progress
+# WP06 evidence processing
 
-The sandbox evidence package is in `pipeline/evidence`. It validates tenant and consent scope, allows only PNG, JPEG and text fixtures, writes quarantine content by digest, strips image metadata, extracts local text spans and inert URLs, reports uncertainty for empty or tiny images, supports cancellation and consent revocation, and prevents a revoked job from publishing READY output. `submit()` runs processing on a bounded local executor. No URL is fetched and no QR value changes a wallet destination.
+The local processor accepts synthetic text, JPEG and PNG. The caller supplies the tenant and consent after authorization. SQLite stores withdrawals and serializes worker publication against cancellation. A withdrawal hides derived text and removes the corresponding local files. Each upload has its own quarantine object so deleting one copy leaves another consent scope intact.
 
-The initial local suite passed two tests with Pillow 13.0.0. Independent review, event publication, service integration, deletion worker and a larger evidence fixture remain open.
+Run python -m pytest pipeline/evidence -q. Tests reproduced disclosure of text after withdrawal and image publication after cancellation, then passed with a revision check in the write transaction. The JPEG regression also exposed an unsupported animation property. The suite checks actual EXIF and ICC removal.
+
+Core authorization, scoped upload URLs, durable recovery, deletion receipts, OCR, QR, redaction, worker event publication, model comparison and Gate C evaluation remain open. Image results remain uncertain until extraction is available.
+
+Independent review found that one locked file prevented deletion of later items. Cleanup now attempts every artifact, reports pending items and supports retry by calling revoke_consent again after restart. The reviewer verified the locked-file scenario and approved the fix. All six evidence tests passed. Automated retry remains open.

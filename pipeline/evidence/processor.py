@@ -1,6 +1,9 @@
 """Consent-scoped, local-only evidence processor for the sandbox."""
 
 import hashlib
+import json
+from io import BytesIO
+from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 import re
 import sqlite3
@@ -46,6 +49,17 @@ class EvidenceStore:
             "CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY,tenant TEXT,consent TEXT,status TEXT,revision INTEGER,sha TEXT,kind TEXT,spans TEXT,links TEXT,uncertain INTEGER)"
         )
 
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS withdrawn(tenant TEXT,consent TEXT,PRIMARY KEY(tenant,consent))"
+        )
+        self.db.row_factory = sqlite3.Row
+
+    @contextmanager
+    def transaction(self):
+        with self.lock, self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            yield
+
     def _get(self, eid):
         row = self.db.execute(
             "SELECT id,tenant,consent,status,revision,sha,kind,spans,links,uncertain FROM evidence WHERE id=?",
@@ -65,127 +79,172 @@ class EvidenceStore:
         if media_type not in ALLOWED or len(data) > MAX:
             raise ValueError("unsupported evidence")
         digest = hashlib.sha256(data).hexdigest()
-        path = self.raw / (digest + ".bin")
-        path.write_bytes(data)
-        with self.lock:
+        with self.transaction():
+            if self.db.execute(
+                "SELECT 1 FROM withdrawn WHERE tenant=? AND consent=?",
+                (tenant, consent),
+            ).fetchone():
+                raise PermissionError("withdrawn")
             self.db.execute(
-                "INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (
-                    evidence_id,
-                    tenant,
-                    consent,
-                    "QUARANTINED",
-                    1,
-                    digest,
-                    media_type,
-                    "[]",
-                    "[]",
-                    0,
-                ),
+                "INSERT INTO evidence VALUES(?,?,?,'QUARANTINED',1,?,?,'[]','[]',0)",
+                (evidence_id, tenant, consent, digest, media_type),
             )
-            self.db.commit()
-        return Result(evidence_id, "QUARANTINED", 1, (), (), False)
+            with (self.raw / ("item-" + evidence_id + ".bin")).open("xb") as stream:
+                stream.write(data)
+        return self.result(evidence_id, tenant)
 
     def submit(self, eid, tenant, consent):
         with self.lock:
             row = self._get(eid)
             self._scope(row, tenant)
+            if row["consent"] != consent:
+                raise PermissionError("consent")
         return self.executor.submit(self.process, eid, tenant, consent)
 
-    def cancel(self, eid, tenant):
-        with self.lock:
+    def _cancel(self, eid):
+        self.db.execute(
+            """UPDATE evidence SET status='CANCELLED',revision=revision+1,
+          spans='[]',links='[]',uncertain=1 WHERE id=? AND status!='CANCELLED'""",
+            (eid,),
+        )
+
+    def purge(self, eid, tenant):
+        with self.transaction():
             row = self._get(eid)
             self._scope(row, tenant)
-            self.db.execute(
-                "UPDATE evidence SET status='CANCELLED',revision=revision+1 WHERE id=? AND status IN ('QUARANTINED','PROCESSING')",
-                (eid,),
-            )
-            self.db.commit()
+            if row["status"] not in ("CANCELLED", "REJECTED"):
+                raise ValueError("still active")
+            paths = [self.raw / ("item-" + eid + ".bin"), self.ready / (eid + ".png")]
+            if not self.db.execute(
+                "SELECT 1 FROM evidence WHERE sha=? AND status NOT IN ('CANCELLED','REJECTED')",
+                (row["sha"],),
+            ).fetchone():
+                paths.append(self.raw / (row["sha"] + ".bin"))
+            failures = 0
+            for path in paths:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    failures += 1
+            if failures:
+                raise OSError(f"purge pending for {failures} artifacts")
+
+    def cancel(self, eid, tenant):
+        with self.transaction():
+            row = self._get(eid)
+            self._scope(row, tenant)
+            if row["status"] not in ("QUARANTINED", "PROCESSING", "CANCELLED"):
+                return
+            self._cancel(eid)
+        self.purge(eid, tenant)
 
     def revoke_consent(self, tenant, consent):
-        with self.lock:
+        with self.transaction():
             self.db.execute(
-                "UPDATE evidence SET revision=revision+1,status='CANCELLED' WHERE tenant=? AND consent=? AND status NOT IN ('REJECTED','CANCELLED')",
-                (tenant, consent),
+                "INSERT OR IGNORE INTO withdrawn VALUES(?,?)", (tenant, consent)
             )
-            self.db.commit()
+            ids = self.db.execute(
+                "SELECT id FROM evidence WHERE tenant=? AND consent=?",
+                (tenant, consent),
+            ).fetchall()
+            for (eid,) in ids:
+                self._cancel(eid)
+        pending = 0
+        for (eid,) in ids:
+            try:
+                self.purge(eid, tenant)
+            except OSError:
+                pending += 1
+        if pending:
+            raise OSError(f"purge pending for {pending} items")
 
     def process(self, eid, tenant, consent):
-        with self.lock:
+        with self.transaction():
             row = self._get(eid)
             self._scope(row, tenant)
-            if row[2] != consent:
+            if row["consent"] != consent:
                 raise PermissionError("consent")
-            if row[3] != "QUARANTINED":
+            if row["status"] != "QUARANTINED":
                 return self.result(eid, tenant)
             self.db.execute(
-                "UPDATE evidence SET status='PROCESSING' WHERE id=?", (eid,)
+                "UPDATE evidence SET status='PROCESSING',revision=revision+1 WHERE id=?",
+                (eid,),
             )
-            self.db.commit()
-        path = self.raw / (row[5] + ".bin")
+        path = self.raw / ("item-" + eid + ".bin")
+        spans, links, output = [], [], None
         try:
-            spans = ()
-            links = ()
-            uncertain = False
-            if row[6] in ("image/png", "image/jpeg"):
-                with Image.open(path) as image:
-                    if image.width < 32 or image.height < 32:
-                        uncertain = True
-                    image.load()
-                    image.convert("RGB").save(
-                        self.ready / (eid + ".png"), "PNG", exif=b""
-                    )
-            else:
-                text = path.read_text(encoding="utf-8", errors="strict")
-                spans = tuple(
-                    m.group(0)
+            if not path.exists():
+                path = self.raw / (row["sha"] + ".bin")
+            data = path.read_bytes()
+            if hashlib.sha256(data).hexdigest() != row["sha"]:
+                raise ValueError("digest")
+            if row["kind"] == "text/plain":
+                text = data.decode()
+                spans = [
+                    m.group()
                     for m in re.finditer(
                         r"(?i)\b(?:otp|mật khẩu|chuyển khoản|khẩn cấp)\b", text
                     )
-                )
-                links = tuple(re.findall(r"https?://[^\s<>]{1,200}", text))
-                uncertain = not bool(text.strip())
-            with self.lock:
-                current = self._get(eid)
-                if current[3] == "CANCELLED" or current[2] != consent:
-                    return self.result(eid, tenant)
-                import json
-
-                self.db.execute(
-                    "UPDATE evidence SET status='READY',spans=?,links=?,uncertain=? WHERE id=?",
-                    (
-                        json.dumps(spans, ensure_ascii=False),
-                        json.dumps(links),
-                        uncertain,
-                        eid,
-                    ),
-                )
-                self.db.commit()
-            return self.result(eid, tenant)
-        except Exception:
-            with self.lock:
-                self.db.execute(
-                    "UPDATE evidence SET status='REJECTED',revision=revision+1 WHERE id=?",
-                    (eid,),
-                )
-                self.db.commit()
-            return self.result(eid, tenant)
+                ]
+                links = re.findall(r"https?://[^\s<>]{1,200}", text)
+                uncertain = not text.strip()
+            else:
+                with Image.open(BytesIO(data), formats=["PNG", "JPEG"]) as image:
+                    if (
+                        Image.MIME[image.format] != row["kind"]
+                        or image.width * image.height > 16000000
+                        or getattr(image, "is_animated", False)
+                    ):
+                        raise ValueError("image")
+                    output = BytesIO()
+                    pixels = image.convert("RGB")
+                    pixels.info.clear()
+                    pixels.save(output, "PNG")
+                    uncertain = True
+            state = "READY"
+        except (ValueError, Image.DecompressionBombError, SyntaxError):
+            state = "REJECTED"
+        except OSError as error:
+            state = "FAILED" if error.errno else "REJECTED"
+        with self.transaction():
+            current = self._get(eid)
+            if (
+                current["status"] != "PROCESSING"
+                or current["revision"] != row["revision"] + 1
+            ):
+                return self.result(eid, tenant)
+            if state == "READY" and output:
+                (self.ready / (eid + ".png")).write_bytes(output.getvalue())
+            self.db.execute(
+                """UPDATE evidence SET status=?,revision=revision+1,spans=?,links=?,uncertain=? WHERE id=?""",
+                (
+                    state,
+                    json.dumps(spans),
+                    json.dumps(links),
+                    state != "READY" or uncertain,
+                    eid,
+                ),
+            )
+        if state == "REJECTED":
+            self.purge(eid, tenant)
+        return self.result(eid, tenant)
 
     def result(self, eid, tenant):
-        import json
-
-        row = self._get(eid)
-        self._scope(row, tenant)
-        return Result(
-            row[0],
-            row[3],
-            row[4],
-            tuple(json.loads(row[7])),
-            tuple(json.loads(row[8])),
-            bool(row[9]),
-        )
+        with self.lock:
+            row = self._get(eid)
+            self._scope(row, tenant)
+            if row["status"] != "READY":
+                return Result(eid, row["status"], row["revision"], (), (), True)
+            return Result(
+                eid,
+                row["status"],
+                row["revision"],
+                tuple(json.loads(row["spans"])),
+                tuple(json.loads(row["links"])),
+                bool(row["uncertain"]),
+            )
 
     @staticmethod
     def _scope(row, tenant):
-        if row[1] != tenant:
+        if row["tenant"] != tenant:
             raise PermissionError("tenant")
