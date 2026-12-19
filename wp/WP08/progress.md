@@ -53,3 +53,9 @@ V15 records changes to user status, reviewer grants and request state in the sam
 The consumer authorization assertion failed before implementation. Independent review found acceptance of midnight expressed as 24:00 and rejection of nine fractional digits. Strict parsing now rejects invalid dates and truncates fractional seconds to database precision. The second review requested a stronger revocation check. The expanded integration test observed one idle slot, zero after withdrawal and one after reinstatement. The previous snapshot stayed unchanged.
 
 The candidate JAR SHA-256 was 1DE38513255F098D4F162766F4BB4ABBFFCFB5C6B76CAEE2489015E5D2485607. Maven passed 31 tests. PostgreSQL 16.13 validated V15. The capacity, queue, assigned-decision and human review runners passed, including two tenants sharing a user ID, backlog exceeding staffed slots and no automatic approval. See [run excerpts](capacity-run.txt). Workload distribution, shift service times, escalation, overdue lane metrics and the million-attempt drill remain open.
+
+## Concurrent assignment
+
+V16 serializes dispatch per tenant with a transaction-scoped advisory lock. The command rechecks expiry after waiting and reads committed reviewer workload before assignment. A four-request barrier test produced [4, 0] under UUID-only assignment and [2, 2] after the change. Each request appeared once across both inboxes. Independent review approved the concurrency change. The test does not establish throughput, starvation bounds or review quality.
+
+Candidate JAR SHA-256 8434FC12AF3FDF27A27AA0C512BAD8828317B7FBD4FB50BF963F22586B5ED806 passed 31 Maven tests and the routing, human review and capacity HTTP runners against PostgreSQL 16.13. See [run excerpts](dispatch-run.txt).

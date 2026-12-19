@@ -1,0 +1,25 @@
+build
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+index
+PASS canonical source, traceability and contract index
+PASS canonical source, traceability and contract index
+run_routing
+Flyway validated postgres V16
+PASS four concurrent proposals distributed across two reviewers, all requests visible once
+run_review
+Flyway validated postgres V16
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval CANCELLED
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+run_capacity
+Flyway validated postgres V16
+PASS scoped capacity, historical cutoff, overload visibility and no auto-release

@@ -2,7 +2,7 @@
 
 The first integration with [WP08](../WP08/progress.md) covers part of FR-20, FR-41, FR-42, WF-02 and WF-04. The HOLD creation transaction creates the review request. The analyst reads the assigned case requests and proposes a disposition for one request version. The reviewer reads a separate inbox and proposal detail. These three GET routes extend the live OpenAPI contract to 98 operations. The historical Gate A record remains on its approved build.
 
-The proposal binds the request, tenant, case revision, current decision, intent hash and version, reason instances, dependency epochs, author, reviewer and submitted body. The sandbox assigns the first eligible active reviewer in UUID order, excluding the payer and proposer. This deterministic selection permits reproducible role tests. Capacity-aware routing and escalation remain open.
+The proposal binds the request, tenant, case revision, current decision, intent hash and version, reason instances, dependency epochs, author, reviewer and submitted body. V16 selects the eligible reviewer with the fewest unexpired proposals, using UUID order for ties and excluding the payer and proposer. Shift scheduling and escalation remain open.
 
 Canonical and case-scoped mutations share request-level ETags and idempotency keys. Case aliases must match the parent before replay. A stale version or wrong proposal hash produces a durable error. Authentication and visibility are checked again on replay.
 
