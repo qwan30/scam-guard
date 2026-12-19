@@ -161,13 +161,23 @@ class Archive:
             tmp.unlink(missing_ok=True)
 
 
-def erase(root, tenant, source):
+def check_store(root, tenant):
     store = root / canonical(tenant)
     checked(store)
     marker = store / ".store-id"
-    if checked(marker).st_size != 36 or marker.read_text(encoding="ascii") != tenant:
+    info = checked(marker)
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_size != 36
+        or marker.read_text(encoding="ascii") != tenant
+    ):
         raise ValueError("wrong object store")
-    directory = store
+    return store
+
+
+def erase(root, tenant, source):
+    directory = check_store(root, tenant)
+    marker = directory / ".store-id"
     for component in ("EVIDENCE_CHECK", canonical(source), "1"):
         if component == "1" and any(p.name != "1" for p in directory.iterdir()):
             raise ValueError("unknown revision")

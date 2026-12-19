@@ -1,0 +1,7 @@
+JAR SHA-256 1C7A53F09C31EDA2C9118F030275448DA9521337CB0E9C9ED4F3FF472DBEB709
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 -m pytest -q pipeline/evidence
+14 passed in 1.05s
+python -X utf8 tests/evidence/run_restore.py
+Flyway validated postgres V22
+PASS pre-withdrawal pg_dump and object restore, missing journal denial, double replay, original receipt, balanced history
