@@ -23,3 +23,23 @@ The HOLD fixture still uses deterministic scoring. Proposal and independent appr
 The consumer denial assertion failed before the endpoint existed. V13 checks the active session and analyst grant, locks the assigned case and active membership for the read, and journals successful reads without copying decision contents to audit. The immutable decision ID selects its own representation. This covers the read side of FR-20. It confers no approval authority.
 
 The rebuilt JAR SHA-256 was BBE6799788076DAD67BB5B25AFA9EAE7C2CB8C004AB0CDC1F8F1CBB9AD5FCA4F. Maven passed 31 tests. An independent run of **python tests/cases/run_decision.py** against PostgreSQL 16.13 verified the response schema, consumer denial, unassigned and cross-tenant denial, handover, inactive membership, audit count and session revocation. Independent source review found no actionable issues. The wallet regression results above belong to the V12 candidate.
+
+## Scoped HOLD review
+
+See [WP11](../WP11/progress.md) for the human review design and limits. The reviewer only receives pending proposal fields and the hash needed to approve the exact request. The full decision stays with the assigned analyst. Live grants expire at the earliest of 120 seconds after approval, request expiry, intent expiry and the original hold deadline.
+
+### Review and repairs
+
+1. The first run failed on the missing case review list with HTTP 404. Three additive read routes now expose analyst requests, the assigned reviewer inbox and proposal detail.
+2. REQUEST_MORE repeated an INVESTIGATING timeline entry with the original request time. The timeline now reads approval time when present. The independent review also found that rejected commands rolled back their idempotency keys. Replaying an incorrect hash now returns the original rejection. Changing the hash under the same key returns IDEMPOTENCY_CONFLICT.
+3. A shared case initially rejected a proposal with 409. Independent request revisions now allow a release and denial in the same case. The test uses SQL only to arrange the two memberships after creating both held transfers through HTTP. The product grouping and transfer-of-membership workflow remains open.
+4. Independent review reproduced a reassignment risk. A self-assignment returned 200 and advanced the case version while a proposal was pending. Under the case lock, the HTTP handler now returns 409 for live proposals and issued grants. Both regression checks passed.
+5. A lifetime assertion failed because the grant could last until the original hold deadline. The 120-second cap now applies to the grant and each superseding review decision. Independent re-review approved the fixes and compared packaged V14 with the source.
+
+### Local run
+
+The V14 candidate JAR SHA-256 is 8D4947B6B84CF739F46F8E109A13805574CCB73E4E59E0928C761DF67057617E. The Maven build passed 31 tests. The API suite validated 98 operations. Run **python tests/cases/run_review.py** after building the JAR and preparing the WP02 database dependencies. The **review-integration** Make target also includes the wallet regressions and dependency scan.
+
+PostgreSQL 16.13 applied and validated 14 migrations. The review suite checked assignment, two-person approval, scoped pagination, malformed proposal hash rejection, stale version, retries across aliases, handover protection, release, denial, further information, expiry, changed authority, insufficient funds, grant consumption and journal invariants. Cancellation won the concurrent run. Approval followed by a stale cancellation was tested separately. This does not establish a race frequency or production reliability.
+
+Explicit manual review creation, reporting, end-to-end case grouping, reviewer workload and escalation, and UI acceptance remain open. The shared-case test does not exercise a user-facing merge. Gate A remains historical. No Gate B–E result is declared.

@@ -109,12 +109,12 @@ class CaseController {
                         body -> body.withArray("timeline")));
         if (updated.isEmpty()) return;
         new NamedParameterJdbcTemplate(db).query("""
-                select case_id,action,requested_at from case_actions
+                select case_id,action,coalesce(approved_at,requested_at) as occurred_at from case_actions
                 where tenant_id=:tenant and case_id in (:ids)
                 order by case_id,revision,id
                 """, Map.of("tenant",actor.tenant(),"ids",updated.keySet()), row -> {
             updated.get(row.getObject("case_id",UUID.class)).addObject().put("status",row.getString("action"))
-                    .put("at",row.getTimestamp("requested_at").toInstant().toString());
+                    .put("at",row.getTimestamp("occurred_at").toInstant().toString());
         });
     }
 
@@ -152,12 +152,19 @@ class CaseController {
         UUID recipient = target(cmd.body().path("assignee_id").asText());
         Claims.Result result = tx.transact(actor,status -> {
             authorize(actor);
-            visible(actor,cmd.target(),false,true);
+            var current = visible(actor,cmd.target(),false,true);
             var claim = claims.begin(actor,cmd,tx::checkTime);
             if (claim.replay() != null) return claim.replay();
+            if (current.path("version").asLong()==cmd.version() && db.queryForObject("""
+                    select exists(select from review_requests where tenant_id=? and case_id=?
+                        and status='PROPOSED' and expires_at>clock_timestamp())
+                    or exists(select from review_grants where tenant_id=? and case_id=?
+                        and status='ISSUED' and expires_at>clock_timestamp())
+                    """,Boolean.class,actor.tenant(),cmd.target(),actor.tenant(),cmd.target()))
+                return claims.complete(actor,claim.key(),Claims.Result.error(null,"STATE_CONFLICT"));
             String code = db.queryForObject("select case_assign(?,?,?,?)",String.class,
                     cmd.target(),recipient,cmd.version(),trace);
-            if ("VERSION_CONFLICT".equals(code))
+            if ("VERSION_CONFLICT".equals(code) || "STATE_CONFLICT".equals(code))
                 return claims.complete(actor,claim.key(),Claims.Result.error(null,code));
             if (!"OK".equals(code)) throw new Fault(code);
             var body = db.queryForObject("select * from cases where tenant_id=? and id=?",

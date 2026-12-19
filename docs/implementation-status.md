@@ -13,10 +13,10 @@
 | WP05 | [In progress](../wp/WP05/progress.md) with timeout, fallback, control and decision persistence from the sandbox Core | Online features, policy registry, calibration and independent evaluation |
 | WP06 | [In progress](../wp/WP06/progress.md) with consent-scoped local evidence processing and cancellation | Event integration, deletion worker, OCR/QR fixture coverage and independent evaluation |
 | WP07 | Temporal graph and evaluation interfaces | B3/B3a/B4/B4a, baselines and calibration |
-| WP08 | [In progress](../wp/WP08/progress.md) with live HOLD queue, assignment, intent links and assigned-analyst decision access | Review workflow, grouping, escalation, capacity, query plans and investigation UI |
+| WP08 | [In progress](../wp/WP08/progress.md) with live HOLD queue, assignment, intent links assigned-analyst decision access and human dispositions | Review opening, grouping, escalation, capacity, query plans and investigation UI |
 | WP09 | Investigation state and capability constraints | Actual agent runtime, verifier and adversarial suites |
 | WP10 | Consumer projection and control requests | Accessible end-to-end consumer UI |
-| WP11 | Registry approval and epoch requirements | Promotion service, canary measurement and rollback |
+| WP11 | [In progress](../wp/WP11/progress.md) with scoped human review grants | Fresh risk inputs, promotion service, canary measurement and rollback |
 | WP12 | Financial journal, retention and correction schema | Reconciliation, corrections and compensation |
 | WP13 | Manifest, study plan and cost interfaces | Frozen workloads and measured comparisons |
 | WP14 | SLO map, isolation and release checks | Telemetry, recovery and security validation |

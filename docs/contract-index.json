@@ -580,7 +580,7 @@
       "gate": "A",
       "owner": "WP02/10/14",
       "section": "A3",
-      "sha256": "9b8b91b903828ec13c853958288aa24322a4cb50dd7397fa67ad0bb09559861b",
+      "sha256": "a9a4ffd8455fa94c8ef0ceb1dc2407d34b9e4059f639e547038d3a2e92930de4",
       "test": "RC-T03/07/17",
       "version": "1"
     },
@@ -631,6 +631,38 @@
       "sha256": "9be5a81481ab47eca2d10c3402b52553f8c4cbdf5f735a3b96d81e6ed059b263",
       "test": "RC-T01/04/05/06/09",
       "version": "V10"
+    },
+    "services/core/src/main/resources/db/migration/V11__payee.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "35241124fa48c39cd73b002db7a87a1dfb173597c58d3c27b60ac1fed86dff6e",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V11"
+    },
+    "services/core/src/main/resources/db/migration/V12__case_queue.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "5b6f25f35f644f43ba82550e48cc83d351f8e065a455263f78a9a121692f033f",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V12"
+    },
+    "services/core/src/main/resources/db/migration/V13__assigned_decision.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "04a5a71f03ba6cdf5a6a2a5de9151b85b3deb1c991f099ee7eb1eb0a71a07442",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V13"
+    },
+    "services/core/src/main/resources/db/migration/V14__human_review.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "71eb1ab3caa179c3ee63d2c68fc6bf3c49aefcf8b15877b4d78263df00cf11a9",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V14"
     },
     "services/core/src/main/resources/db/migration/V1__tenant_accounts.sql": {
       "gate": "A",

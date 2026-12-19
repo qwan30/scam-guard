@@ -1,5 +1,5 @@
 PYTHON ?= python
-.PHONY: gate-a test regenerate wp02
+.PHONY: gate-a test regenerate wp02 review-integration
 
 gate-a test:
 	$(PYTHON) gate_a.py
@@ -9,6 +9,13 @@ wp02:
 	mvn -B -ntp -f services/core/pom.xml clean package
 	$(PYTHON) -X utf8 tests/wallet/run.py
 	osv-scanner scan source -L services/core/pom.xml
+
+review-integration: wp02
+	$(PYTHON) -X utf8 tests/api/run.py
+	$(PYTHON) -X utf8 tests/payee/run_payee.py
+	$(PYTHON) -X utf8 tests/cases/run_cases.py
+	$(PYTHON) -X utf8 tests/cases/run_decision.py
+	$(PYTHON) -X utf8 tests/cases/run_review.py
 
 regenerate:
 	$(PYTHON) tests/decision/run.py --write

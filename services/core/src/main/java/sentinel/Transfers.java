@@ -6,8 +6,8 @@ import java.security.MessageDigest;
 import java.sql.Timestamp;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Supplier;
-import org.postgresql.util.PSQLException;
+import static sentinel.WalletTx.retry;
+import static sentinel.WalletTx.sqlError;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -134,28 +134,6 @@ final class Transfers {
             }
         }
         return claims.complete(a,key,Result.error(id,code));
-    }
-
-    private static Fault sqlError(DataAccessException e) {
-        if (e.getMostSpecificCause() instanceof PSQLException pg && pg.getServerErrorMessage()!=null) {
-            String code = pg.getServerErrorMessage().getMessage();
-            if (code.matches("[A-Z_]+")) return new Fault(code);
-        }
-        throw e;
-    }
-
-    private static <T> T retry(Supplier<T> work) {
-        for (int i=0;;i++) {
-            try {
-                return work.get();
-            } catch (DataAccessException e) {
-                if (e.getMostSpecificCause() instanceof PSQLException pg) {
-                    if (i<3 && ("40001".equals(pg.getSQLState()) || "40P01".equals(pg.getSQLState()))) continue;
-                    throw sqlError(e);
-                }
-                throw e;
-            }
-        }
     }
 
     Reply status(Actor a, UUID id) {

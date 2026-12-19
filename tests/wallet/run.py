@@ -37,7 +37,9 @@ def check(response, status):
     assert response.status_code == status, (response.status_code, response.text[:530])
     route = urlsplit(response.url).path.removeprefix("/api/v1")
     route = re.sub(
-        r"/(transfers|cases|risk/decisions)/[0-9a-f-]{36}", r"/\1/{id}", route
+        r"/(transfers|cases|risk/decisions|review-requests)/[0-9a-f-]{36}",
+        r"/\1/{id}",
+        route,
     )
     operation = OPENAPI["paths"][route][response.request.method.lower()]
     spec = (

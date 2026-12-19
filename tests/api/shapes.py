@@ -264,6 +264,14 @@ RESPONSES = {
     "IntentLink": record(
         intent_id=ID, role=ID, linked_at=UTC, active=BOOL, resolution=ID
     ),
+    "PendingProposal": resource(
+        "PROPOSED",
+        intent_id=ID,
+        disposition=enum("RELEASE DENY REQUEST_MORE"),
+        reason_code=ID,
+        proposal_hash=HASH,
+        **DEADLINE,
+    ),
     "Review": resource(
         "OPEN PROPOSED APPROVED REJECTED CONSUMED REVOKED EXPIRED CANCELLED",
         intent_id=ID,

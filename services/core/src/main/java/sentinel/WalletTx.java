@@ -3,6 +3,8 @@ package sentinel;
 import java.sql.Timestamp;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.postgresql.util.PSQLException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.TransactionStatus;
@@ -26,6 +28,28 @@ final class WalletTx {
                 """, a.tenant().toString(), a.user().toString());
             return work.apply(status);
         });
+    }
+
+    static Fault sqlError(DataAccessException e) {
+        if (e.getMostSpecificCause() instanceof PSQLException pg && pg.getServerErrorMessage()!=null) {
+            String code = pg.getServerErrorMessage().getMessage();
+            if (code.matches("[A-Z_]+")) return new Fault(code);
+        }
+        throw e;
+    }
+
+    static <T> T retry(Supplier<T> work) {
+        for (int i=0;;i++) {
+            try {
+                return work.get();
+            } catch (DataAccessException e) {
+                if (e.getMostSpecificCause() instanceof PSQLException pg) {
+                    if (i<3 && ("40001".equals(pg.getSQLState()) || "40P01".equals(pg.getSQLState()))) continue;
+                    throw sqlError(e);
+                }
+                throw e;
+            }
+        }
     }
 
     void authorize(Actor a) {

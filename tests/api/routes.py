@@ -60,6 +60,9 @@ GET /cases/{id}/intents ANALYST - 200 IntentLink* -
 GET /cases/{id}/reports ANALYST - 200 Report* -
 POST /cases/{id}/exports ANALYST ExportRequest 202 Job export.enqueue
 POST /cases/{id}/evidence-requests ANALYST RequestEvidence 201 EvidenceRequest evidence_request.request
+GET /cases/{id}/review-requests ANALYST - 200 Review* -
+GET /review-requests REVIEWER - 200 PendingProposal* -
+GET /review-requests/{id} REVIEWER - 200 PendingProposal -
 POST /cases/{id}/review-requests ANALYST ReviewScope 201 Review review_request.open
 POST /review-requests/{id}/proposals ANALYST Proposal 200 Review review_request.propose
 POST /cases/{id}/dispositions ANALYST Proposal 200 Review review_request.propose
