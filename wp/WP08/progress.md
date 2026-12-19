@@ -17,3 +17,9 @@ Rebuild with `mvn -B -ntp -f services/core/pom.xml clean package` and run the fo
 Maven reported 31 tests, zero failures, errors or skips. JAR SHA-256 was BCC323F34C2AE063EFC89AD03F7D473E5C2568CF5C57CCA3AB0D8531A42A604A.
 
 The HOLD fixture still uses deterministic scoring. Proposal and independent approval, grouping, report drilldown, export, escalation, workload prioritization, large-volume plans, accessibility and UI evaluation remain open. This run grants no release gate.
+
+## K1 decision access
+
+The consumer denial assertion failed before the endpoint existed. V13 checks the active session and analyst grant, locks the assigned case and active membership for the read, and journals successful reads without copying decision contents to audit. The immutable decision ID selects its own representation. This covers the read side of FR-20. It confers no approval authority.
+
+The rebuilt JAR SHA-256 was BBE6799788076DAD67BB5B25AFA9EAE7C2CB8C004AB0CDC1F8F1CBB9AD5FCA4F. Maven passed 31 tests. An independent run of **python tests/cases/run_decision.py** against PostgreSQL 16.13 verified the response schema, consumer denial, unassigned and cross-tenant denial, handover, inactive membership, audit count and session revocation. Independent source review found no actionable issues. The wallet regression results above belong to the V12 candidate.
