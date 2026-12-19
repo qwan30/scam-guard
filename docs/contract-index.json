@@ -696,6 +696,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V18"
     },
+    "services/core/src/main/resources/db/migration/V19__evidence_worker.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "38047fb62ccc347cdac8f6da96d4ff75947dda6f17eb09ae02ff24839c3bc543",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V19"
+    },
     "services/core/src/main/resources/db/migration/V1__tenant_accounts.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",
