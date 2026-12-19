@@ -53,10 +53,17 @@ class EvidenceController {
         storage.requireStorage(request);
         validate(request,false);
         var eid = target(id);
-        var metadata = lookup(actor,eid,"inspect");
+        record Reservation(ObjectNode metadata, java.nio.file.Path file) {}
+        var reservation = tx.read(actor,() -> {
+            var current = execute(eid,"inspect",null);
+            tx.checkTime();
+            return new Reservation(current,storage.reserve(request,actor,current,signature));
+        });
+        var metadata = reservation.metadata();
         var attempt = json.createObjectNode();
-        var staged = storage.stage(request,actor,metadata,signature);
+        var staged = reservation.file();
         try {
+            storage.stage(request,metadata,staged);
             tx.read(actor,() -> {
                 var stored = execute(eid,"store",new Command("store",eid,json.createObjectNode(),null,null,Problems.trace(request)));
                 tx.checkTime();

@@ -43,7 +43,12 @@ final class WalletHash {
         }
     }
 
+    static String method(Command c) {
+        return c.operation().equals("delete-evidence") ? "DELETE" : "POST";
+    }
+
     static String route(Command c) {
+        if (c.operation().equals("delete-evidence")) return "/evidence/{id}";
         if (c.operation().equals("upload")) return "/evidence/uploads";
         if (c.operation().equals("complete")) return "/evidence/{id}/complete";
         if (c.operation().equals("consent")) return "/consents";
@@ -55,7 +60,7 @@ final class WalletHash {
     }
 
     String fingerprint(Command c) {
-        var fields = json.createObjectNode().put("schema_version",1).put("method","POST").put("route",route(c))
+        var fields = json.createObjectNode().put("schema_version",1).put("method",method(c)).put("route",route(c))
                 .put("target", c.target() == null ? null : c.target().toString())
                 .put("if_match", c.version() == null ? null : "\"" + c.version() + "\"");
         fields.putObject("semantic_query");

@@ -45,31 +45,36 @@ final class Quarantine {
         return hash.sign(scope.toString());
     }
 
+    private Path revision(Actor actor, ObjectNode metadata) {
+        return root.resolve(actor.tenant().toString()).resolve("EVIDENCE_CHECK")
+                .resolve(UUID.fromString(metadata.required("id").asText()).toString()).resolve("1");
+    }
+
     private Path path(Actor actor, ObjectNode metadata) {
         String key = metadata.required("object_key").asText();
         UUID generation = UUID.fromString(key.substring(key.lastIndexOf('/')+1));
-        return root.resolve(actor.tenant().toString()).resolve("EVIDENCE_CHECK")
-                .resolve(UUID.fromString(metadata.required("id").asText()).toString()).resolve("1").resolve(generation.toString());
+        return revision(actor,metadata).resolve(generation.toString());
     }
 
-    Path stage(HttpServletRequest request, Actor actor, ObjectNode metadata, String supplied) throws IOException {
+    Path reserve(HttpServletRequest request, Actor actor, ObjectNode metadata, String supplied) {
         if (!supplied.matches("[0-9a-f]{64}") || !MessageDigest.isEqual(HexFormat.of().parseHex(supplied),
                 HexFormat.of().parseHex(signature(actor,metadata)))) throw new Fault("RESOURCE_NOT_FOUND");
         if (!metadata.required("media_type").asText().equals(Problems.header(request,"Content-Type"))
                 || request.getContentLengthLong()!=metadata.required("size_bytes").asLong()
                 || request.getHeader("Content-Encoding")!=null) throw new Fault("MALFORMED_REQUEST");
-        Path file = Files.createTempFile(root,"incoming-", ".part");
         try {
-            try (var out = Files.newOutputStream(file)) {
-                validate(request.getInputStream(),out,metadata);
-            }
-            return file;
-        } catch (IOException | RuntimeException failure) {
-            Files.deleteIfExists(file);
-            throw failure;
+            Path directory = Files.createDirectories(revision(actor,metadata));
+            return Files.createTempFile(directory,"incoming-", ".part");
+        } catch (IOException failure) {
+            throw unavailable();
         }
     }
 
+    void stage(HttpServletRequest request, ObjectNode metadata, Path file) throws IOException {
+        try (var out = Files.newOutputStream(file,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)) {
+            validate(request.getInputStream(),out,metadata);
+        }
+    }
     private void validate(InputStream input, OutputStream out, ObjectNode metadata) throws IOException {
         MessageDigest sha;
         try {

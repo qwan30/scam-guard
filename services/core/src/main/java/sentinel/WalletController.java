@@ -176,7 +176,7 @@ class WalletController {
                 .eTag("\"" + reply.version() + "\"")
                 .header("Cache-Control", "no-store")
                 .header(Problems.REQUEST, request.getHeader(Problems.REQUEST));
-        if (request.getMethod().equals("POST")) {
+        if (Set.of("POST","DELETE").contains(request.getMethod())) {
             builder.header("Idempotency-Replayed", Boolean.toString(reply.replayed()));
         }
         if (reply.nonce() != null) builder.header("X-Control-Nonce", reply.nonce());

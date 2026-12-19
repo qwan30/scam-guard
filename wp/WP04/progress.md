@@ -27,3 +27,9 @@ The original wallet returned 404 on initiation. Independent review reproduced 20
 This covers intake for FR-06 and NFR-03. The seven-day retention timestamp does not establish deletion. Process death during staging or commit still requires orphan reconciliation. Image decoding, malware isolation, bindings, deletion receipts and downstream processing need separate integrated evidence.
 
 A forced deferred PostgreSQL failure left a file after the first rollback implementation. The revised handler locks the owner row in a fresh transaction and discards only the unpublished generation. The [V18 run](upload-run.txt) passed the forced rollback and subsequent competing PUTs. Independent Python review passed after tightening tamper, expiry and withdrawal assertions. Independent Java and SQL review passed the replay changes and final reconciliation against the HTTPS run. This verdict covers intake only.
+
+## V20 owner receipts and access revocation
+
+DELETE /evidence/{id} binds method, resource, key and If-Match to one request. GET /deletion-requests/{id} checks tenant and owner independently of continued access to the source. Withdrawal and direct deletion share an atomic fence, including the authority epoch, lease revocation, journal, audit and outbox. Unknown downstream dependencies force review. This implements the logical portion of FR-09 and NFR-21 under K6. K7 retains both the HTTP and scheduled internal entry points.
+
+Independent code review passed the owner and lease checks. The [TLS run](deletion-run.txt) also paused PUT after eight bytes until DELETE committed. The server refused publication and removed the staged file. Staging now reserves a file inside the revision directory under the evidence lock so an interrupted upload can be located. Physical purge and backup verification need their own evidence.

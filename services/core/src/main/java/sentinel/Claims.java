@@ -47,7 +47,7 @@ final class Claims {
     }
 
     Claim begin(Actor a, Command c, Runnable authorize) {
-        String scope = "POST " + WalletHash.route(c) + " " + (c.target() == null ? "-" : c.target());
+        String scope = WalletHash.method(c) + " " + WalletHash.route(c) + " " + (c.target() == null ? "-" : c.target());
         String prefix = a.tenant() + "/" + a.user() + "/" + scope + "/";
         String digest = hash.sign("key/" + prefix + c.key());
         String request = hash.fingerprint(c);

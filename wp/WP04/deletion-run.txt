@@ -1,0 +1,9 @@
+JAR SHA-256 DA01D192BE5A4DB9AE538CEAC17EC78167D3EB4160EDEBE677D5C26684C720F5
+Prior V19 DELETE
+AssertionError: ('DELETE', 400)
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 tests/evidence/run_delete.py
+Flyway validated postgres V20
+PASS logical deletion, replay, owner receipts and withdrawal fencing
+python -X utf8 tests/evidence/run_upload.py
+PASS evidence TLS upload, scope, integrity, one-use race, completion and withdrawal
