@@ -43,3 +43,13 @@ The V14 candidate JAR SHA-256 is 8D4947B6B84CF739F46F8E109A13805574CCB73E4E59E09
 PostgreSQL 16.13 applied and validated 14 migrations. The review suite checked assignment, two-person approval, scoped pagination, malformed proposal hash rejection, stale version, retries across aliases, handover protection, release, denial, further information, expiry, changed authority, insufficient funds, grant consumption and journal invariants. Cancellation won the concurrent run. Approval followed by a stale cancellation was tested separately. This does not establish a race frequency or production reliability.
 
 Explicit manual review creation, reporting, end-to-end case grouping, reviewer workload and escalation, and UI acceptance remain open. The shared-case test does not exercise a user-facing merge. Gate A remains historical. No Gate B–E result is declared.
+
+## Reviewer capacity, FR-42 and NFR-18
+
+GET /investigate/capacity requires current analyst access. The sandbox counts one slot per active CASE_QUEUE reviewer. Any unexpired PROPOSED request occupies that reviewer's slot. The pending count includes unexpired OPEN and PROPOSED requests and can be filtered by either status. The slot count always considers all proposals. This estimates concurrent staffing from grants, not actual staffed minutes or throughput.
+
+V15 records changes to user status, reviewer grants and request state in the same transaction. Historical queries use database observation timestamps with microsecond precision. The initial snapshot starts at migration time. There is no pre-migration reconstruction or commit-time watermark. Expired work falls out of the active count but stays visible in the case queue. This endpoint does not authorize a disposition.
+
+The consumer authorization assertion failed before implementation. Independent review found acceptance of midnight expressed as 24:00 and rejection of nine fractional digits. Strict parsing now rejects invalid dates and truncates fractional seconds to database precision. The second review requested a stronger revocation check. The expanded integration test observed one idle slot, zero after withdrawal and one after reinstatement. The previous snapshot stayed unchanged.
+
+The candidate JAR SHA-256 was 1DE38513255F098D4F162766F4BB4ABBFFCFB5C6B76CAEE2489015E5D2485607. Maven passed 31 tests. PostgreSQL 16.13 validated V15. The capacity, queue, assigned-decision and human review runners passed, including two tenants sharing a user ID, backlog exceeding staffed slots and no automatic approval. See [run excerpts](capacity-run.txt). Workload distribution, shift service times, escalation, overdue lane metrics and the million-attempt drill remain open.

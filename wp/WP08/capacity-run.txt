@@ -1,0 +1,29 @@
+build
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+index
+PASS canonical source, traceability and contract index
+PASS canonical source, traceability and contract index
+idle
+Flyway validated postgres V15
+PASS scoped capacity, historical cutoff, overload visibility and no auto-release
+run_cases
+Flyway validated postgres V15
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS actual HOLD queue, cursor, assignment, replay, stale version, intent scope and role withdrawal
+run_review
+Flyway validated postgres V15
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval CANCELLED
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+run_decision
+Flyway validated postgres V15
+PASS assigned decision, handover and inactive membership

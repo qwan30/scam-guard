@@ -664,6 +664,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V14"
     },
+    "services/core/src/main/resources/db/migration/V15__review_capacity.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "6cbed139c3d92eefd06e1713db94d1ea47c2eca7f24e07abbb71f8c188922e02",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V15"
+    },
     "services/core/src/main/resources/db/migration/V1__tenant_accounts.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

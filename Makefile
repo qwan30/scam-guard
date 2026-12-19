@@ -16,6 +16,7 @@ review-integration: wp02
 	$(PYTHON) -X utf8 tests/cases/run_cases.py
 	$(PYTHON) -X utf8 tests/cases/run_decision.py
 	$(PYTHON) -X utf8 tests/cases/run_review.py
+	$(PYTHON) -X utf8 tests/cases/run_capacity.py
 
 regenerate:
 	$(PYTHON) tests/decision/run.py --write

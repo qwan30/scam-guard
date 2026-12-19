@@ -97,13 +97,17 @@ class WalletController {
     }
 
     static String validate(HttpServletRequest request, boolean paginated) throws IOException {
+        return validate(request,paginated ? Set.of("cursor","limit") : Set.of());
+    }
+
+    static String validate(HttpServletRequest request, Set<String> allowed) throws IOException {
         String requestId = header(request, Problems.REQUEST);
         if (requestId == null || !requestId.matches(Problems.ID)) throw new Fault("MALFORMED_REQUEST");
         if (!request.getMethod().equals("POST") && request.getInputStream().read() != -1) {
             throw new Fault("MALFORMED_REQUEST");
         }
         request.getParameterMap().forEach((name, values) -> {
-            if (!paginated || !Set.of("cursor", "limit").contains(name) || values.length != 1) {
+            if (!allowed.contains(name) || values.length != 1) {
                 throw new Fault("MALFORMED_REQUEST");
             }
         });
