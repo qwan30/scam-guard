@@ -105,10 +105,10 @@ final class WalletReads {
         return new Reply(200, body, tag, null, false);
     }
 
-    private record Position(Timestamp created, UUID id) {}
+    record Position(Timestamp created, UUID id) {}
     private record Item(Position position, ObjectNode body) {}
 
-    private String encode(String scope, Position position) {
+    String encode(String scope, Position position) {
         Instant time = position.created().toInstant();
         byte[] payload = ByteBuffer.allocate(28).putLong(time.getEpochSecond()).putInt(time.getNano())
                 .putLong(position.id().getMostSignificantBits()).putLong(position.id().getLeastSignificantBits())
@@ -117,7 +117,7 @@ final class WalletReads {
         return data + hash.sign(scope + data);
     }
 
-    private Position decode(String scope, String cursor) {
+    Position decode(String scope, String cursor) {
         if (cursor.length() != 102) throw new Fault("MALFORMED_REQUEST");
         String data = cursor.substring(0, 38);
         if (!MessageDigest.isEqual(hash.sign(scope + data).getBytes(StandardCharsets.US_ASCII),

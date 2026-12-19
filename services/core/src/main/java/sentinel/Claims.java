@@ -43,6 +43,10 @@ final class Claims {
     record Claim(Key key, Result replay) {}
 
     Claim begin(Actor a, Command c) {
+        return begin(a, c, () -> tx.authorize(a));
+    }
+
+    Claim begin(Actor a, Command c, Runnable authorize) {
         String scope = "POST " + WalletHash.route(c) + " " + (c.target() == null ? "-" : c.target());
         String prefix = a.tenant() + "/" + a.user() + "/" + scope + "/";
         String digest = hash.sign("key/" + prefix + c.key());
@@ -57,7 +61,7 @@ final class Claims {
             select request_hash=? and claim_digest=? from wallet_keys
             where tenant_id=? and principal_id=? and operation_scope=? and key_digest=?
             """, Boolean.class, request, canonical, a.tenant(), a.user(), scope, digest)) {
-            tx.authorize(a);
+            authorize.run();
             throw new Fault("IDEMPOTENCY_CONFLICT");
         }
         UUID target = ref == null ? c.target() : UUID.randomUUID();
@@ -68,7 +72,7 @@ final class Claims {
                     clock_timestamp()+interval '30 seconds',1,?) on conflict do nothing
             """, a.tenant(), a.user(), scope, canonical, request, ref, target);
         var row = lock(a, scope, canonical);
-        tx.authorize(a);
+        authorize.run();
         UUID id = (UUID)row.get("wallet_target");
         if (!request.equals(row.get("request_hash")))
             return new Claim(null, Result.error(null, "CLIENT_REFERENCE_CONFLICT"));

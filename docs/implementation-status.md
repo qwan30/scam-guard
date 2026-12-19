@@ -13,7 +13,7 @@
 | WP05 | [In progress](../wp/WP05/progress.md) with timeout, fallback, control and decision persistence from the sandbox Core | Online features, policy registry, calibration and independent evaluation |
 | WP06 | [In progress](../wp/WP06/progress.md) with consent-scoped local evidence processing and cancellation | Event integration, deletion worker, OCR/QR fixture coverage and independent evaluation |
 | WP07 | Temporal graph and evaluation interfaces | B3/B3a/B4/B4a, baselines and calibration |
-| WP08 | Membership, case and report schema | Live queues, query plans and investigation workflow |
+| WP08 | [In progress](../wp/WP08/progress.md) with live HOLD queue, assignment and intent links | Review workflow, grouping, escalation, capacity, query plans and investigation UI |
 | WP09 | Investigation state and capability constraints | Actual agent runtime, verifier and adversarial suites |
 | WP10 | Consumer projection and control requests | Accessible end-to-end consumer UI |
 | WP11 | Registry approval and epoch requirements | Promotion service, canary measurement and rollback |

@@ -44,6 +44,7 @@ final class WalletHash {
     }
 
     static String route(Command c) {
+        if (c.operation().equals("assign")) return "/cases/{id}/assign";
         return c.target() == null ? "/transfers" : "/transfers/{id}/" + c.operation();
     }
 

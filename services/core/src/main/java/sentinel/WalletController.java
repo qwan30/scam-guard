@@ -45,6 +45,7 @@ class WalletController {
             var types = new ObjectMapper(new YAMLFactory()).readTree(contract).at("/components/schemas");
             schemas = Map.of(
                     "create", factory.getSchema(types.required("Transfer")),
+                    "assign", factory.getSchema(types.required("Assign")),
                     "verify-recipient", factory.getSchema(types.required("VerifyRecipient")),
                     "confirm", factory.getSchema(types.required("Confirm")),
                     "step-up", factory.getSchema(types.required("StepUp")),
@@ -148,7 +149,7 @@ class WalletController {
                 if (!amount.canConvertToLong() || amount.longValue() < 1 || amount.longValue() > MAX_INTEGER) {
                     throw new Fault("INVALID_AMOUNT");
                 }
-            } else if (!op.equals("verify-recipient") && !body.path("intent_version").isIntegralNumber()) {
+            } else if (!Set.of("verify-recipient","assign").contains(op) && !body.path("intent_version").isIntegralNumber()) {
                 throw new Fault("MALFORMED_REQUEST");
             }
             if (!schema.validate(body).isEmpty()) throw new Fault("MALFORMED_REQUEST");
