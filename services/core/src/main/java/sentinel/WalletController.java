@@ -43,16 +43,18 @@ class WalletController {
         var factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
         try (var contract = new ClassPathResource("contracts/openapi/openapi.yaml").getInputStream()) {
             var types = new ObjectMapper(new YAMLFactory()).readTree(contract).at("/components/schemas");
-            schemas = Map.of(
-                    "consent", factory.getSchema(types.required("ConsentGrant")),
-                    "create", factory.getSchema(types.required("Transfer")),
-                    "proposals", factory.getSchema(types.required("Proposal")),
-                    "approvals", factory.getSchema(types.required("Approval")),
-                    "assign", factory.getSchema(types.required("Assign")),
-                    "verify-recipient", factory.getSchema(types.required("VerifyRecipient")),
-                    "confirm", factory.getSchema(types.required("Confirm")),
-                    "step-up", factory.getSchema(types.required("StepUp")),
-                    "warning-acknowledgements", factory.getSchema(types.required("WarningAck")));
+            schemas = Map.ofEntries(
+                    Map.entry("upload", factory.getSchema(types.required("Upload"))),
+                    Map.entry("complete", factory.getSchema(types.required("Digest"))),
+                    Map.entry("consent", factory.getSchema(types.required("ConsentGrant"))),
+                    Map.entry("create", factory.getSchema(types.required("Transfer"))),
+                    Map.entry("proposals", factory.getSchema(types.required("Proposal"))),
+                    Map.entry("approvals", factory.getSchema(types.required("Approval"))),
+                    Map.entry("assign", factory.getSchema(types.required("Assign"))),
+                    Map.entry("verify-recipient", factory.getSchema(types.required("VerifyRecipient"))),
+                    Map.entry("confirm", factory.getSchema(types.required("Confirm"))),
+                    Map.entry("step-up", factory.getSchema(types.required("StepUp"))),
+                    Map.entry("warning-acknowledgements", factory.getSchema(types.required("WarningAck"))));
         }
     }
 
@@ -104,7 +106,7 @@ class WalletController {
     static String validate(HttpServletRequest request, Set<String> allowed) throws IOException {
         String requestId = header(request, Problems.REQUEST);
         if (requestId == null || !requestId.matches(Problems.ID)) throw new Fault("MALFORMED_REQUEST");
-        if (!request.getMethod().equals("POST") && request.getInputStream().read() != -1) {
+        if (!Set.of("POST","PUT").contains(request.getMethod()) && request.getInputStream().read() != -1) {
             throw new Fault("MALFORMED_REQUEST");
         }
         request.getParameterMap().forEach((name, values) -> {
@@ -159,6 +161,9 @@ class WalletController {
             } else if (Set.of("confirm","step-up","warning-acknowledgements").contains(op) && !body.path("intent_version").isIntegralNumber()) {
                 throw new Fault("MALFORMED_REQUEST");
             }
+            if (op.equals("upload") && (!body.path("size_bytes").isIntegralNumber()
+                    || !body.path("size_bytes").canConvertToInt() || body.path("size_bytes").asInt() > 10_000_000))
+                throw new Fault("MALFORMED_REQUEST");
             if (!schema.validate(body).isEmpty()) throw new Fault("MALFORMED_REQUEST");
             return body;
         } catch (JsonProcessingException malformed) {

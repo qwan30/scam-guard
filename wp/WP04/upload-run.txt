@@ -1,0 +1,14 @@
+JAR SHA-256 F5A1BB5C3566F553BCEA027F9B997FB4A74CA3FDA17972006D2421BB7506B20A
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 tests/evidence/run_upload.py
+Baseline initiation
+AssertionError: ('POST', 404)
+Changed digest on same key before fix
+AssertionError: ('POST', 202)
+Deferred commit before reconciliation
+    assert not any(p.is_file() for p in root.rglob("*"))
+AssertionError
+After reconciliation
+Flyway validated postgres V18
+PASS evidence TLS upload, scope, integrity, one-use race, completion and withdrawal

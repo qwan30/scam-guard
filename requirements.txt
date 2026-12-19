@@ -11,10 +11,14 @@ attrs==26.1.0
     #   referencing
 certifi==2026.11.20
     # via requests
+cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+    # via cryptography
 charset-normalizer==3.5.3
     # via requests
 colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
+cryptography==51.0.1
+    # via -r requirements.in
 docker==7.2.0
     # via testcontainers
 fqdn==1.6.0
@@ -54,6 +58,8 @@ pathable==0.6.0
     # via jsonschema-path
 pluggy==1.7.0
     # via pytest
+pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+    # via cffi
 pydantic==2.14.4
     # via
     #   openapi-schema-validator

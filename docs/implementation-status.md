@@ -9,7 +9,7 @@
 | WP01 | Active source, hypotheses, references, ADRs, index, CI and all seven contract groups | Complete for Alpha. Buyer interviews remain unvalidated. |
 | WP02 | **PASS · Core sandbox**. Authenticated wallet, transfer state machine, decision and control checks, fenced VND posting, audit, outbox, receipts and replay | Integration with the other Gate B packages remains open. See [test results and limits](../wp/WP02/exit.md). |
 | WP03 | [In progress](../wp/WP03/progress.md) with simulator, Parquet publication, Kafka checks and Redis parity | Complete isolation, lineage, replay, independent review and integrated acceptance |
-| WP04 | [In progress](../wp/WP04/progress.md) with authenticated mock-directory recipient verification, purpose-specific consent grant and withdrawal, owner epoch and Unicode result handling | Evidence upload, processing, binding, physical deletion and fault recovery |
+| WP04 | [In progress](../wp/WP04/progress.md) with authenticated mock-directory recipient verification, purpose-specific consent grant and withdrawal, owner epoch, Unicode result handling and signed HTTPS image intake through the submitted outbox event | Evidence processing, binding, physical deletion and fault recovery |
 | WP05 | [In progress](../wp/WP05/progress.md) with timeout, fallback, control and decision persistence from the sandbox Core | Online features, policy registry, calibration and independent evaluation |
 | WP06 | [In progress](../wp/WP06/progress.md) with consent-scoped local evidence processing and cancellation | Event integration, deletion worker, OCR/QR fixture coverage and independent evaluation |
 | WP07 | Temporal graph and evaluation interfaces | B3/B3a/B4/B4a, baselines and calibration |

@@ -10,6 +10,7 @@ import secrets
 import socket
 import subprocess
 import time
+from tempfile import TemporaryDirectory
 import uuid
 from contextlib import contextmanager
 
@@ -36,10 +37,55 @@ def b64(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
+def configure_tls(env, root):
+    from datetime import UTC, datetime, timedelta
+    from ipaddress import ip_address
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "localhost")])
+    now = datetime.now(UTC)
+    names = [x509.DNSName("localhost"), x509.IPAddress(ip_address("127.0.0.1"))]
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=1))
+        .not_valid_after(now + timedelta(hours=1))
+        .add_extension(x509.SubjectAlternativeName(names), critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    pem = root / "server.pem"
+    private = root / "server.key"
+    pem.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    private.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    objects = root / "objects"
+    objects.mkdir(mode=0o700)
+    env.update(
+        SERVER_SSL_ENABLED="true",
+        SERVER_SSL_CERTIFICATE=pem.as_uri(),
+        SERVER_SSL_CERTIFICATEPRIVATEKEY=private.as_uri(),
+        WALLET_OBJECT_ROOT=str(objects),
+    )
+    return str(pem)
+
+
 class Sandbox:
     def __init__(self, pg, env):
         self.pg = pg
         self.env = env
+        self.verify = True
         self.process = None
 
     def sql(self, statement):
@@ -77,7 +123,11 @@ class Sandbox:
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
-        self.url = f"http://127.0.0.1:{port}/api/v1"
+        origin = f"http://127.0.0.1:{port}"
+        if self.verify is not True:
+            origin = f"https://127.0.0.1:{port}"
+            self.env["WALLET_UPLOAD_ORIGIN"] = origin
+        self.url = origin + "/api/v1"
         with open("wallet-server.log", "ab") as stream:
             self.process = subprocess.Popen(
                 [
@@ -94,8 +144,11 @@ class Sandbox:
             if self.process.poll() is not None:
                 break
             try:
-                if requests.get(self.url + "/me", timeout=3).status_code == 401:
+                response = requests.get(self.url + "/me", timeout=3, verify=self.verify)
+                if response.status_code == 401:
                     return
+            except requests.exceptions.SSLError:
+                raise
             except requests.ConnectionError:
                 pass
             time.sleep(0.25)
@@ -122,16 +175,17 @@ class Sandbox:
             json=data,
             headers=headers,
             timeout=25,
+            verify=self.verify,
         )
 
 
 @contextmanager
-def sandbox():
+def sandbox(*, tls=False):
     password = secrets.token_urlsafe(32)
     testcontainers_config.ryuk_disabled = True
     pg = DockerContainer(IMAGE).with_env("POSTGRES_PASSWORD", password)
     pg.with_bind_ports(5432, ("127.0.0.1", None))
-    with pg:
+    with pg, TemporaryDirectory() as root:
         instance = pg.get_wrapped_container()
         instance.reload()
         port = instance.ports["5432/tcp"][0]["HostPort"]
@@ -190,6 +244,8 @@ def sandbox():
             WALLET_HMAC_KEY=base64.b64encode(secrets.token_bytes(32)).decode(),
         )
         wallet = Sandbox(instance, env)
+        if tls:
+            wallet.verify = configure_tls(env, Path(root))
         try:
             wallet.start()
             yield wallet

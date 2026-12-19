@@ -6,3 +6,4 @@ pytest
 referencing
 ruff==0.15.16
 testcontainers==4.13.3
+cryptography==51.0.1

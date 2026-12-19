@@ -688,6 +688,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V17"
     },
+    "services/core/src/main/resources/db/migration/V18__upload.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "b718c8851c89ade3a85327a76b97178b642c6461699663916ee7aaf7fd7595bb",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V18"
+    },
     "services/core/src/main/resources/db/migration/V1__tenant_accounts.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

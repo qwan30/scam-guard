@@ -44,6 +44,8 @@ final class WalletHash {
     }
 
     static String route(Command c) {
+        if (c.operation().equals("upload")) return "/evidence/uploads";
+        if (c.operation().equals("complete")) return "/evidence/{id}/complete";
         if (c.operation().equals("consent")) return "/consents";
         if (c.operation().equals("withdraw")) return "/consents/{id}/withdraw";
         if (c.operation().equals("proposals") || c.operation().equals("approvals"))

@@ -15,3 +15,15 @@ POST /consents grants PAYEE_CHECK or EVIDENCE_CHECK under sandbox policy version
 The payee runner previously failed with 404 when granting through HTTP. It now checks same-tenant peers, other tenants, wrong purpose, concurrent grants, stale ETag, withdrawal, replay and replacement without reactivating previous results. Independent testing of six competing grants produced one creation. Six same-key withdrawals produced one write. Independent re-review approved the revised audit retention and adapter inventory.
 
 JAR SHA-256 D63F8EDF7611DCE0216EF1A9DCC2C33C75ADD229B57CE0C900E2AAAEF67D0E27 passed the payee suite against PostgreSQL 16.13 with 17 validated migrations. Withdrawal immediately blocks further payee use. The consent command alone does not establish cross-store deletion or evidence-processing acceptance.
+
+## V18 signed image intake
+
+Run tests/evidence/run_upload.py from the repository root with the packaged wallet. Configure WALLET_UPLOAD_ORIGIN to the HTTPS origin without a path and WALLET_OBJECT_ROOT to a private absolute directory outside the web root. The integration harness uses a disposable certificate and validates it. Exclude signed PUT paths from proxy access logs. Only the sandbox service and its worker should have filesystem access.
+
+The owner receives a five-minute capability for a declared PNG or JPEG up to 10,000,000 bytes. SQL locks consent and evidence at publication. A random object generation below tenant/EVIDENCE_CHECK/id/1 isolates rollback cleanup from competing attempts. Replay regenerates the original signature after authorization without storing it in wallet_results. PUT remains single use. Completion checks stored bytes against the declared digest and emits evidence.submitted.v1 once.
+
+The original wallet returned 404 on initiation. Independent review reproduced 202 on changed input after a terminal completion error. The fix records terminal errors and rechecks access on replay. Review also found a rollback race and premature rejection of initiation retries after PUT. Generation isolation and a separate replay check address these.
+
+This covers intake for FR-06 and NFR-03. The seven-day retention timestamp does not establish deletion. Process death during staging or commit still requires orphan reconciliation. Image decoding, malware isolation, bindings, deletion receipts and downstream processing need separate integrated evidence.
+
+A forced deferred PostgreSQL failure left a file after the first rollback implementation. The revised handler locks the owner row in a fresh transaction and discards only the unpublished generation. The [V18 run](upload-run.txt) passed the forced rollback and subsequent competing PUTs. Independent Python review passed after tightening tamper, expiry and withdrawal assertions. Independent Java and SQL review passed the replay changes and final reconciliation against the HTTPS run. This verdict covers intake only.
