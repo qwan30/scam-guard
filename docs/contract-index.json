@@ -736,6 +736,30 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V22"
     },
+    "services/core/src/main/resources/db/migration/V23__binding.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "14343dc92ff083b380777755f6d44bf88b59f0ce57b9e40e6b8c902149a0afe6",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V23"
+    },
+    "services/core/src/main/resources/db/migration/V24__binding_revoke.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "b810315bd10d296f74e38eb0d3056e35d83e57ad4bb95bce64f5c18da77f1c39",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V24"
+    },
+    "services/core/src/main/resources/db/migration/V25__binding_post.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "effdb9f0f9c0c0a77ea86a094dcc94e119971194b8a383fbda9069ad664c1dc1",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V25"
+    },
     "services/core/src/main/resources/db/migration/V2__cases_and_evidence.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

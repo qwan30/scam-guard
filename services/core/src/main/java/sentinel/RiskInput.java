@@ -9,12 +9,13 @@ import java.util.UUID;
 record RiskInput(UUID tenant, UUID intent, UUID payer, UUID recipient, String destination,
                  long amount, long version, long stateVersion, String hash, UUID prior,
                  Instant deadline, long ownerEpoch, long ownerVersion, long policyEpoch,
-                 long policyVersion, ReviewGrant grant) {
+                 long policyVersion, ReviewGrant grant, ArrayNode evidence) {
 
     record ReviewGrant(UUID id, UUID request, UUID reason, long version, Instant expiry) {}
 
     ObjectNode facts() {
-        return facts(tenant, intent, version, payer, recipient, amount, ownerEpoch);
+        return facts(tenant, intent, version, payer, recipient, amount, ownerEpoch)
+            .set("evidence_revisions", evidence.deepCopy());
     }
 
     static ObjectNode facts(UUID tenant, UUID intent, long version, UUID payer, UUID recipient,

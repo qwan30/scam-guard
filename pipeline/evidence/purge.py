@@ -205,6 +205,14 @@ def erase(root, tenant, source):
         raise ValueError("purge incomplete")
 
 
+RETRYABLE = (
+    psycopg.errors.QueryCanceled,
+    psycopg.errors.LockNotAvailable,
+    psycopg.errors.DeadlockDetected,
+    psycopg.errors.SerializationFailure,
+)
+
+
 class Purger:
     def __init__(self, conn, tenant, root, journal, secret):
         self.conn = conn
@@ -253,20 +261,22 @@ class Purger:
             return self.step(rid, "verified")["status"]
 
     def drain(self):
+        statuses = []
+        try:
+            with self.conn.transaction():
+                self.scope()
+                self.conn.execute("SELECT expire_bindings()")
+        except RETRYABLE:
+            statuses.append("RETRY")
         with self.conn.transaction():
             self.scope()
             jobs = self.conn.execute(
                 "SELECT * FROM purge_pending() LIMIT 32"
             ).fetchall()
-        statuses = []
         for (rid,) in jobs:
             try:
                 statuses.append(self.process(rid))
-            except (
-                psycopg.errors.QueryCanceled,
-                psycopg.errors.LockNotAvailable,
-                psycopg.errors.DeadlockDetected,
-            ):
+            except RETRYABLE:
                 statuses.append("RETRY")
         return statuses
 

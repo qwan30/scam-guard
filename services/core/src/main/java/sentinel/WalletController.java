@@ -44,6 +44,7 @@ class WalletController {
         try (var contract = new ClassPathResource("contracts/openapi/openapi.yaml").getInputStream()) {
             var types = new ObjectMapper(new YAMLFactory()).readTree(contract).at("/components/schemas");
             schemas = Map.ofEntries(
+                    Map.entry("bind", factory.getSchema(types.required("Bind"))),
                     Map.entry("upload", factory.getSchema(types.required("Upload"))),
                     Map.entry("complete", factory.getSchema(types.required("Digest"))),
                     Map.entry("consent", factory.getSchema(types.required("ConsentGrant"))),
@@ -161,6 +162,8 @@ class WalletController {
             } else if (Set.of("confirm","step-up","warning-acknowledgements").contains(op) && !body.path("intent_version").isIntegralNumber()) {
                 throw new Fault("MALFORMED_REQUEST");
             }
+            if (op.equals("bind") && (!body.path("intent_version").isIntegralNumber()
+                    || !body.path("evidence_revision").isIntegralNumber())) throw new Fault("MALFORMED_REQUEST");
             if (op.equals("upload") && (!body.path("size_bytes").isIntegralNumber()
                     || !body.path("size_bytes").canConvertToInt() || body.path("size_bytes").asInt() > 10_000_000))
                 throw new Fault("MALFORMED_REQUEST");

@@ -78,10 +78,18 @@ class Decisions {
         return grants.isEmpty() ? null : grants.getFirst();
     }
 
+    private com.fasterxml.jackson.databind.node.ArrayNode revisions(String data) {
+        try {
+            return (com.fasterxml.jackson.databind.node.ArrayNode)json.readTree(data);
+        } catch (IOException invalid) {
+            throw new IllegalStateException(invalid);
+        }
+    }
+
     RiskInput capture(Actor actor, UUID intent) {
         var grant = grant(actor, intent);
         var rows = db.query("""
-            SELECT i.*, least(i.expires_at,i.hold_deadline) deadline, r.destination_ref,
+            SELECT i.*, wallet_evidence_revisions(i.id) revisions, least(i.expires_at,i.hold_deadline) deadline, r.destination_ref,
                    a.epoch owner_epoch, a.resource_version owner_version,
                    p.epoch policy_epoch, p.resource_version policy_version
             FROM transfer_intents i
@@ -90,15 +98,17 @@ class Decisions {
                 AND a.resource_type='RECIPIENT' AND a.resource_id=i.recipient_ref::text
             JOIN authority_epochs p ON p.tenant_id=i.tenant_id AND p.scope='PAYMENT'
                 AND p.resource_type='POLICY' AND p.resource_id='sandbox'
-            WHERE i.tenant_id=? AND i.principal_id=? AND i.id=? AND i.state='EVALUATING'
-              AND i.currency='VND' AND i.evidence_revision=0
+            WHERE i.tenant_id=? AND i.principal_id=? AND i.id=? AND (i.state='EVALUATING'
+              OR (i.state='HELD' AND i.current_decision_id IS NULL AND i.evidence_revision>0))
+              AND i.currency='VND'
               AND least(i.expires_at,i.hold_deadline)>clock_timestamp()
             """, (rs,n) -> new RiskInput(actor.tenant(), intent, rs.getObject("payer_account_id", UUID.class),
                 rs.getObject("recipient_ref", UUID.class), rs.getString("destination_ref"),
                 rs.getLong("amount_minor"), rs.getLong("intent_version"), rs.getLong("state_version"),
                 rs.getString("intent_hash"), rs.getObject("current_decision_id", UUID.class),
                 rs.getTimestamp("deadline").toInstant(), rs.getLong("owner_epoch"),
-                rs.getLong("owner_version"), rs.getLong("policy_epoch"), rs.getLong("policy_version"), grant),
+                rs.getLong("owner_version"), rs.getLong("policy_epoch"), rs.getLong("policy_version"), grant,
+                revisions(rs.getString("revisions"))),
             actor.tenant(), actor.user(), intent);
         if (rows.isEmpty()) throw new Fault("REEVALUATION_REQUIRED");
         var input = rows.getFirst();
@@ -141,10 +151,11 @@ class Decisions {
         int updated = db.update("""
             UPDATE transfer_intents SET state=?, state_version=state_version+1, current_decision_id=?,
                 hold_deadline=coalesce(hold_deadline,?), updated_at=clock_timestamp()
-            WHERE tenant_id=? AND principal_id=? AND id=? AND state='EVALUATING' AND state_version=?
+            WHERE tenant_id=? AND principal_id=? AND id=? AND (state='EVALUATING' OR (state='HELD' AND current_decision_id IS NULL
+                  AND evidence_revision>0 AND ?='HELD')) AND state_version=?
               AND intent_version=? AND intent_hash=? AND clock_timestamp()<?
             """, result.state, decision.id(), result == RiskResult.HOLD ? Timestamp.from(decision.deadline()) : null,
-            actor.tenant(), actor.user(), input.intent(), input.stateVersion(), input.version(),
+            actor.tenant(), actor.user(), input.intent(), result.state, input.stateVersion(), input.version(),
             input.hash(), Timestamp.from(decision.deadline()));
         if (updated != 1) throw new Fault("REEVALUATION_REQUIRED");
         var payload = json.createObjectNode();

@@ -1,0 +1,47 @@
+JAR SHA-256 CB9D395B8D5CF6A421C67961A870912F8A3104DAB06152E53623DED6ADC28F09
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 -m pytest -q pipeline/evidence
+14 passed in 1.48s
+python -X utf8 tests/evidence/run_binding.py
+Flyway validated postgres V25
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS evidence binding ACL, retries, decision refresh, candidate posting, shared revoke, policy change, interrupted recovery, expiry, HELD deadline and withdrawal
+python -X utf8 tests/evidence/run_purge.py
+Flyway validated postgres V25
+PASS purge recovery, online verification, tenant isolation, retention and lineage hold
+python -X utf8 tests/wallet/run.py
+Flyway validated postgres V25
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay
+python -X utf8 tests/cases/run_review.py
+Flyway validated postgres V25
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval ALLOW_READY
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+python -X utf8 tests/evidence/run_delete.py
+Flyway validated postgres V25
+PASS logical deletion, replay, owner receipts and withdrawal fencing
+python -X utf8 tests/evidence/run_restore.py
+Flyway validated postgres V25
+PASS pre-withdrawal pg_dump and object restore, missing journal denial, double replay, original receipt, balanced history
+python -X utf8 tests/db/run.py
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore
+Independent re-review PASS (binding_review and binding_python_audit). Scope limited to V23-V25 and related implementation and tests.

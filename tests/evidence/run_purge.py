@@ -4,6 +4,7 @@ from pathlib import Path
 import secrets
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from uuid import UUID
 
 import psycopg
@@ -135,7 +136,15 @@ def run(w, root, journal, purger):
         assert raw.read_bytes() == PNG
     finally:
         offline.rename(store)
-    assert purger.drain() == ["COMPLETED_ONLINE"]
+    execute = psycopg.Connection.execute
+
+    def contend(conn, query, *args, **kwargs):
+        if query == "SELECT expire_bindings()":
+            return execute(conn, "DO $$ BEGIN RAISE serialization_failure; END $$")
+        return execute(conn, query, *args, **kwargs)
+
+    with patch.object(psycopg.Connection, "execute", contend):
+        assert purger.drain() == ["RETRY", "COMPLETED_ONLINE"]
     verify(w, root, journal, eid, rid)
     assert purger.drain() == []
 

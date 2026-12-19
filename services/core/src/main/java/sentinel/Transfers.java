@@ -137,7 +137,7 @@ final class Transfers {
     }
 
     Reply status(Actor a, UUID id) {
-        resumeApprovedReview(a,id);
+        resumeDecision(a,id);
         return retry(() -> tx.read(a,() -> {
             tx.lock(id,null);
             Intent i = store.current(a,id);
@@ -147,16 +147,30 @@ final class Transfers {
         }));
     }
 
-    private void resumeApprovedReview(Actor a, UUID id) {
+    private void resumeDecision(Actor a, UUID id) {
         RiskInput pending = retry(() -> tx.read(a,() -> {
             if (!db.queryForObject("""
-                select exists(select from transfer_intents i join risk_decisions d
+                select exists(select from transfer_intents i left join risk_decisions d
                      on (i.tenant_id,i.current_decision_id)=(d.tenant_id,d.id)
-                 where i.tenant_id=? and i.principal_id=? and i.id=? and i.state='EVALUATING' and d.action='HOLD')
+                 where i.tenant_id=? and i.principal_id=? and i.id=? and (
+                    (i.state='EVALUATING' and d.action='HOLD') or
+                    (i.state in ('HELD','RETRY_REQUIRED','EVALUATING') and i.current_decision_id is null and i.evidence_revision>0)))
                 """, Boolean.class, a.tenant(), a.user(), id)) return null;
             tx.lock(id,null);
             Intent current = store.current(a,id);
-            if (!current.state().equals("EVALUATING") || current.expired()) return null;
+            if (current.expired()) return null;
+            if (current.decision()==null && current.state().equals("HELD")) {
+                var input = decisions.capture(a,id);
+                decisions.finish(a,input,RiskResult.HOLD,id.toString());
+                store.audit(a,id,"risk.decision.v1",id.toString());
+                return null;
+            }
+            if (current.decision()==null && current.state().equals("RETRY_REQUIRED")) {
+                store.move(a,current,"EVALUATING",id.toString());
+                return decisions.capture(a,id);
+            }
+            if (!current.state().equals("EVALUATING")) return null;
+            if (current.decision()==null) return decisions.capture(a,id);
             if (!decisions.hasGrant(a,id)) {
                 store.move(a,current,"RETRY_REQUIRED",id.toString());
                 return null;
