@@ -187,7 +187,7 @@ def openapi():
         "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
         "info": {
             "title": "Sentinel sandbox API",
-            "version": "1.4.0",
+            "version": "1.5.0",
             "description": "Authenticate every request and derive tenant from principal. Enforce current role, resource scope, consent and version before writes. Agents cannot invoke mutation endpoints. Read GET for authoritative state. DENY, HOLD, WARN and committed null-action responses are successful outcomes.",
         },
         "servers": [{"url": "/api/v1"}],

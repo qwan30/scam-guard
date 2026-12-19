@@ -44,6 +44,7 @@ class WalletController {
         try (var contract = new ClassPathResource("contracts/openapi/openapi.yaml").getInputStream()) {
             var types = new ObjectMapper(new YAMLFactory()).readTree(contract).at("/components/schemas");
             schemas = Map.of(
+                    "consent", factory.getSchema(types.required("ConsentGrant")),
                     "create", factory.getSchema(types.required("Transfer")),
                     "proposals", factory.getSchema(types.required("Proposal")),
                     "approvals", factory.getSchema(types.required("Approval")),

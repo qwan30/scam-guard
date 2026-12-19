@@ -68,7 +68,9 @@ ACK = record(**CONTROL, acknowledged={"const": True})
 ACK["description"] = (
     "WARN_ACK for the current warning only. Check the nonce against the exact intent hash, version, decision and expiry. Never posts or completes a challenge."
 )
+CONSENT_PURPOSE = enum("PAYEE_CHECK EVIDENCE_CHECK")
 REQUESTS = {
+    "ConsentGrant": record(purpose=CONSENT_PURPOSE, policy_version=ID),
     "Transfer": record(
         payer_account_id=ID,
         recipient_id=ID,
@@ -155,6 +157,13 @@ RELATION = record(source=ID, target=ID, relation=ID, source_refs=array(ID, 1))
 INTENT = dict(transfer_id=ID, intent_version=VERSION, state_version=VERSION)
 JOB = "QUEUED RUNNING COMPLETED FAILED CANCELLED"
 RESPONSES = {
+    "Consent": resource(
+        "ACTIVE WITHDRAWN",
+        purpose=CONSENT_PURPOSE,
+        policy_version=ID,
+        granted_at=UTC,
+        optional={"withdrawn_at": UTC},
+    ),
     "Profile": record(subject_ref=ID, scopes=array(ID)),
     "Account": record(
         account_id=ID, balance_minor=COUNT, currency=CURRENCY, version=VERSION
@@ -182,7 +191,9 @@ RESPONSES = {
         control=enum("WARN_ACK IDENTITY_CHALLENGE CONTEXT_VERIFICATION"),
     ),
     "Verification": resource(
-        "PENDING MATCH CLOSE_MATCH NO_MATCH UNAVAILABLE", method=ID, optional={"expires_at": UTC}
+        "PENDING MATCH CLOSE_MATCH NO_MATCH UNAVAILABLE",
+        method=ID,
+        optional={"expires_at": UTC},
     ),
     "Binding": record(**INTENT, binding_id=ID, status=enum("UNLINKED CANDIDATE")),
     "Revocation": record(**INTENT, binding_id=ID, status={"const": "REVOKED"}),

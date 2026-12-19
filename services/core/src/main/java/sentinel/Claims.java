@@ -51,7 +51,7 @@ final class Claims {
         String prefix = a.tenant() + "/" + a.user() + "/" + scope + "/";
         String digest = hash.sign("key/" + prefix + c.key());
         String request = hash.fingerprint(c);
-        String ref = c.target() == null ? c.body().get("client_reference").textValue() : null;
+        String ref = c.operation().equals("create") ? c.body().get("client_reference").textValue() : null;
         String canonical = ref == null ? digest : hash.sign("reference/" + prefix + ref);
         db.update("""
             insert into wallet_keys(tenant_id,principal_id,operation_scope,key_digest,request_hash,claim_digest)
@@ -64,7 +64,7 @@ final class Claims {
             authorize.run();
             throw new Fault("IDEMPOTENCY_CONFLICT");
         }
-        UUID target = ref == null ? c.target() : UUID.randomUUID();
+        UUID target = c.target() == null ? UUID.randomUUID() : c.target();
         int fresh = db.update("""
             insert into idempotency_keys(tenant_id,principal_id,operation_scope,key_digest,
                request_hash,state,client_reference,replay_until,lease_until,fence_token,wallet_target)

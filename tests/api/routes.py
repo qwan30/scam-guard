@@ -1,6 +1,9 @@
 """Method path principal request success response command. * denotes cursor pages."""
 
 ROUTES = """
+POST /consents CONSUMER ConsentGrant 201 Consent consent.grant
+GET /consents/{id} CONSUMER - 200 Consent -
+POST /consents/{id}/withdraw CONSUMER - 200 Consent consent.withdraw
 GET /me CONSUMER - 200 Profile -
 GET /wallet/accounts CONSUMER - 200 Account* -
 GET /wallet/transactions CONSUMER - 200 Transaction* -

@@ -29,6 +29,8 @@
     "POST /cases/{id}/investigations": "investigation_run.enqueue",
     "POST /cases/{id}/investigations/{runId}/cancel": "investigation_run.cancel",
     "POST /cases/{id}/review-requests": "review_request.open",
+    "POST /consents": "consent.grant",
+    "POST /consents/{id}/withdraw": "consent.withdraw",
     "POST /evidence-requests/{id}/decline": "evidence_request.decline",
     "POST /evidence-requests/{id}/responses": "evidence_request.fulfill",
     "POST /evidence/uploads": "evidence.initiate",
@@ -247,22 +249,6 @@
       "command": "case.submit_review",
       "identity": [
         "ANALYST"
-      ],
-      "operation_id": "tenant/principal/command/resource/revision"
-    },
-    "consent.grant": {
-      "adapter": "domain",
-      "command": "consent.grant",
-      "identity": [
-        "CONSUMER"
-      ],
-      "operation_id": "tenant/principal/command/resource/revision"
-    },
-    "consent.withdraw": {
-      "adapter": "domain",
-      "command": "consent.withdraw",
-      "identity": [
-        "CONSUMER"
       ],
       "operation_id": "tenant/principal/command/resource/revision"
     },
