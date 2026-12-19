@@ -1,0 +1,10 @@
+JAR SHA-256 E6E19BB204BBBEA28AEC672DB9EF9B248E667E3ACC85819279960D94A091A7A7
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 -m pytest -q pipeline/evidence
+13 passed in 1.16s
+python -X utf8 tests/evidence/run_purge.py
+Flyway validated postgres V21
+PASS purge recovery, online verification, tenant isolation, retention and lineage hold
+python -X utf8 tests/db/run.py (schema and ledger fixtures only)
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore
