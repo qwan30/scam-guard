@@ -43,8 +43,22 @@ def run(w):
                 continue
             raise AssertionError(sql)
     env = os.environ | dict(
-        RECONCILE_URL=url, RECONCILE_TENANT=T, RECONCILE_PASSWORD=password
+        RECONCILE_SCOPE="core",
+        RECONCILE_URL=url,
+        RECONCILE_TENANT=T,
+        RECONCILE_PASSWORD=password,
     )
+
+    default_env = env.copy()
+    del default_env["RECONCILE_SCOPE"]
+    unavailable = subprocess.run(
+        [sys.executable, "-m", "pipeline.reconcile"],
+        env=default_env,
+        capture_output=True,
+    )
+    assert unavailable.returncode == 2 and not unavailable.stdout
+    assert unavailable.stderr.strip() == b"Reconciliation unavailable"
+    print("PASS absent stream installation cannot silently fall back to Core")
 
     def cli(expected):
         p = subprocess.run(

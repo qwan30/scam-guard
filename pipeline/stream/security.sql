@@ -40,3 +40,52 @@ GRANT USAGE ON SCHEMA stream TO sentinel_relay,sentinel_replay;
 GRANT SELECT ON stream.principals TO sentinel_relay,sentinel_replay;
 GRANT SELECT ON stream.accounts,stream.replays TO sentinel_replay;
 GRANT SELECT,INSERT ON stream.inbox,stream.dlq TO sentinel_replay;
+
+CREATE OR REPLACE FUNCTION stream.reconcile_live(t uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,public,pg_temp SET timezone='UTC' AS $$
+DECLARE result jsonb;
+BEGIN
+    IF t IS NULL OR session_user::text <> 'sg_reconcile_'||t::text THEN
+        RAISE EXCEPTION 'FORBIDDEN';
+    END IF;
+    PERFORM set_config('app.tenant_id',t::text,true);
+    IF NOT EXISTS(SELECT FROM public.tenants WHERE id=t) THEN RAISE EXCEPTION 'FORBIDDEN'; END IF;
+    WITH financial AS (
+        SELECT o.*,to_jsonb(o)-ARRAY['partition_key','aggregate_type','published_at','created_at'] envelope
+        FROM public.outbox o WHERE tenant_id=t
+            AND event_type IN ('account.ledger.changed.v1','payments.posted.v1')
+    ), expected AS (
+        SELECT producer_source,event_id::text,event_type,aggregate_id::text,aggregate_version,
+            CASE WHEN event_type='account.ledger.changed.v1' THEN payload->>'posting_id' END posting,
+            CASE WHEN event_type='account.ledger.changed.v1' THEN (payload->>'net_delta_minor')::bigint END delta,
+            envelope || jsonb_build_object(
+                'occurred_at',replace(envelope->>'occurred_at','+00:00','Z'),
+                'available_at',replace(envelope->>'available_at','+00:00','Z')) body
+        FROM financial
+    ), actual AS (
+        SELECT source,event_id,topic,aggregate_id,seq,posting,delta,body
+        FROM stream.inbox WHERE tenant=t::text AND scope='live' AND consumer_name='projection'
+            AND (topic IN ('account.ledger.changed.v1','payments.posted.v1') OR posting IS NOT NULL OR delta IS NOT NULL)
+    ), ledger AS (
+        SELECT e.account_id::text account_id,max(e.account_posting_seq) seq,
+            sum(CASE WHEN e.direction=a.normal_side THEN e.amount_minor ELSE -e.amount_minor END) movement
+        FROM public.ledger_entries e JOIN public.accounts a ON (a.tenant_id,a.id)=(e.tenant_id,e.account_id)
+        WHERE e.tenant_id=t GROUP BY e.account_id
+    ), projected AS (
+        SELECT aggregate_id,high_water,ready,net_minor FROM stream.accounts
+        WHERE tenant=t::text AND scope='live' AND consumer_name='projection'
+    )
+    SELECT jsonb_build_object('expected',(SELECT count(*) FROM expected),'observed',(SELECT count(*) FROM actual),
+        'errors',jsonb_build_object(
+            'unpublished',(SELECT count(*) FROM financial WHERE published_at IS NULL),
+            'missing_inbox',(SELECT count(*) FROM (TABLE expected EXCEPT ALL TABLE actual) x),
+            'extra_inbox',(SELECT count(*) FROM (TABLE actual EXCEPT ALL TABLE expected) x),
+            'projection_mismatch',(SELECT count(*) FROM ledger l FULL JOIN projected p ON p.aggregate_id=l.account_id
+                WHERE p.ready IS DISTINCT FROM true OR l.seq IS DISTINCT FROM p.high_water
+                OR l.movement IS DISTINCT FROM p.net_minor))) INTO result;
+    RETURN result;
+END $$;
+REVOKE ALL ON FUNCTION stream.reconcile_live(uuid) FROM PUBLIC;
+GRANT USAGE ON SCHEMA stream TO sentinel_reconcile;
+GRANT EXECUTE ON FUNCTION stream.reconcile_live(uuid) TO sentinel_reconcile;

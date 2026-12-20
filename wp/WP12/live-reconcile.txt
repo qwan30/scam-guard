@@ -1,0 +1,12 @@
+V30 synthetic Core and live reconciliation
+JAR SHA256 4043C96FC2767C63C058B75F672D78B2C81681F7590F8150CFFCBCBFDC44D264
+python -X utf8 -m pipeline.stream.core_check
+Flyway validated postgres V30
+PASS make reconcile live and Core {'accounts': 10, 'cutoff': '2026-12-20T04:31:50.694231+00:00', 'errors': {'balances': 0, 'extra_changes': 0, 'extra_events': 0, 'extra_inbox': 0, 'journals': 0, 'missing_changes': 0, 'missing_events': 0, 'missing_inbox': 0, 'payments': 0, 'projection_mismatch': 0, 'unpublished': 0}, 'live': {'expected': 6, 'observed': 6}, 'payments': 1, 'postings': 2, 'scope': 'core_and_live_projection', 'snapshot': '856:856:', 'tenant_id': '00000000-0000-4000-8000-000000000001', 'totals': [{'credit': 10005000, 'currency': 'VND', 'debit': 10005000, 'entries': 4}]}
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 9 ['account.ledger.changed.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']
+python -X utf8 tests/wallet/run_reconcile.py
+PASS absent stream installation cannot silently fall back to Core
+PASS historical destination, receipt amount and outbox sequence corruption
+PASS make reconcile
+PASS scoped control totals, least privilege, CLI exit codes, corrupted and missing balance, missing outbox

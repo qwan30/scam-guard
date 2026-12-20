@@ -17,7 +17,7 @@
 | WP09 | Investigation state and capability constraints | Actual agent runtime, verifier and adversarial suites |
 | WP10 | Consumer projection and control requests | Accessible end-to-end consumer UI |
 | WP11 | [In progress](../wp/WP11/progress.md) with scoped human review grants | Fresh risk inputs, promotion service, canary measurement and rollback |
-| WP12 | Financial journal, retention and correction schema, [offline consent and image restore](../wp/WP12/progress.md) and [Core control totals](../wp/WP12/reconcile-run.txt) | Provider and projection reconciliation, corrections, full recovery and compensation |
+| WP12 | Financial journal, retention and correction schema, [offline consent and image restore](../wp/WP12/progress.md) and [Core and live control totals](../wp/WP12/live-reconcile.txt) | Provider reconciliation, corrections, full recovery and compensation |
 | WP13 | Manifest, study plan and cost interfaces. The 90-day scale fixture has no mature validation or calibration labels at the next split | Frozen workloads and measured comparisons |
 | WP14 | SLO map, isolation and release checks | Telemetry, recovery and security validation |
 | WP15 | No release claim | Full demonstrations, limitations and dossier |

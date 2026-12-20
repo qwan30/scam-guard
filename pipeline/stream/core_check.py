@@ -1,4 +1,8 @@
 import time
+import json
+import os
+import subprocess
+import shutil
 import secrets
 import sys
 from pathlib import Path
@@ -145,6 +149,34 @@ def verify(stack, w):
     assert check(send(w, create(w)), 200)["state"] == "POSTED"
     dbs = provision(stack, w)
     replay = dbs["replayer"]
+    password = secrets.token_hex(32)
+    w.sql(
+        f"""CREATE ROLE "sg_reconcile_{T}" LOGIN PASSWORD '{password}' IN ROLE sentinel_reconcile"""
+    )
+    env = os.environ | dict(
+        RECONCILE_URL=w.env["WALLET_DATABASE_URL"][5:],
+        RECONCILE_TENANT=T,
+        RECONCILE_PASSWORD=password,
+    )
+    env.pop("RECONCILE_SCOPE", None)
+
+    def report(expected, make=False):
+        command = [sys.executable, "-m", "pipeline.reconcile"]
+        if make:
+            command = [shutil.which("make") or "mingw32-make", "-s", "reconcile"]
+        p = subprocess.run(
+            command,
+            env=env | {"PYTHON": '"' + sys.executable + '"'},
+            capture_output=True,
+        )
+        assert p.returncode == expected, (p.returncode, p.stdout, p.stderr)
+        totals = json.loads(p.stdout)
+        assert totals["scope"] == "core_and_live_projection"
+        return totals
+
+    before = report(1)
+    assert before["errors"]["unpublished"] == before["errors"]["missing_inbox"] == 6
+    assert before["errors"]["projection_mismatch"] == 3
     topics = w.sql(
         f"SELECT DISTINCT event_type FROM outbox WHERE tenant_id='{T}'"
     ).splitlines()
@@ -169,6 +201,36 @@ def verify(stack, w):
             (PAYER,),
         ).fetchone() == (9995000,)
         assert db.execute("SELECT count(*) FROM stream.dlq").fetchone() == (0,)
+    good = report(0, make=True)
+    assert good["live"] == {"expected": 6, "observed": 6}
+    print("PASS make reconcile live and Core", good)
+    where = f"tenant='{T}' AND scope='live' AND consumer_name='projection' AND aggregate_id='{PAYER}' AND seq=2 AND topic='account.ledger.changed.v1'"
+    w.sql(f"UPDATE stream.inbox SET delta=delta+1 WHERE {where}")
+    changed = report(1)["errors"]
+    assert (
+        changed["missing_inbox"]
+        == changed["extra_inbox"]
+        == changed["projection_mismatch"]
+        == 1
+    )
+    w.sql(f"UPDATE stream.inbox SET delta=delta-1,body=body-'payload' WHERE {where}")
+    altered = report(1)["errors"]
+    assert (
+        altered["missing_inbox"] == altered["extra_inbox"] == 1
+        and altered["projection_mismatch"] == 0
+    )
+    w.sql(f"DELETE FROM stream.inbox WHERE {where}")
+    missing = report(1)["errors"]
+    assert (
+        missing["missing_inbox"] == missing["projection_mismatch"] == 1
+        and missing["extra_inbox"] == 0
+    )
+    assert replay.execute(
+        "SELECT count(*) FROM stream.inbox WHERE seq=2 AND aggregate_id=%s", (PAYER,)
+    ).fetchone() == (1,)
+    print(
+        "PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay"
+    )
     foreign = "00000000-0000-4000-8000-000000000002"
     assert int(w.sql(f"SELECT count(*) FROM outbox WHERE tenant_id='{foreign}'")) > 0
     for db in dbs.values():
