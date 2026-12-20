@@ -1,4 +1,4 @@
-"""Tenant-bound, read-only PostgreSQL ledger control totals."""
+"""Tenant-bound read-only controls with optional observation recording."""
 
 import json
 from datetime import datetime
@@ -48,6 +48,18 @@ def reconcile(url, tenant, password, *, projection=False, provider=None):
         return report
 
 
+def record(url, tenant, password, run, report):
+    tenant = UUID(tenant)
+    with psycopg.connect(
+        url, user=f"sg_observer_{tenant}", password=password, connect_timeout=5
+    ) as db:
+        db.execute("SET LOCAL lock_timeout='5s'")
+        return db.execute(
+            "SELECT public.record_observation(%s,%s,%s)",
+            (tenant, run, psycopg.types.json.Jsonb(report)),
+        ).fetchone()[0]
+
+
 def main():
     try:
         scope = os.environ.get("RECONCILE_SCOPE", "core_and_live_projection")
@@ -61,13 +73,42 @@ def main():
                 path.with_suffix(".sig").read_bytes(),
                 bytes.fromhex(os.environ["RECONCILE_PUBLIC_KEY"]),
             )
-        report = reconcile(
-            os.environ["RECONCILE_URL"],
-            os.environ["RECONCILE_TENANT"],
-            os.environ["RECONCILE_PASSWORD"],
-            projection=scope != "core",
-            provider=provider,
-        )
+        url = os.environ["RECONCILE_URL"]
+        tenant = os.environ["RECONCILE_TENANT"]
+        run = None
+        report = None
+        if "RECONCILE_RUN_ID" in os.environ:
+            if provider is None:
+                raise ValueError("integrated scope required")
+            run = UUID(os.environ["RECONCILE_RUN_ID"])
+            password = os.environ["RECONCILE_OBSERVER_PASSWORD"]
+            with psycopg.connect(
+                url,
+                user=f"sg_observer_{UUID(tenant)}",
+                password=password,
+                connect_timeout=5,
+            ) as db:
+                report = db.execute(
+                    "SELECT public.read_observation(%s,%s)", (UUID(tenant), run)
+                ).fetchone()[0]
+            if report is not None:
+                original = Statement(
+                    *provider, UUID(tenant), datetime.fromisoformat(report["cutoff"])
+                )
+                if original.digest != report["provider"]["statement_sha256"]:
+                    raise ValueError("conflicting statement")
+                report["observation"]["replayed"] = True
+        if report is None:
+            report = reconcile(
+                url,
+                tenant,
+                os.environ["RECONCILE_PASSWORD"],
+                projection=scope != "core",
+                provider=provider,
+            )
+            if run is not None:
+                pin = record(url, tenant, password, run, report)
+                report["observation"] = dict(id=str(run), digest=pin, replayed=False)
     except (
         KeyError,
         ValueError,

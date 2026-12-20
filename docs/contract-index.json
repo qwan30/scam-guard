@@ -816,6 +816,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V31"
     },
+    "services/core/src/main/resources/db/migration/V32__observation.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "a250bcc7044604c8b18c789e139b04d8df46afc9d637f69eac0320869cc68b20",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V32"
+    },
     "services/core/src/main/resources/db/migration/V3__decisions_and_investigations.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

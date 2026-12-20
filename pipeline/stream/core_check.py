@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pipeline.provider import DOMAIN
+from pipeline.reconcile import record
 import sys
 from pathlib import Path
 from contextlib import ExitStack
@@ -150,6 +151,10 @@ def provision(stack, w):
 
 
 def provider_drill(w, env, receipt):
+    observer_password = secrets.token_hex(32)
+    w.sql(
+        f"""CREATE ROLE "sg_observer_{T}" LOGIN PASSWORD '{observer_password}' IN ROLE sentinel_observer"""
+    )
     key = Ed25519PrivateKey.generate()
     entry = dict(
         reference=receipt["receipt_id"],
@@ -168,6 +173,10 @@ def provider_drill(w, env, receipt):
         )
 
         def query(rows, code, *, tamper=False, **changes):
+            run = uuid4()
+            config.update(
+                RECONCILE_RUN_ID=str(run), RECONCILE_OBSERVER_PASSWORD=observer_password
+            )
             raw = json.dumps(
                 dict(tenant=T, watermark=watermark, records=rows, complete=True)
                 | changes
@@ -185,6 +194,41 @@ def provider_drill(w, env, receipt):
                 return
             report = json.loads(proc.stdout)
             assert report["scope"] == "core_and_live_projection_and_provider"
+            observation = report.pop("observation")
+            assert observation["id"] == str(run)
+            if report["provider"]["issues"] == {"UNKNOWN": 1}:
+                retry = subprocess.run(
+                    [sys.executable, "-m", "pipeline.reconcile"],
+                    env=config,
+                    capture_output=True,
+                )
+                assert retry.returncode == 1
+                recovered = json.loads(retry.stdout)
+                assert recovered.pop("observation") == observation | {"replayed": True}
+                assert recovered == report
+                other = raw.replace(b"UNKNOWN", b"SETTLED")
+                path.write_bytes(other)
+                path.with_suffix(".sig").write_bytes(key.sign(DOMAIN + other))
+                conflict = subprocess.run(
+                    [sys.executable, "-m", "pipeline.reconcile"],
+                    env=config,
+                    capture_output=True,
+                )
+                assert conflict.returncode == 2 and not conflict.stdout
+                print(
+                    "PASS fresh CLI recovers original observation and rejects changed signed statement"
+                )
+                url = env["RECONCILE_URL"]
+                assert (
+                    record(url, T, observer_password, run, report)
+                    == observation["digest"]
+                )
+                try:
+                    record(url, T, observer_password, run, report | {"accounts": 99})
+                except psycopg.errors.RaiseException as error:
+                    assert "RUN_CONFLICT" in str(error)
+                else:
+                    raise AssertionError("run overwrite")
             return report["provider"]
 
         assert query([entry | dict(status="UNKNOWN")], 1)["issues"] == {"UNKNOWN": 1}
@@ -202,6 +246,25 @@ def provider_drill(w, env, receipt):
         query([entry], 2, complete=False)
         query([entry], 2, watermark="2020-01-01T00:00:00Z")
         assert query([entry], 0)["matched"] == 1
+        assert (
+            w.sql(f"SELECT count(*) FROM reconciliation_runs WHERE tenant_id='{T}'")
+            == "6"
+        )
+        assert (
+            w.sql(
+                f"SELECT count(*) FROM reconciliation_exceptions WHERE tenant_id='{T}' AND state='OPEN'"
+            )
+            == "5"
+        )
+        assert (
+            w.sql(
+                f"SELECT count(*) FROM reconciliation_exceptions WHERE tenant_id='{T}' AND difference_type='UNKNOWN' AND provider_reference='{receipt['receipt_id']}'"
+            )
+            == "1"
+        )
+        print(
+            "PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict"
+        )
         assert (
             w.sql(
                 f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='PAYMENT'"
@@ -228,6 +291,7 @@ def verify(stack, w):
         RECONCILE_PASSWORD=password,
     )
     env.pop("RECONCILE_SCOPE", None)
+    env.pop("RECONCILE_RUN_ID", None)
 
     def report(expected, make=False):
         command = [sys.executable, "-m", "pipeline.reconcile"]
