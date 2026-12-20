@@ -1,0 +1,30 @@
+JAR SHA-256 CB9D395B8D5CF6A421C67961A870912F8A3104DAB06152E53623DED6ADC28F09
+python -X utf8 -m pytest -q pipeline/evidence
+.........................                                                [100%]
+25 passed in 1.16s
+python -X utf8 tests/evidence/run_context.py
+Flyway validated postgres V27
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS revision immutability, verified context, amount and destination mismatch, conflicting sources, uncertain OCR, damaged QR, absent evidence fields
+python -X utf8 tests/evidence/run_worker.py
+Flyway validated postgres V27
+Decoder sha256:45ae3d21eff44bc2ec3ad128f09e72de8ead0293193774ba54992c4794e55531
+PASS live TLS -> PostgreSQL -> isolated OCR/QR, rejection, uncertainty, retry fencing, revocation
+PASS polling worker reconnected after PostgreSQL terminated its session
+python -X utf8 tests/payee/run_payee.py
+Flyway validated postgres V27
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS payee HTTP and Unicode, no implicit match, timeout, epoch fencing, replay and withdrawal
+python -X utf8 tests/evidence/run_binding.py
+Flyway validated postgres V27
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS evidence binding ACL, retries, decision refresh, candidate posting, shared revoke, policy change, interrupted recovery, expiry, HELD deadline and withdrawal
+python -X utf8 tests/evidence/run_purge.py
+Flyway validated postgres V27
+PASS purge recovery, online verification, tenant isolation, retention and lineage hold
+python -X utf8 tests/db/run.py
+Flyway validated clean V27
+Flyway validated upgrade V1
+Flyway validated upgrade V27
+PASS PostgreSQL clean, upgrade and restore
+Scoped independent re-review PASS (binding_review, binding_python_audit).

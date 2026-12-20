@@ -760,6 +760,22 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V25"
     },
+    "services/core/src/main/resources/db/migration/V26__payment_fields.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "9718003d260d615e43b83fec452f965190ae5449be9464058477cf11ef2c6ac4",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V26"
+    },
+    "services/core/src/main/resources/db/migration/V27__context.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "d97ce6bb8e009ade29e9fd49db5c4b957ba2a6a8e56acce83a5e0a85796d9551",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V27"
+    },
     "services/core/src/main/resources/db/migration/V2__cases_and_evidence.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

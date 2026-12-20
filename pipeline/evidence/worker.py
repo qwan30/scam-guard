@@ -17,6 +17,8 @@ from uuid import UUID, uuid4
 import psycopg
 from psycopg.types.json import Jsonb
 
+from pipeline.evidence.context import extract
+
 PHRASES = {
     ("mật", "khẩu"): "PASSWORD",
     ("chuyển", "khoản"): "TRANSFER",
@@ -105,6 +107,7 @@ def derive(raw, secret, tenant):
         uncertain=overflow or confidence < 0.8,
         spans=spans[:64],
         entities=entities[:16],
+        payment_fields=extract(words, raw["qr"], secret, tenant),
     )
 
 
