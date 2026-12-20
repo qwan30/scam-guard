@@ -47,6 +47,10 @@ def verify_admin(w):
         assert item == dict(
             id=item["id"], version=1, status="OPEN", difference_type="UNKNOWN"
         )
+    proposal = dict(resolution_code="VERIFY_PROVIDER", evidence_refs=[run])
+    endpoint = listing + "/" + items[0]["id"] + "/proposals"
+    assert w.call(endpoint, proposal, key=uid(), tag='"1"').status_code == 403
+    assert w.call(endpoint, proposal, key=uid()).status_code == 428
     assert w.call(more, token=w.token(other)).status_code == 400
     assert w.call(listing + "?limit=101").status_code == 400
     w.sql(

@@ -840,6 +840,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V34"
     },
+    "services/core/src/main/resources/db/migration/V35__exception_decisions.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "4d9c5a9d605233dad5e59c7445b8757bffbe3a3598ffee8a202cf35f440a7655",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V35"
+    },
     "services/core/src/main/resources/db/migration/V3__decisions_and_investigations.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

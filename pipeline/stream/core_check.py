@@ -150,6 +150,135 @@ def provision(stack, w):
     return dbs
 
 
+def exception_drill(w, env, password, rid):
+    from sandbox import U
+    from hashlib import sha256
+
+    analyst, reviewer = str(uuid4()), str(uuid4())
+    for actor, role in [(analyst, "ANALYST"), (reviewer, "REVIEWER")]:
+        w.sql(f"""INSERT INTO users(tenant_id,id,external_subject,status) VALUES ('{T}','{actor}','{actor}','ACTIVE');
+          INSERT INTO wallet_sessions(tenant_id,id,user_id,expires_at) VALUES ('{T}','{actor}','{actor}',now()+interval '1 hour');
+          INSERT INTO role_grants(tenant_id,id,user_id,role,scope,granted_at)
+          VALUES ('{T}',gen_random_uuid(),'{actor}','{role}','RECONCILIATION',now())""")
+    w.sql(f"""INSERT INTO role_grants(tenant_id,id,user_id,role,scope,granted_at)
+          VALUES ('{T}',gen_random_uuid(),'{analyst}','REVIEWER','RECONCILIATION',now()),
+                 ('{T}',gen_random_uuid(),'{U}','REVIEWER','RECONCILIATION',now())""")
+    eid = w.sql(
+        f"SELECT id FROM reconciliation_exceptions WHERE tenant_id='{T}' AND run_id='{rid}'"
+    )
+    with psycopg.connect(
+        env["RECONCILE_URL"],
+        user=f"sg_observer_{T}",
+        password=password,
+        autocommit=True,
+    ) as db:
+
+        def investigate(a, b, command_key=None):
+            return db.execute(
+                "SELECT investigate_exception(%s,%s,1,%s,%s,%s)",
+                (T, eid, a, b, command_key or str(uuid4())),
+            ).fetchone()[0]
+
+        def packet():
+            return db.execute("SELECT exception_packet(%s,%s)", (T, eid)).fetchone()[0]
+
+        assert investigate(analyst, analyst) == "FORBIDDEN"
+        assert investigate(U, reviewer) == "FORBIDDEN"
+        assignment_key = str(uuid4())
+        assert investigate(analyst, reviewer, "bad") == "IDEMPOTENCY_KEY_REQUIRED"
+        assert investigate(analyst, reviewer, assignment_key) == "OK"
+        assert investigate(analyst, reviewer, assignment_key) == "OK"
+        assert investigate(analyst, U, assignment_key) == "IDEMPOTENCY_CONFLICT"
+        assert investigate(analyst, reviewer) == "VERSION_CONFLICT"
+        assert packet()["state"] == "INVESTIGATING"
+        base = "/admin/reconciliation/exceptions/" + eid
+        proposal = dict(resolution_code="VERIFY_PROVIDER", evidence_refs=[rid])
+
+        def send_action(user, action, body, version, key=None):
+            return w.call(
+                base + "/" + action,
+                body,
+                token=w.token(user=user),
+                tag=f'"{version}"',
+                key=key or str(uuid4()),
+            )
+
+        assert send_action(reviewer, "proposals", proposal, 2).status_code == 403
+        assert send_action(analyst, "proposals", proposal, 1).status_code == 412
+        assert (
+            send_action(
+                analyst, "proposals", proposal | {"evidence_refs": [str(uuid4())]}, 2
+            ).status_code
+            == 409
+        )
+        key = str(uuid4())
+        proposed = send_action(analyst, "proposals", proposal, 2, key)
+        assert proposed.status_code == 200, proposed.text
+        assert proposed.json() == dict(
+            id=eid, status="RESOLUTION_PROPOSED", version=3, difference_type="UNKNOWN"
+        )
+        item = packet()
+        canonical = json.dumps(
+            [T, eid, 3, rid, item["source_digest"], analyst, proposal],
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        pin = sha256(canonical.encode()).hexdigest()
+        assert pin == item["sha256"] and item["proposal"] == proposal
+        approval = dict(sha256=pin, reason_code="RECHECK_REQUIRED")
+        for user in (U, analyst):
+            assert send_action(user, "approvals", approval, 3).status_code == 403
+        assert (
+            send_action(
+                reviewer, "approvals", approval | {"sha256": "0" * 64}, 3
+            ).status_code
+            == 409
+        )
+        approval_key = str(uuid4())
+        approved = send_action(reviewer, "approvals", approval, 3, approval_key)
+        assert approved.status_code == 200, approved.text
+        assert approved.json() == dict(
+            id=eid, status="APPROVED", version=4, difference_type="UNKNOWN"
+        )
+        assert (
+            send_action(analyst, "proposals", proposal, 2, key).json()
+            == proposed.json()
+        )
+        assert (
+            send_action(reviewer, "approvals", approval, 3, approval_key).headers[
+                "Idempotency-Replayed"
+            ]
+            == "true"
+        )
+        w.sql(
+            f"UPDATE role_grants SET revoked_at=now() WHERE tenant_id='{T}' AND user_id='{reviewer}'"
+        )
+        assert (
+            send_action(reviewer, "approvals", approval, 3, approval_key).status_code
+            == 403
+        )
+        assert packet()["state"] == "APPROVED"
+        assert investigate(analyst, reviewer, assignment_key) == "FORBIDDEN"
+        assert (
+            w.sql(f"SELECT count(*) FROM audit_log WHERE resource_ref='{eid}'") == "4"
+        )
+        assert (
+            w.sql(
+                f"SELECT string_agg(payload->>'status',',' ORDER BY aggregate_version) FROM outbox WHERE aggregate_id='{eid}'"
+            )
+            == "OPEN,INVESTIGATING,RESOLUTION_PROPOSED,APPROVED"
+        )
+        assert (
+            w.sql(
+                f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='PAYMENT'"
+            )
+            == "1"
+        )
+        print(
+            "PASS assigned investigation, exact evidence and digest, distinct approval, revoked replay, UNKNOWN remains unclosed, four audited events and no repost"
+        )
+
+
 def provider_drill(w, env, receipt):
     observer_password = secrets.token_hex(32)
     w.sql(
@@ -334,6 +463,7 @@ def provider_drill(w, env, receipt):
         ), results
         detail = w.call(route + "/" + rid).json()
         assert detail["status"] == "COMPLETED" and detail["exception_count"] == 1
+        exception_drill(w, env, observer_password, rid)
         replay = w.call(route, request, key=idem)
         assert replay.json() == job and replay.headers["Idempotency-Replayed"] == "true"
         assert (

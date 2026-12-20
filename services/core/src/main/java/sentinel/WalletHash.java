@@ -49,6 +49,8 @@ final class WalletHash {
 
     static String route(Command c) {
         if (c.operation().equals("delete-evidence")) return "/evidence/{id}";
+        if (c.operation().startsWith("exception-"))
+            return "/admin/reconciliation/exceptions/{id}/" + c.operation().substring("exception-".length());
         if (c.operation().equals("reconcile")) return "/admin/reconciliation/runs";
         if (c.operation().equals("bind")) return "/transfers/{id}/evidence-bindings";
         if (c.operation().equals("revoke-binding")) return "/transfers/{id}/evidence-bindings/{bindingId}/revoke";

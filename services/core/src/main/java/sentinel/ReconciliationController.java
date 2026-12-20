@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,7 +26,8 @@ class ReconciliationController {
 
     ReconciliationController(WalletTx tx, WalletReads cursors,
                      JdbcTemplate db, ObjectMapper json, WalletController inputs, Claims claims) {
-        this.inputs = inputs; this.claims = claims;
+        this.inputs = inputs;
+        this.claims = claims;
         this.tx = tx;
         this.cursors = cursors;
         this.db = db;
@@ -39,7 +41,7 @@ class ReconciliationController {
     private final WalletController inputs;
     private final Claims claims;
 
-    @org.springframework.web.bind.annotation.PostMapping("/runs")
+    @PostMapping("/runs")
     ResponseEntity<ObjectNode> enqueue(@AuthenticationPrincipal Actor a, HttpServletRequest request) throws IOException {
         String trace = validate(request,false);
         String key = Problems.header(request,"Idempotency-Key");
@@ -69,6 +71,39 @@ class ReconciliationController {
             require(code);
             var item = json.createObjectNode().put("id",id.toString()).put("version",1).put("status","QUEUED");
             return claims.complete(a,claim.key(),new Claims.Result(null,202,1,item,null,null,false));
+        }));
+        return response(request,claims.reply(result));
+    }
+
+    @PostMapping("/exceptions/{id}/{action:proposals|approvals}")
+    ResponseEntity<ObjectNode> decide(@AuthenticationPrincipal Actor a, HttpServletRequest request,
+                                     @PathVariable String id, @PathVariable String action) throws IOException {
+        String trace = validate(request,false);
+        String key = Problems.header(request,"Idempotency-Key");
+        if (key == null || !key.matches("[!-~]{16,128}")) throw new Fault("IDEMPOTENCY_KEY_REQUIRED");
+        var version = precondition(Problems.header(request,"If-Match"),true);
+        String op = "exception-" + action;
+        var body = inputs.body(request,op);
+        var cmd = new Command(op,target(id),body,key,version,trace);
+        boolean approval = action.equals("approvals");
+        var expiry = Timestamp.from(a.validUntil());
+        var result = WalletTx.retry(() -> tx.transact(a,status -> {
+            Runnable check = () -> require(db.queryForObject("select exception_access(?,?,?,?)",
+                    String.class,a.session(),expiry,cmd.target(),approval));
+            check.run();
+            var claim = claims.begin(a,cmd,check);
+            if (claim.replay() != null) return claim.replay();
+            var outcome = db.queryForObject("select * from decide_exception(?,?,?,?,?,?::jsonb,?)",(row,n) -> {
+                String code = row.getString("result");
+                if (java.util.Set.of("STATE_CONFLICT","VERSION_CONFLICT").contains(code))
+                    return Claims.Result.error(null,code);
+                require(code);
+                var item = json.createObjectNode().put("id",cmd.target().toString())
+                    .put("status",row.getString("new_state")).put("version",version+1)
+                    .put("difference_type",row.getString("difference"));
+                return new Claims.Result(null,200,version+1,item,null,null,false);
+            },a.session(),expiry,cmd.target(),approval,version,body.toString(),trace);
+            return claims.complete(a,claim.key(),outcome);
         }));
         return response(request,claims.reply(result));
     }

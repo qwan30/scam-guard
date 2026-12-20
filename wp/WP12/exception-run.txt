@@ -1,0 +1,20 @@
+WP12 FR-45 NFR-19 exception dual control
+Core JAR SHA256 86E86ADADB8B563ECD77A50E9B393FE19208F084A3234EC8081D98C7776C9B0E
+Flyway source V35 SHA256 4D9C5A9D605233DAD5E59C7445B8757BFFBE3A3598FFEE8A202CF35F440A7655
+Integration runner SHA256 08D68FA53CD4FDDCB2A45A4583E7FFA2C69879B7012379A1FCAE4A5A23058EA3
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 tests/wallet/run_admin.py (before internal assignment replay change)
+Flyway validated postgres V35
+PASS reconciliation admin detail, pagination, minimal fields, tenant isolation and revoked grant
+python -X utf8 -m pipeline.stream.core_check (final migration, includes assignment retry and conflict assertions)
+Flyway validated postgres V35
+PASS make reconcile live and Core {'accounts': 10, 'cutoff': '2026-12-20T16:34:12.619856+00:00', 'errors': {'balances': 0, 'extra_changes': 0, 'extra_events': 0, 'extra_inbox': 0, 'journals': 0, 'missing_changes': 0, 'missing_events': 0, 'missing_inbox': 0, 'payments': 0, 'projection_mismatch': 0, 'unpublished': 0}, 'live': {'expected': 6, 'observed': 6}, 'payments': 1, 'postings': 2, 'scope': 'core_and_live_projection', 'snapshot': '866:866:', 'tenant_id': '00000000-0000-4000-8000-000000000001', 'totals': [{'credit': 10005000, 'currency': 'VND', 'debit': 10005000, 'entries': 4}]}
+PASS fresh CLI recovers original observation and rejects changed signed statement
+PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict
+PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost
+PASS assigned investigation, exact evidence and digest, distinct approval, revoked replay, UNKNOWN remains unclosed, four audited events and no repost
+PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost
+PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 9 ['account.ledger.changed.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']
