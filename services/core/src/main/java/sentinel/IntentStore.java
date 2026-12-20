@@ -93,9 +93,9 @@ final class IntentStore {
         String hash = decisions.intentHash(a,id,payer,recipient,amount);
         db.update("""
             insert into transfer_intents(tenant_id,id,payer_account_id,recipient_ref,principal_id,
-                amount_minor,currency,intent_hash,state,expires_at,client_reference)
-            values (?,?,?,?,?,?,'VND',?,'CREATED',clock_timestamp()+interval '30 minutes',?)
-            """,a.tenant(),id,payer,recipient,a.user(),amount,hash,b.get("client_reference").textValue());
+                amount_minor,currency,intent_hash,state,expires_at,client_reference,device_ref)
+            values (?,?,?,?,?,?,'VND',?,'CREATED',clock_timestamp()+interval '30 minutes',?,case when ? then wallet_device(?) end)
+            """,a.tenant(),id,payer,recipient,a.user(),amount,hash,b.get("client_reference").textValue(),decisions.shadowEnabled(),a.session());
         var payload = json.createObjectNode().put("payer_account_id",payer.toString())
             .put("recipient_ref",recipient.toString()).put("amount_minor",amount).put("currency","VND");
         emit(a,id,payer,1,"payments.intent.v1",payload,c.trace());

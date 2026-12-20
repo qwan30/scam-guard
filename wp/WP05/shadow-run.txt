@@ -1,0 +1,14 @@
+V29 synthetic development only
+mvn -B -ntp -f services/core/pom.xml clean package
+JAR SHA256 AE78B9071B62A03C3D83B66FBC38B58C71A14EBE6733A8F72C3B3869C9E8E554
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+manifest SHA256 0e2df768df4d629e7e7296b8b3e1bb540e4de5bc72d30ac39cebe605a4929f65
+python -m tests.risk.parity build/risk-dev-v3/development build/risk-candidates-v3 <manifest SHA256>
+PASS B0 15361 rows, scores and both operating points
+PASS B1 15361 rows, scores and both operating points
+PASS B2 15361 rows, scores and both operating points
+PASS B0-probe 1024 rows, scores and both operating points
+python tests/risk/run_shadow.py build/risk-candidates-v3 <manifest SHA256>
+Flyway validated postgres V29
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS isolated B0/B1/B2 shadow scoring, exact window inputs, missing device, payee withdrawal, replay, tenant and posting isolation

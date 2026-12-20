@@ -784,6 +784,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V28"
     },
+    "services/core/src/main/resources/db/migration/V29__shadow.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "38ce2b769b3782ed62cc0b914f5dcfd9e4da7c0eb8b0c72c2b1afa553eb5fe7e",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V29"
+    },
     "services/core/src/main/resources/db/migration/V2__cases_and_evidence.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

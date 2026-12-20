@@ -12,6 +12,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -20,13 +21,16 @@ class Decisions {
     private final JdbcTemplate db;
     private final ObjectMapper json;
     private final RiskPolicy policy;
+    private final boolean shadow;
     private final JsonSchema envelopeSchema;
     private final JsonSchema consumerSchema;
 
-    Decisions(JdbcTemplate db, ObjectMapper json, RiskPolicy policy) throws IOException {
+    Decisions(JdbcTemplate db, ObjectMapper json, RiskPolicy policy,
+              @org.springframework.beans.factory.annotation.Value("${wallet.shadow.capture:false}") boolean shadow) throws IOException {
         this.db = db;
         this.json = json;
         this.policy = policy;
+        this.shadow = shadow;
         envelopeSchema = schema("decision-envelope");
         consumerSchema = schema("consumer-decision");
     }
@@ -137,6 +141,7 @@ class Decisions {
             db.queryForMap("SELECT wallet_invalidate(?,?)", input.intent(), result.state);
         }
         snapshot(input, decision, now);
+        if (shadow) captureShadow(input.intent(), actor.session(), decision.snapshot());
         db.queryForObject("SELECT wallet_decide(?::jsonb,?::jsonb)", Object.class,
             value.toString(), decision.context().toString());
         if (input.grant() == null || result != RiskResult.ALLOW) {
@@ -164,6 +169,29 @@ class Decisions {
             payload.set(key, value.get(key));
         }
         event(input, "transfer", input.intent(), input.stateVersion()+1, "risk.decision.v1", payload, trace);
+    }
+
+    boolean shadowEnabled() { return shadow; }
+
+    private void captureShadow(UUID intent, UUID session, UUID snapshot) {
+        db.execute((ConnectionCallback<Void>) conn -> {
+            var point = conn.setSavepoint();
+            try (var sql = conn.createStatement();
+                 var capture = conn.prepareStatement("SELECT capture_shadow(?,?,?)")) {
+                sql.execute("SET LOCAL lock_timeout='50ms'; SET LOCAL statement_timeout='500ms'");
+                capture.setObject(1,intent);
+                capture.setObject(2,session);
+                capture.setObject(3,snapshot);
+                capture.execute();
+                sql.execute("SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='10s'");
+            } catch (java.sql.SQLException failure) {
+                conn.rollback(point);
+                System.getLogger(Decisions.class.getName()).log(System.Logger.Level.WARNING,
+                    "Shadow capture skipped, SQL state {0}",failure.getSQLState());
+            }
+            conn.releaseSavepoint(point);
+            return null;
+        });
     }
 
     private void snapshot(RiskInput input, DecisionEnvelope decision, Instant now) {
