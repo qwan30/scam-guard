@@ -16,3 +16,13 @@ This is a tenant-scoped offline tool. It does not authorize cutover, establish e
 Review found that an already-purged database could skip checking an offline object volume. Rechecking the store marker before and after replay and forbidding checkpoint overlap address this issue.
 
 Independent Python and code re-review passed the mount checks. The [V22 drill](restore-run.txt) rejected an absent journal record and the offline tenant volume, then verified the original owner receipt, withdrawn consent and balanced ledger after replay.
+
+## V30 scoped Core reconciliation (FR-45, NFR-08)
+
+Provision a dedicated login named sg_reconcile_<tenant UUID> with membership only in sentinel_reconcile, no elevated attributes and no table access. Configure RECONCILE_URL with the private PostgreSQL URL, RECONCILE_TENANT with that UUID and RECONCILE_PASSWORD through the local secret environment. Run make reconcile with the project Python environment. On this Windows machine the executable is mingw32-make. Capture standard output as restricted JSON. The Python module exits 0 for a populated balanced report, 1 for discrepancies or an empty account or posting population and 2 for an unavailable check. Make propagates failure but may remap the exit code.
+
+Each invocation reads one repeatable-read snapshot. The cutoff is the transaction start. The report includes the PostgreSQL snapshot identifier, aggregate counts, currency totals and mismatch counts. Missing and extra events are counted separately, so a changed event can produce both. On discrepancy, preserve the report, stop affected writes and investigate against the ledger under incident controls. This command has no repair or payment authority. Restrict access to the report and the service login.
+
+Review found gaps in historical destination, receipt content and event routing checks. Both independent re-reviews passed after fixes. The [disposable database drill](reconcile-run.txt) exercised the configured Make target, cross-tenant denial, direct table denial, one opening posting and one payment, then injected discrepancies. The CLI found balance drift, a missing snapshot, wrong destination dependency, incorrect receipt amount, changed account sequence and absent posting events.
+
+The report covers Core only. Incremental and closed-period controls, consumed projection and mock provider comparisons, approved snapshot rebuild, compensation and audited incident resolution remain open. This is insufficient for Gate B.

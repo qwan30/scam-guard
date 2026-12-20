@@ -1,0 +1,12 @@
+Disposable Core sandbox, PostgreSQL 16.13
+JAR SHA256 4043C96FC2767C63C058B75F672D78B2C81681F7590F8150CFFCBCBFDC44D264
+V30 SQL SHA256 4CAB9995C83CF9BA7821034A6430723350CD362356C4DBCA22AAFEDE530E3D53
+python -X utf8 tests/wallet/run_reconcile.py
+Flyway validated postgres V30
+{'cutoff': '2026-12-20T04:27:08.285059+00:00', 'errors': {'balances': 0, 'journals': 0, 'payments': 0, 'extra_events': 0, 'extra_changes': 0, 'missing_events': 0, 'missing_changes': 0}, 'totals': [{'debit': 10005000, 'credit': 10005000, 'entries': 4, 'currency': 'VND'}], 'accounts': 10, 'payments': 1, 'postings': 2, 'snapshot': '802:802:', 'tenant_id': '00000000-0000-4000-8000-000000000001'}
+PASS historical destination, receipt amount and outbox sequence corruption
+PASS make reconcile
+PASS scoped control totals, least privilege, CLI exit codes, corrupted and missing balance, missing outbox
+python -X utf8 tests/db/run.py
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore

@@ -23,3 +23,7 @@ regenerate:
 	$(PYTHON) tests/decision/run.py --write
 	$(PYTHON) tests/api/generate.py
 	$(PYTHON) -m alpha.inventory --write
+
+.PHONY: reconcile
+reconcile:
+	@$(PYTHON) -X utf8 -m pipeline.reconcile

@@ -800,6 +800,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V2"
     },
+    "services/core/src/main/resources/db/migration/V30__reconciliation.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "4cab9995c83cf9ba7821034a6430723350cd362356c4dbca22aafede530e3d53",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V30"
+    },
     "services/core/src/main/resources/db/migration/V3__decisions_and_investigations.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",
