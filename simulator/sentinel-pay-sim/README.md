@@ -22,3 +22,15 @@ Missingness is sampled before outcome assignment. A few scripted evidence challe
 ## Development training export
 
 Use `--maturity-gaps` with the dev profile only. This inserts 30 idle days before each new split so every confirmed label in a preceding split has matured before the next evaluation. It changes recency features and calendar coverage. Do not substitute it for the 90-day benchmark. Only mount the resulting development directory for fitting. It includes 16,000 pre-final attempts and their minimal outcomes. The generator seed stays in offline metadata. The reproducible dev world cannot serve as a blinded final test.
+
+## Paced lab playback
+
+From the repository root with the batch dependencies installed, use the following command on the synthetic runtime directory. Pass the runtime manifest SHA-256 from a trusted generation record.
+
+```powershell
+python -m pipeline.batch.playback build/dev/runtime --manifest-sha256 $pin --rate 5000
+```
+
+Send binary standard output to an isolated lab consumer. Use a byte-preserving pipe or subprocess capture for digest comparisons. Standard error carries the completion report. A nonzero exit or missing completion report means discard the partial run and restart under a fresh scope. The CLI uses local temporary disk for validated Parquet and the ordered SQLite queue. It reads no oracle or scenario files. Keep the private generator root unmounted.
+
+The scheduler targets an average number of attempts per second after validation. It catches up after delays and preserves the raw transfer lines, including duplicates. Availability time sets ordering, with original line number breaking ties. Arrival pacing does not change the simulated timestamps. This local simulator tool does not grant dataset rights. Use the signed registry for released datasets and the authorized broker relay for Core events.

@@ -1,0 +1,5 @@
+FR-22 dev seed 42, Python 3.12, binary stdout capture, elapsed_ns excludes preparation
+python -X utf8 -m pytest -q -s pipeline/batch/test_playback.py
+{'events': 20000, 'sha256': '91fcad1c8795af1d87590bafe6ee6b522bc71d651956c90fce677b516babb77f', 'elapsed_ns': 4000000000, 'rate': 5000} runtime 672f8a13f71e9e6e554470f0d8a476daf4a9dc207e020acec2393ee5a6fb9f94 oracle 333c6d47fbd8d7ff3a2a238b3feeef3614c165ce03e7cb9598a30f5d087b2dee
+{'events': 20000, 'sha256': '91fcad1c8795af1d87590bafe6ee6b522bc71d651956c90fce677b516babb77f', 'elapsed_ns': 1000000000, 'rate': 20000} runtime 672f8a13f71e9e6e554470f0d8a476daf4a9dc207e020acec2393ee5a6fb9f94 oracle 333c6d47fbd8d7ff3a2a238b3feeef3614c165ce03e7cb9598a30f5d087b2dee
+2 passed in 17.89s

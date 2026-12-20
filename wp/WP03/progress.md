@@ -46,3 +46,9 @@ Both reviewers found that interruption between SET and pin publication could lea
 The [V29 integration results](stream-v29.txt) distinguish the broker failure drill with reduced DDL from the full Core HTTP posting and replay ACL check. The first simulates a consumer interruption after inbox persistence but before offset commit. Rejoining the group processes the unconfirmed position again without doubling account movement. The relay also replays only available events. A duplicate JSON field in the ledger payload is quarantined. Both independent Python and code reviews passed after inspecting the diff and broker drill output. Ruff and inventory checks passed.
 
 The Core run covered nine events across five topics with dedicated live and replay principals. This confirms behavior for a private single-tenant broker. Sustained throughput, cross-broker recovery and multi-tenant routing remain unverified.
+
+## FR-22 paced simulator playback
+
+Two independent dev generations at seed 42 produced identical runtime, ordered attempt and offline oracle hashes. The [run record](playback.txt) covers 20,000 attempts per run at two requested rates, 5,000 and 20,000 per second. The tests compare every emitted byte against the independently sorted transfer lines. The CLI validates the full input before emitting and uses a disk queue ordered by availability and line number. The offline oracle is read only by the evaluator test. Both independent reviews passed. Python review reran both tests. Ruff and inventory passed.
+
+These timings cover local output after validation. They exclude Kafka, Core and consumer processing. Benchmark regeneration and challenge execution remain open.
