@@ -40,3 +40,9 @@ Both reviewers found that interruption between SET and pin publication could lea
 - python -X utf8 -m pytest -q pipeline/batch pipeline/features pipeline/lineage passed 27 tests in 23.08 seconds with disposable Redis. Cases include withdrawal during read and first write, purge during rebuild, lost write response, restart and failed delete retry.
 - ruff check and ruff format --check passed on the three directories. python -X utf8 -m alpha.inventory passed.
 - The drill used synthetic data. It did not test Redis storage rollback, continuous cleanup scheduling, external cache replicas, live event freshness, or Core commit fencing.
+
+## FR-46 Kafka checkpoint and availability
+
+The [V29 integration results](stream-v29.txt) distinguish the broker failure drill with reduced DDL from the full Core HTTP posting and replay ACL check. The first simulates a consumer interruption after inbox persistence but before offset commit. Rejoining the group processes the unconfirmed position again without doubling account movement. The relay also replays only available events. A duplicate JSON field in the ledger payload is quarantined. Both independent Python and code reviews passed after inspecting the diff and broker drill output. Ruff and inventory checks passed.
+
+The Core run covered nine events across five topics with dedicated live and replay principals. This confirms behavior for a private single-tenant broker. Sustained throughput, cross-broker recovery and multi-tenant routing remain unverified.

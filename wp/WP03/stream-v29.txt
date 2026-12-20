@@ -1,0 +1,7 @@
+WP03 FR-46 synthetic sandbox. PostgreSQL 16.13 and Kafka 3.9.1
+python -X utf8 -m pipeline.stream.check
+PASS relay rollback after ack, pre-checkpoint interruption, restart, duplicate, ambiguous JSON quarantine, replay cutoff, gap park/backfill, redacted DLQ, replay denial and isolated projection
+python -X utf8 -m pipeline.stream.core_check
+JAR SHA256 4043C96FC2767C63C058B75F672D78B2C81681F7590F8150CFFCBCBFDC44D264
+Flyway validated postgres V29
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 9 ['account.ledger.changed.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']

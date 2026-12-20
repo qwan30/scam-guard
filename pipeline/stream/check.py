@@ -88,6 +88,25 @@ def verify(db, broker):
         finally:
             c.close()
 
+    class InterruptedCheckpoint:
+        def __init__(self, consumer):
+            self.poll = consumer.poll
+
+        def commit(self, *, message, asynchronous):
+            assert not asynchronous
+            assert db.execute("SELECT count(*) FROM stream.inbox").fetchone() == (1,)
+            raise ConnectionError("interrupted before checkpoint")
+
+    consumer = reader(broker, [LEDGER])
+    try:
+        try:
+            consume(db, InterruptedCheckpoint(consumer))
+        except ConnectionError as exc:
+            assert str(exc) == "interrupted before checkpoint"
+        else:
+            raise AssertionError("checkpoint interruption was missed")
+    finally:
+        consumer.close()
     read("live", 1)
 
     def state():
@@ -99,9 +118,18 @@ def verify(db, broker):
     repair(db)
     assert state() == [("live", True, 30)]
     p.produce(LEDGER, b"malformed")
+    import json
+
+    event = db.execute("SELECT body FROM stream.inbox WHERE seq=2").fetchone()[0]
+    encoded = json.dumps(event)
+    ambiguous = encoded.replace(
+        '"net_delta_minor": 20', '"net_delta_minor": 19, "net_delta_minor": 20'
+    )
+    assert ambiguous != encoded
+    p.produce(LEDGER, ambiguous.encode(), key=f'["{tenant}","{account}"]')
     p.flush()
-    read("live", 2)
-    assert db.execute("SELECT count(*) FROM stream.dlq").fetchone() == (1,)
+    read("live", 3)
+    assert db.execute("SELECT count(*) FROM stream.dlq").fetchone() == (2,)
     try:
         relay(db, p, scope)
     except PermissionError:
@@ -109,11 +137,18 @@ def verify(db, broker):
     else:
         raise AssertionError("unauthorized replay")
     db.execute("INSERT INTO stream.replays VALUES(%s,current_user,%s)", (scope, tenant))
+    db.execute(
+        """UPDATE outbox SET available_at=now()+interval '1 day' WHERE aggregate_version=2"""
+    )
+    assert relay(db, p, scope) == 1
+    read(scope, 1)
+    assert state() == [("live", True, 30), (scope, True, 10)]
+    db.execute("UPDATE outbox SET available_at=now() WHERE aggregate_version=2")
     assert relay(db, p, scope) == 2
     read(scope, 2)
     assert state() == [("live", True, 30), (scope, True, 30)]
     print(
-        "PASS relay rollback after ack, restart, duplicate, gap park/backfill, redacted DLQ, replay denial and isolated projection"
+        "PASS relay rollback after ack, pre-checkpoint interruption, restart, duplicate, ambiguous JSON quarantine, replay cutoff, gap park/backfill, redacted DLQ, replay denial and isolated projection"
     )
 
 

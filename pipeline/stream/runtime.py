@@ -99,7 +99,7 @@ def relay(db, producer, scope=LIVE, limit=128):
         where = (
             "WHERE published_at IS NULL AND available_at<=now()"
             if live
-            else "WHERE tenant_id=%s"
+            else "WHERE tenant_id=%s AND available_at<=now()"
         )
         suffix = " LIMIT %s FOR UPDATE" if live else ""
         args = (limit,) if live else (allowed(db, scope),)
@@ -171,6 +171,13 @@ def save(db, e, scope, name):
             raise ValueError("identity conflict")
 
 
+def unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate JSON field")
+    return obj
+
+
 def consume(db, c, scope=LIVE, name="projection", timeout=15):
     if (
         not db.autocommit
@@ -186,7 +193,10 @@ def consume(db, c, scope=LIVE, name="projection", timeout=15):
         tenant = allowed(db, scope)
         try:
             with db.transaction():
-                e = json.loads(msg.value() or b"")
+                e = json.loads(
+                    (msg.value() or b"").decode("utf-8"),
+                    object_pairs_hook=unique_fields,
+                )
                 validate(e, msg.key())
                 if channel(e["event_type"], scope) != msg.topic() or (
                     tenant and str(tenant) != e["tenant_id"]
@@ -194,6 +204,7 @@ def consume(db, c, scope=LIVE, name="projection", timeout=15):
                     raise ValueError("wrong route")
                 save(db, e, scope, name)
         except (
+            RecursionError,
             ValidationError,
             ValueError,
             KeyError,
@@ -206,7 +217,9 @@ def consume(db, c, scope=LIVE, name="projection", timeout=15):
                 "INSERT INTO stream.dlq(scope,consumer_name,ref,reason) VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING",
                 (scope, name, ref, type(exc).__name__),
             )
-    c.commit(message=msg, asynchronous=False)
+    committed = c.commit(message=msg, asynchronous=False)
+    if not committed or any(part.error for part in committed):
+        raise ConnectionError("offset commit not confirmed")
     return True
 
 
