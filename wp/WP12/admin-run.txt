@@ -1,0 +1,8 @@
+WP12 FR-45 NFR-19 partial read API
+Core JAR SHA256 390A8A257576CFE6EB777662AB6A7E537AE15C9C9D9E409C8E516F1C6F135632
+V33 SQL SHA256 A48DEC780F3893F2EC267E1B6BDA042C29C14E95D1A525636210D1F174981032
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 tests/wallet/run_admin.py
+Flyway validated postgres V33
+PASS reconciliation admin detail, pagination, minimal fields, tenant isolation and revoked grant

@@ -48,3 +48,10 @@ Review identified hidden UNKNOWN statuses when a second discrepancy was present.
 For integrated checks set RECONCILE_RUN_ID to a fresh UUID and supply RECONCILE_OBSERVER_PASSWORD for the tenant observer. Keep the snapshot reader separate from this restricted writer. After a lost response, reuse the UUID and original signed file. The CLI verifies the stored digest and signature at the original cutoff and returns the recorded result with replayed=true. Use another UUID for a fresh observation. COMPLETED records the diagnostic run only. Discrepancies still cause a nonzero exit and a later settlement leaves prior exceptions open.
 
 Independent review found that recomputing the cutoff broke retries. Code and Python re-reviews passed after adding recovery and a [fresh-process integration test](observation-run.txt). The trusted CLI verifies the provider signature. Database checks alone cannot authenticate a statement. Approval, audited resolution and recovery remain outstanding.
+
+### Reconciliation reads (V33, FR-45 and NFR-19 in progress)
+
+Use an active ADMIN grant scoped to RECONCILIATION for GET /api/v1/admin/reconciliation/runs/{id} and GET /api/v1/admin/reconciliation/exceptions. This dedicated scope keeps unrelated administrators out. The run count covers all exception states. The list uses a signed tenant and user cursor with UUID ordering. Each page is a live read. Restart the listing to include concurrent inserts before the cursor.
+
+The [HTTP regression](admin-run.txt) uses seeded database observations. On V32 the first denial assertion failed. V33 passed with two tenants using the same subject. This drill excludes scheduling, approvals, corrections and end-to-end recovery.
+Independent code and Python reviews passed after checking the final logs and the guard against disabled assertions.
