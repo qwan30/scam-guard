@@ -856,6 +856,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V36"
     },
+    "services/core/src/main/resources/db/migration/V37__balance_rebuild.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "f7b8997ca188360b003fdcaeb2bfd33033ca451643f40b2bd79991d4e337d382",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V37"
+    },
     "services/core/src/main/resources/db/migration/V3__decisions_and_investigations.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

@@ -85,3 +85,12 @@ Closure checks the original decision digest, posting identity, transfer, currenc
 
 This command handles matched payment settlements. Provider-only exceptions without a local posting and non-provider discrepancies remain open for investigation or escalation. It neither compensates a payment nor rebuilds balances. The trusted staging process retains responsibility for signature verification. Projection checks describe the staged cutoff.
 Independent reviews caught a worker ignoring the settlement option, reversed watermark ordering and stale transaction snapshots. Python and SQL re-reviews passed. Independent review of the final two-connection integration log confirmed rejection of superseded evidence and no duplicate posting.
+
+### Rebuilding derived balances (V37, FR-45 and NFR-19 in progress)
+
+A reconciliation that detects balance drift captures a count, validity flag and digest of affected accounts, currencies, posting sequences, ledger amounts and prior snapshot fingerprints. Only an integrated admin run with no other control errors qualifies. The assigned analyst proposes REBUILD_BALANCES with the originating run as evidence. The independent reviewer approves the exact proposal digest through the V35 flow.
+
+As the tenant observer call rebuild_balances(tenant, exception, expected_version, command_key) in READ COMMITTED. Reuse the command key to recover a lost result. The operation locks tenant accounts in identifier order and then snapshots. This sandbox choice pauses concurrent posting for that tenant during recomputation. It rejects superseded runs, changed drift, invalid sequence coverage, unbalanced journals and reused approvals. It accepts no amount parameter. Only derived rows are inserted or updated. Audit and command receipt commit with the repair.
+
+Run another integrated check before considering the incident recovered. The balance exception remains APPROVED pending a separate validated closure. A stale proposal requires new evidence and review. This repair does not compensate payments, repair a ledger gap or change a provider outcome.
+The first integration run failed on an ambiguous JSON subtraction operator. Explicit grouping and a text operand fixed it. The [final drill](balance-run.txt) verified missing and corrupt rows, approval drift, rollback and replay. Independent SQL and Python re-reviews passed against the final log.

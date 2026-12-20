@@ -20,6 +20,10 @@ def reconcile(url, tenant, password, *, projection=False, provider=None, target=
         db.execute("SET LOCAL TIME ZONE 'UTC'")
         db.execute("SET LOCAL statement_timeout='120s'")
         report = db.execute("SELECT public.reconcile_core(%s)", (tenant,)).fetchone()[0]
+        if report["errors"]["balances"]:
+            report["balance_rebuild"] = db.execute(
+                "SELECT public.balance_rebuild_plan(%s)", (tenant,)
+            ).fetchone()[0]
         report["scope"] = "core"
         if projection:
             live = db.execute("SELECT stream.reconcile_live(%s)", (tenant,)).fetchone()[

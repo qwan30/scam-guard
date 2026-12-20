@@ -150,7 +150,7 @@ def provision(stack, w):
     return dbs
 
 
-def exception_drill(w, env, password, rid):
+def exception_drill(w, env, password, rid, *, rebuild=False):
     from sandbox import U
     from hashlib import sha256
 
@@ -162,7 +162,7 @@ def exception_drill(w, env, password, rid):
           VALUES ('{T}',gen_random_uuid(),'{actor}','{role}','RECONCILIATION',now())""")
     w.sql(f"""INSERT INTO role_grants(tenant_id,id,user_id,role,scope,granted_at)
           VALUES ('{T}',gen_random_uuid(),'{analyst}','REVIEWER','RECONCILIATION',now()),
-                 ('{T}',gen_random_uuid(),'{U}','REVIEWER','RECONCILIATION',now())""")
+                 ('{T}',gen_random_uuid(),'{U}','REVIEWER','RECONCILIATION',now()) ON CONFLICT DO NOTHING""")
     eid = w.sql(
         f"SELECT id FROM reconciliation_exceptions WHERE tenant_id='{T}' AND run_id='{rid}'"
     )
@@ -192,7 +192,11 @@ def exception_drill(w, env, password, rid):
         assert investigate(analyst, reviewer) == "VERSION_CONFLICT"
         assert packet()["state"] == "INVESTIGATING"
         base = "/admin/reconciliation/exceptions/" + eid
-        proposal = dict(resolution_code="VERIFY_PROVIDER", evidence_refs=[rid])
+        difference = "BALANCES" if rebuild else "UNKNOWN"
+        proposal = dict(
+            resolution_code="REBUILD_BALANCES" if rebuild else "VERIFY_PROVIDER",
+            evidence_refs=[rid],
+        )
 
         def send_action(user, action, body, version, key=None):
             return w.call(
@@ -215,7 +219,7 @@ def exception_drill(w, env, password, rid):
         proposed = send_action(analyst, "proposals", proposal, 2, key)
         assert proposed.status_code == 200, proposed.text
         assert proposed.json() == dict(
-            id=eid, status="RESOLUTION_PROPOSED", version=3, difference_type="UNKNOWN"
+            id=eid, status="RESOLUTION_PROPOSED", version=3, difference_type=difference
         )
         item = packet()
         canonical = json.dumps(
@@ -238,7 +242,7 @@ def exception_drill(w, env, password, rid):
         approved = send_action(reviewer, "approvals", approval, 3, approval_key)
         assert approved.status_code == 200, approved.text
         assert approved.json() == dict(
-            id=eid, status="APPROVED", version=4, difference_type="UNKNOWN"
+            id=eid, status="APPROVED", version=4, difference_type=difference
         )
         assert (
             send_action(analyst, "proposals", proposal, 2, key).json()
@@ -250,6 +254,8 @@ def exception_drill(w, env, password, rid):
             ]
             == "true"
         )
+        if rebuild:
+            return eid
         w.sql(
             f"UPDATE role_grants SET revoked_at=now() WHERE tenant_id='{T}' AND user_id='{reviewer}'"
         )
@@ -639,6 +645,82 @@ def provider_drill(w, env, receipt):
             )
             print(
                 "PASS escalation and settlement replay, stale watermark, wrong reference, UNKNOWN and missing approval denied, fresh balanced proof closes without repost"
+            )
+
+            def repair(exception, command):
+                return db.execute(
+                    "SELECT rebuild_balances(%s,%s,4,%s)", (T, exception, command)
+                ).fetchone()[0]
+
+            original = w.sql(
+                f"SELECT materialized_balance_minor FROM account_balance_snapshots WHERE {where}"
+            )
+            w.sql(f"DELETE FROM account_balance_snapshots WHERE {where}")
+            damaged = stage_proof(entry, entry["reference"], now(), 1)
+            bad = w.sql(
+                f"SELECT id FROM reconciliation_exceptions WHERE run_id='{damaged}'"
+            )
+            assert repair(bad, str(uuid4())) != "OK"
+            assert (
+                exception_drill(w, env, observer_password, damaged, rebuild=True) == bad
+            )
+            with db.transaction():
+                assert repair(bad, str(uuid4())) == "OK"
+                raise psycopg.Rollback()
+            assert (
+                w.sql(f"SELECT count(*) FROM account_balance_snapshots WHERE {where}")
+                == "0"
+            )
+            repair_key = str(uuid4())
+            for _ in range(2):
+                assert repair(bad, repair_key) == "OK"
+            assert repair(bad, str(uuid4())) == "STATE_CONFLICT"
+            assert (
+                w.sql(
+                    f"SELECT materialized_balance_minor FROM account_balance_snapshots WHERE {where}"
+                )
+                == original
+            )
+            w.sql(
+                f"UPDATE account_balance_snapshots SET materialized_balance_minor=materialized_balance_minor+1 WHERE {where}"
+            )
+            damaged = stage_proof(entry, entry["reference"], now(), 1)
+            bad = exception_drill(w, env, observer_password, damaged, rebuild=True)
+            w.sql(
+                f"UPDATE account_balance_snapshots SET materialized_balance_minor=materialized_balance_minor+1 WHERE {where}"
+            )
+            stale = str(uuid4())
+            assert repair(bad, stale) == "STATE_CONFLICT"
+            assert w.sql(
+                f"SELECT materialized_balance_minor FROM account_balance_snapshots WHERE {where}"
+            ) == str(int(original) + 2)
+            damaged = stage_proof(entry, entry["reference"], now(), 1)
+            replacement = exception_drill(
+                w, env, observer_password, damaged, rebuild=True
+            )
+            assert repair(replacement, str(uuid4())) == "OK"
+            assert repair(bad, stale) == "STATE_CONFLICT"
+            assert (
+                w.sql(
+                    f"SELECT materialized_balance_minor FROM account_balance_snapshots WHERE {where}"
+                )
+                == original
+            )
+            assert (
+                w.sql(
+                    f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='PAYMENT'"
+                )
+                == "1"
+            )
+            assert (
+                w.sql(
+                    f"SELECT count(*) FROM audit_log WHERE tenant_id='{T}' AND action='BALANCES_REBUILT'"
+                )
+                == "2"
+            )
+            stage_proof(entry, entry["reference"], now(), 0)
+            print(
+                "PASS approved missing and corrupt balance rebuild, stale approval rejection, rollback, replay, exact reconciliation without repost"
             )
 
 
