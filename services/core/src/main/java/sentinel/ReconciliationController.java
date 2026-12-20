@@ -24,7 +24,8 @@ class ReconciliationController {
     private final ObjectMapper json;
 
     ReconciliationController(WalletTx tx, WalletReads cursors,
-                     JdbcTemplate db, ObjectMapper json) {
+                     JdbcTemplate db, ObjectMapper json, WalletController inputs, Claims claims) {
+        this.inputs = inputs; this.claims = claims;
         this.tx = tx;
         this.cursors = cursors;
         this.db = db;
@@ -33,6 +34,43 @@ class ReconciliationController {
 
     private static void require(String code) {
         if (!"OK".equals(code)) throw new Fault(code);
+    }
+
+    private final WalletController inputs;
+    private final Claims claims;
+
+    @org.springframework.web.bind.annotation.PostMapping("/runs")
+    ResponseEntity<ObjectNode> enqueue(@AuthenticationPrincipal Actor a, HttpServletRequest request) throws IOException {
+        String trace = validate(request,false);
+        String key = Problems.header(request,"Idempotency-Key");
+        if (key == null || !key.matches("[!-~]{16,128}")) throw new Fault("IDEMPOTENCY_KEY_REQUIRED");
+        var body = inputs.body(request,"reconcile");
+        var cmd = new Command("reconcile",null,body,key,null,trace);
+        String value = body.required("as_of").asText();
+        Timestamp cutoff;
+        try {
+            if (!value.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?Z"))
+                throw new Fault("MALFORMED_REQUEST");
+            var instant = java.time.OffsetDateTime.parse(value).toInstant();
+            if (instant.getNano()%1000 != 0) throw new Fault("MALFORMED_REQUEST");
+            cutoff = Timestamp.from(instant);
+        } catch (java.time.DateTimeException invalid) {
+            throw new Fault("MALFORMED_REQUEST");
+        }
+        var result = WalletTx.retry(() -> tx.transact(a,status -> {
+            authorize(a);
+            var claim = claims.begin(a,cmd,() -> authorize(a));
+            if (claim.replay() != null) return claim.replay();
+            var id = claim.key().target();
+            String code = db.queryForObject("select enqueue_reconciliation(?,?,?,?,?,?)",String.class,
+                    a.session(),Timestamp.from(a.validUntil()),id,body.required("source_ref").asText(),cutoff,trace);
+            if ("STATE_CONFLICT".equals(code))
+                return claims.complete(a,claim.key(),Claims.Result.error(null,code));
+            require(code);
+            var item = json.createObjectNode().put("id",id.toString()).put("version",1).put("status","QUEUED");
+            return claims.complete(a,claim.key(),new Claims.Result(null,202,1,item,null,null,false));
+        }));
+        return response(request,claims.reply(result));
     }
 
     private void authorize(Actor a) {

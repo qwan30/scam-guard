@@ -31,6 +31,11 @@ def verify_admin(w):
     assert response.json()["cutoff"].endswith("Z")
     assert w.call(detail, token=w.token(other)).status_code == 404
     assert w.call(listing, token=w.token(other)).json()["items"] == []
+    request = dict(source_ref=uid(), as_of=response.json()["cutoff"])
+    route = path + "/runs"
+    assert w.call(route, request, key=uid()).status_code == 404
+    assert w.call(route, request | {"as_of": "invalid"}, key=uid()).status_code == 400
+    assert w.call(route, request, method="POST").status_code == 400
     page = w.call(listing + "?limit=2").json()
     assert page["has_more"] and len(page["items"]) == 2
     more = listing + "?cursor=" + page["next_cursor"]

@@ -1,0 +1,20 @@
+WP12 FR-45 NFR-19 staged reconciliation queue
+Core JAR SHA256 41F40ED96AB693ACCA80D9246E1A6F538465AD6C317DC7727F4D6727424A70A8
+V34 SQL SHA256 C754A4C02345AEBBB99887BDAA9AB988AA1CC8CEF0D09CA66FB0BB5A21D1DE99
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 tests/wallet/run_admin.py
+Flyway validated postgres V34
+PASS reconciliation admin detail, pagination, minimal fields, tenant isolation and revoked grant
+python -m pytest -q pipeline/test_reconcile.py pipeline/test_provider.py
+6 passed in 0.43s
+python -X utf8 -m pipeline.stream.core_check
+Flyway validated postgres V34
+PASS make reconcile live and Core {'accounts': 10, 'cutoff': '2026-12-20T09:14:31.622846+00:00', 'errors': {'balances': 0, 'extra_changes': 0, 'extra_events': 0, 'extra_inbox': 0, 'journals': 0, 'missing_changes': 0, 'missing_events': 0, 'missing_inbox': 0, 'payments': 0, 'projection_mismatch': 0, 'unpublished': 0}, 'live': {'expected': 6, 'observed': 6}, 'payments': 1, 'postings': 2, 'scope': 'core_and_live_projection', 'snapshot': '864:864:', 'tenant_id': '00000000-0000-4000-8000-000000000001', 'totals': [{'credit': 10005000, 'currency': 'VND', 'debit': 10005000, 'entries': 4}]}
+PASS fresh CLI recovers original observation and rejects changed signed statement
+PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict
+PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost
+PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost
+PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 9 ['account.ledger.changed.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']

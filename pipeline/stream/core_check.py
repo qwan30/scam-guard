@@ -275,6 +275,129 @@ def provider_drill(w, env, receipt):
             "PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost"
         )
 
+        from sandbox import U
+        from concurrent.futures import ThreadPoolExecutor
+
+        config.pop("RECONCILE_RUN_ID")
+        config["RECONCILE_SOURCE_REF"] = str(uuid4())
+        raw = json.dumps(
+            dict(
+                tenant=T,
+                watermark=watermark,
+                records=[entry | {"status": "UNKNOWN"}],
+                complete=True,
+            )
+        ).encode()
+        path.write_bytes(raw)
+        path.with_suffix(".sig").write_bytes(key.sign(DOMAIN + raw))
+        command = [sys.executable, "-m", "pipeline.reconcile"]
+        staged = subprocess.run(command, env=config, capture_output=True)
+        assert staged.returncode == 1, staged.stderr
+        request = json.loads(staged.stdout)["source"]
+        digest = request.pop("digest")
+        route = "/admin/reconciliation/runs"
+        idem = str(uuid4())
+        assert w.call(route, request, key=idem).status_code == 403
+        w.sql(f"""INSERT INTO role_grants(tenant_id,id,user_id,role,scope,granted_at)
+            VALUES ('{T}',gen_random_uuid(),'{U}','ADMIN','RECONCILIATION',now())""")
+        assert (
+            w.call(
+                route, request | {"as_of": "2020-01-01T00:00:00Z"}, key=str(uuid4())
+            ).status_code
+            == 409
+        )
+        response = w.call(route, request, key=idem)
+        assert response.status_code == 202, response.text
+        job = response.json()
+        rid = job["id"]
+        assert job == dict(id=rid, status="QUEUED", version=1)
+        assert w.call(route + "/" + rid).json()["status"] == "QUEUED"
+        assert w.call(route, request, key=str(uuid4())).status_code == 409
+        assert (
+            w.call(route, request | {"source_ref": str(uuid4())}, key=idem).status_code
+            == 409
+        )
+        worker = env | dict(
+            RECONCILE_WORKER="once", RECONCILE_OBSERVER_PASSWORD=observer_password
+        )
+        worker.pop("RECONCILE_PASSWORD")
+
+        def process(_):
+            proc = subprocess.run(command, env=worker, capture_output=True)
+            assert proc.returncode == 0, proc.stderr
+            return json.loads(proc.stdout)
+
+        with ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(process, range(2)))
+        assert (
+            None in results and dict(id=rid, status="COMPLETED", version=3) in results
+        ), results
+        detail = w.call(route + "/" + rid).json()
+        assert detail["status"] == "COMPLETED" and detail["exception_count"] == 1
+        replay = w.call(route, request, key=idem)
+        assert replay.json() == job and replay.headers["Idempotency-Replayed"] == "true"
+        assert (
+            w.sql(
+                f"SELECT source_watermarks->>'source_digest' FROM reconciliation_runs WHERE id='{rid}'"
+            )
+            == digest
+        )
+        assert (
+            w.sql(
+                f"SELECT string_agg(payload->>'status',',' ORDER BY aggregate_version) FROM outbox WHERE aggregate_id='{rid}'"
+            )
+            == "QUEUED,RUNNING,COMPLETED"
+        )
+        assert (
+            w.sql(f"SELECT count(*) FROM audit_log WHERE resource_ref='{rid}'") == "3"
+        )
+        assert (
+            w.sql(
+                f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='PAYMENT'"
+            )
+            == "1"
+        )
+        print(
+            "PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost"
+        )
+
+        config["RECONCILE_SOURCE_REF"] = str(uuid4())
+        staged = subprocess.run(command, env=config, capture_output=True)
+        assert staged.returncode == 1
+        second = json.loads(staged.stdout)["source"]
+        second.pop("digest")
+        queued = w.call(route, second, key=str(uuid4()))
+        assert queued.status_code == 202
+        broken = queued.json()["id"]
+        with psycopg.connect(
+            env["RECONCILE_URL"], user=f"sg_observer_{T}", password=observer_password
+        ) as conn:
+            trial = conn.execute("SELECT process_reconciliation(%s)", (T,)).fetchone()[
+                0
+            ]
+            assert trial["id"] == broken and trial["status"] == "COMPLETED"
+            conn.rollback()
+        assert w.call(route + "/" + broken).json()["status"] == "QUEUED"
+        w.sql(
+            f"UPDATE reconciliation_sources SET report='{{}}' WHERE run_id='{broken}'"
+        )
+        failed = subprocess.run(command, env=worker, capture_output=True)
+        assert failed.returncode == 1 and json.loads(failed.stdout) == dict(
+            id=broken, status="FAILED", version=3
+        )
+        detail = w.call(route + "/" + broken).json()
+        assert detail["status"] == "FAILED" and detail["exception_count"] == 0
+        assert (
+            w.sql(f"SELECT count(*) FROM outbox WHERE aggregate_id='{broken}'") == "3"
+        )
+        assert (
+            w.sql(f"SELECT count(*) FROM audit_log WHERE resource_ref='{broken}'")
+            == "3"
+        )
+        print(
+            "PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events"
+        )
+
 
 def verify(stack, w):
     receipt = check(send(w, create(w)), 200)
@@ -290,6 +413,8 @@ def verify(stack, w):
         RECONCILE_TENANT=T,
         RECONCILE_PASSWORD=password,
     )
+    env.pop("RECONCILE_SOURCE_REF", None)
+    env.pop("RECONCILE_WORKER", None)
     env.pop("RECONCILE_SCOPE", None)
     env.pop("RECONCILE_RUN_ID", None)
 
@@ -401,5 +526,7 @@ def verify(stack, w):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Assertions required")
     with ExitStack() as stack:
         verify(stack, stack.enter_context(sandbox()))

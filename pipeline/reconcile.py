@@ -1,7 +1,7 @@
 """Tenant-bound read-only controls with optional observation recording."""
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from pipeline.provider import Statement, compare
 import os
@@ -60,8 +60,27 @@ def record(url, tenant, password, run, report):
         ).fetchone()[0]
 
 
+def observer_command(url, tenant, password, source=None, report=None):
+    tenant = UUID(tenant)
+    with psycopg.connect(
+        url, user=f"sg_observer_{tenant}", password=password, connect_timeout=5
+    ) as db:
+        db.execute("SET LOCAL lock_timeout='5s'")
+        if source is None:
+            return db.execute(
+                "SELECT public.process_reconciliation(%s)", (tenant,)
+            ).fetchone()[0]
+        return db.execute(
+            "SELECT public.stage_reconciliation(%s,%s,%s)",
+            (tenant, source, psycopg.types.json.Jsonb(report)),
+        ).fetchone()[0]
+
+
 def main():
     try:
+        mode = os.environ.get("RECONCILE_WORKER")
+        if mode not in (None, "once"):
+            raise ValueError("unknown worker mode")
         scope = os.environ.get("RECONCILE_SCOPE", "core_and_live_projection")
         if scope not in ("core", "core_and_live_projection", "integrated"):
             raise ValueError("scope")
@@ -75,6 +94,23 @@ def main():
             )
         url = os.environ["RECONCILE_URL"]
         tenant = os.environ["RECONCILE_TENANT"]
+        source = os.environ.get("RECONCILE_SOURCE_REF")
+        if source is not None and (
+            provider is None or "RECONCILE_RUN_ID" in os.environ
+        ):
+            raise ValueError("staging requires a new integrated report")
+        if mode == "once":
+            if (
+                source is not None
+                or "RECONCILE_RUN_ID" in os.environ
+                or provider is not None
+            ):
+                raise ValueError("worker requires dedicated environment")
+            job = observer_command(
+                url, tenant, os.environ["RECONCILE_OBSERVER_PASSWORD"]
+            )
+            print(json.dumps(job, sort_keys=True))
+            return int(job is not None and job["status"] != "COMPLETED")
         run = None
         report = None
         if "RECONCILE_RUN_ID" in os.environ:
@@ -106,6 +142,22 @@ def main():
                 projection=scope != "core",
                 provider=provider,
             )
+            if source is not None:
+                pin = observer_command(
+                    url,
+                    tenant,
+                    os.environ["RECONCILE_OBSERVER_PASSWORD"],
+                    source,
+                    report,
+                )
+                report["source"] = dict(
+                    source_ref=source,
+                    as_of=datetime.fromisoformat(report["cutoff"])
+                    .astimezone(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
+                    digest=pin,
+                )
             if run is not None:
                 pin = record(url, tenant, password, run, report)
                 report["observation"] = dict(id=str(run), digest=pin, replayed=False)
