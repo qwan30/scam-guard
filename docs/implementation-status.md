@@ -8,7 +8,7 @@
 |---|---|---|
 | WP01 | Active source, hypotheses, references, ADRs, index, CI and all seven contract groups | Complete for Alpha. Buyer interviews remain unvalidated. |
 | WP02 | **PASS · Core sandbox**. Authenticated wallet, transfer state machine, decision and control checks, fenced VND posting, audit, outbox, receipts and replay | Integration with the other Gate B packages remains open. See [test results and limits](../wp/WP02/exit.md). |
-| WP03 | [In progress](../wp/WP03/progress.md) with [paced simulator playback](../wp/WP03/playback.txt), atomic registry withdrawal and offline lineage invalidation, Parquet publication, [Kafka checkpoint recovery](../wp/WP03/stream-v29.txt), Redis parity and [signed replay cache](../pipeline/features/README.md) | Complete isolation, lineage, replay, independent review and integrated acceptance |
+| WP03 | [In progress](../wp/WP03/progress.md) with [1M fixture audit](../wp/WP03/benchmark-fixture.json), [paced simulator playback](../wp/WP03/playback.txt), atomic registry withdrawal and offline lineage invalidation, Parquet publication, [Kafka checkpoint recovery](../wp/WP03/stream-v29.txt), Redis parity and [signed replay cache](../pipeline/features/README.md) | Complete isolation, lineage, replay, independent review and integrated acceptance |
 | WP04 | [In progress](../wp/WP04/progress.md) with authenticated mock-directory recipient verification, purpose-specific consent grant and withdrawal, owner epoch, Unicode result handling and signed HTTPS image intake through the submitted outbox event, owner receipts, online image/result purge and versioned candidate binding with revocation, expiry and [directory-backed context checks](../wp/WP04/context-run.txt) | Integrated risk use, broader lineage, backup verification and orphan recovery |
 | WP05 | [In progress](../wp/WP05/progress.md) with bounded advisory concurrency, timeout, fallback, control and decision persistence from the sandbox Core plus [versioned sandbox signals](../wp/WP05/authority-run.txt) and offline B0–B2 development fitting and calibration plus [isolated shadow scoring](../wp/WP05/shadow-run.txt) | Online features, approved policy and model registry, integrated scoring and independent evaluation |
 | WP06 | [In progress](../wp/WP06/progress.md) with tenant-scoped PostgreSQL image jobs, isolated Vietnamese OCR, local QR fixtures, payment field extraction, redacted results and ready events | Text checks, cancellation and deletion beyond the image and OCR stores, model comparison and independent evaluation |
@@ -18,7 +18,7 @@
 | WP10 | Consumer projection and control requests | Accessible end-to-end consumer UI |
 | WP11 | [In progress](../wp/WP11/progress.md) with scoped human review grants | Fresh risk inputs, promotion service, canary measurement and rollback |
 | WP12 | Financial journal, retention and correction schema, [offline consent and image restore](../wp/WP12/progress.md) | Reconciliation, corrections, full recovery and compensation |
-| WP13 | Manifest, study plan and cost interfaces | Frozen workloads and measured comparisons |
+| WP13 | Manifest, study plan and cost interfaces. The 90-day scale fixture has no mature validation or calibration labels at the next split | Frozen workloads and measured comparisons |
 | WP14 | SLO map, isolation and release checks | Telemetry, recovery and security validation |
 | WP15 | No release claim | Full demonstrations, limitations and dossier |
 

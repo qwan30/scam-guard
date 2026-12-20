@@ -52,3 +52,28 @@ The Core run covered nine events across five topics with dedicated live and repl
 Two independent dev generations at seed 42 produced identical runtime, ordered attempt and offline oracle hashes. The [run record](playback.txt) covers 20,000 attempts per run at two requested rates, 5,000 and 20,000 per second. The tests compare every emitted byte against the independently sorted transfer lines. The CLI validates the full input before emitting and uses a disk queue ordered by availability and line number. The offline oracle is read only by the evaluator test. Both independent reviews passed. Python review reran both tests. Ruff and inventory passed.
 
 These timings cover local output after validation. They exclude Kafka, Core and consumer processing. Benchmark regeneration and challenge execution remain open.
+
+## FR-46 and NFR-11 synthetic scale fixture
+
+[Audit results](benchmark-fixture.json) cover seed 42 on d97643c with Python 3.12, Pillow 13.0.0 and PyArrow 26.0.1. The 90-day fixture has 1,000,000 attempts, 50,000 accounts and 2,200 synthetic images. Batch normalization reported zero duplicate attempts. The audit counted 24,828 late arrivals and 800,288 attempts without evidence. Checks include inventory digests, Parquet row counts, event schedule, split boundaries, oracle alignment and consent-linked evidence references. Image content quality was not assessed.
+
+Only 255,873 training outcomes are confirmed and mature before validation. The two nine-day windows each end before any of their 30-day outcomes mature. Do not tune or calibrate against this fixture at those boundaries. Keep this scale input separate from later model evaluation with a frozen maturation schedule. No scores, final metrics, approved dataset release or sustained throughput claim follows from this run.
+
+Independent review identified duplicate JSON keys and a gap between hashing and parsing. The revised audit checks the parsed bytes and passed the full run again. Both independent re-reviews passed. The Python reviewer reran the regression test. Use private local build directories. Never mount the offline tree in a scoring service.
+
+Reproduce from the repo root with a fresh output directory and the same local font. The local Grant reproduces batch validation without conferring release rights.
+
+```powershell
+.venv/Scripts/python -X utf8 simulator/sentinel-pay-sim/generate.py --profile benchmark --seed 42 --output build/benchmark-d97643c --font C:/Windows/Fonts/arial.ttf
+@'
+from pathlib import Path
+from pipeline.batch.publish import Grant,publish,digest,decode
+p=Path("build/benchmark-d97643c/runtime")
+m=p/"manifest.json"
+grant=Grant(decode(m.read_bytes())["tenant_id"],"benchmark1",digest(m))
+snapshot=publish(p,Path("build/benchmark-lake"),grant)
+print(snapshot,digest(snapshot/"manifest.json"))
+'@ | .venv/Scripts/python -X utf8 -
+.venv/Scripts/python -X utf8 -m research.benchmark_audit build/benchmark-d97643c d9df511c18812b25f714c49798459c2f198fa5bc436203c2d2293cdebadd4e7c build/benchmark-lake/published/sentinel/a2af2ff2-e191-4220-a2b9-d3a35871d0ea/benchmark1 d3ffcf528c54386f983681b891ca2e2a4ea2e55cb470fdcb1d9add1e46aa8b2d
+.venv/Scripts/python -X utf8 -m pytest -q research/test_benchmark_audit.py
+```
