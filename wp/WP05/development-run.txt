@@ -1,0 +1,10 @@
+Local synthetic engineering checks only
+python -X utf8 -m pytest -q pipeline/risk simulator/sentinel-pay-sim
+24 passed, 2 subtests passed in 31.02s
+python -X utf8 simulator/sentinel-pay-sim/generate.py --output build/risk-dev-v3 --seed 42 --maturity-gaps
+python -X utf8 -m pipeline.risk.development build/risk-dev-v3/development d6593f51765db15cc12198ab8b4adce6f13eef163b4e3f8a08bbb941759a2610 build/risk-candidates-v3 --seed 137
+{"eligible": {"calibration": 1916, "train": 11520, "validation": 1925}, "excluded": {"calibration/unknown": 84, "train/revoked": 1, "train/unknown": 479, "validation/unknown": 75}, "profile": "development-gaps-v1", "seed": 137, "sha256": {"B0": "44010d9142c9d261f107498dfb952ba65737f2bce20f18d6601ac23edf408678", "B1": "4f99dfa0719e28db1618c161ddb55285283a6f4c6fbe69b3dbbb46e2679dd627", "B2": "feadb6a9ee61f4cbf89f6ae3fa9e8c181ced8feb37391a70f5bc07c74171d6ff"}, "source_sha256": "d6593f51765db15cc12198ab8b4adce6f13eef163b4e3f8a08bbb941759a2610"}
+{"name": "B0", "selection_ap": 0.02308309467566891, "validation_ap": 0.023376623376623377, "calibration": "constant_prevalence", "thresholds": {"0.001": 0.015657620041753664, "0.01": 0.015657620041753664}}
+{"name": "B1", "selection_ap": 0.026581370035106883, "validation_ap": 0.026581370035106883, "calibration": "platt", "thresholds": {"0.001": 0.020211926320885948, "0.01": 0.01922530658822537}}
+{"name": "B2", "selection_ap": 0.02463729469436938, "validation_ap": 0.02463729469436938, "calibration": "platt", "thresholds": {"0.001": 0.018807333153820775, "0.01": 0.018134850051659903}}
+Independent re-review PASS for development fitting only (ml_baselines, binding_python_audit, binding_review).

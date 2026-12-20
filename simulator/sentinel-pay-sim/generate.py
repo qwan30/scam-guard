@@ -116,6 +116,11 @@ def generate(root, args):
         items = stream(evidence, "items.jsonl")
         for account in accounts:
             emit(account_file, schema_version=1, tenant_id=tenant, account_id=account)
+        if args.maturity_gaps:
+            development = root / "development"
+            development.mkdir(mode=0o700)
+            attempts = stream(development, "attempts.jsonl")
+            outcomes = stream(development, "outcomes.jsonl")
         actions = list(ACTIONS)
         rng.shuffle(actions)
         sample = dict(zip(rng.sample(range(size), len(actions)), actions))
@@ -129,6 +134,8 @@ def generate(root, args):
             time = i * 90 * DAY // size
             day = time // DAY
             phase = (day >= 54) + (day >= 63) + (day >= 72)
+            if args.maturity_gaps:
+                time += phase * 30 * DAY
             challenge = sample.get(i)
             active = actors * (8 + (day >= 36) + (day >= 72)) // 10
             sender = rng.randrange(active)
@@ -200,8 +207,7 @@ def generate(root, args):
                     text=text,
                     available_at=stamp(time + (600 if challenge == "pending" else 0)),
                 )
-            emit(
-                transfers,
+            attempt = dict(
                 schema_version=1,
                 tenant_id=tenant,
                 intent_id=intent,
@@ -213,6 +219,7 @@ def generate(root, args):
                 device_id=device,
                 evidence_id=evidence_id,
             )
+            emit(transfers, **attempt)
             weight = (0.4, 1.9, 0.7)[clue] * (2 if sender < 8 else 1)
             label = (
                 "positive" if labels.random() < args.prevalence * weight else "negative"
@@ -226,6 +233,15 @@ def generate(root, args):
                 label = "revoked"
             if challenge in ("expense", "shared_device"):
                 label = "negative"
+            if args.maturity_gaps and phase < 3:
+                emit(attempts, **attempt)
+                emit(
+                    outcomes,
+                    intent_id=intent,
+                    split=SPLITS[phase],
+                    label=label,
+                    known_at=None if label == "unknown" else stamp(time + 30 * DAY),
+                )
             emit(
                 oracle,
                 intent_id=intent,
@@ -253,6 +269,19 @@ def generate(root, args):
             counts=files,
             sha256={f: digest(runtime / f) for f in files},
         )
+    if args.maturity_gaps:
+        with (development / "manifest.json").open("x") as out:
+            emit(
+                out,
+                tenant_id=tenant,
+                generator=digest(Path(__file__)),
+                profile="development-gaps-v1",
+                cutoff=stamp(162 * DAY),
+                sha256={
+                    f: digest(development / f)
+                    for f in ("attempts.jsonl", "outcomes.jsonl")
+                },
+            )
     if args.font:
         render(evidence, args.font)
     metadata = {k: v for k, v in vars(args).items() if k not in ("font", "output")}
@@ -271,6 +300,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--profile", choices=PROFILES, default="dev")
     parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument(
+        "--maturity-gaps",
+        action="store_true",
+        help="Separate the four development partitions by 30 idle days each",
+    )
     parser.add_argument("--accounts", type=int)
     parser.add_argument("--households", type=int)
     parser.add_argument("--merchants", type=int, default=20)
@@ -286,6 +320,8 @@ def main():
         or args.merchants < 1
     ):
         parser.error("invalid probability or merchant count")
+    if args.maturity_gaps and args.profile != "dev":
+        parser.error("maturity gaps require the development profile")
     if args.output.exists():
         parser.error("output already exists")
     args.output.parent.mkdir(parents=True, exist_ok=True)
