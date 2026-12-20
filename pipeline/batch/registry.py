@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 
 from cryptography.exceptions import InvalidSignature
 
+from pipeline.lineage.index import Index, SCHEMA
 from pipeline.batch.publish import Grant, Rejected, decode, digest, publish, require
 
 
@@ -62,6 +63,9 @@ class Registry:
         root.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.root = root
         self.owners = dict(owners)
+        self.path = self.root / "registry.sqlite"
+        with closing(sqlite3.connect(self.path)) as db:
+            db.executescript(SCHEMA)
         with self.transaction() as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS audit(ticket TEXT, at INTEGER, outcome TEXT)"
@@ -73,7 +77,8 @@ class Registry:
 
     @contextmanager
     def transaction(self):
-        with closing(sqlite3.connect(self.root / "registry.sqlite")) as db, db:
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("PRAGMA foreign_keys=ON")
             db.execute("BEGIN IMMEDIATE")
             yield db
 
@@ -193,21 +198,35 @@ class Registry:
 
     def resolve(self, a, actor):
         with self.transaction() as db:
+            return self._resolve(db, a, actor)
+
+    def _resolve(self, db, a, actor):
+        self.authorize(a, actor)
+        state, h = self.state(db, a)
+        require(state == "released", "unreleased")
+        source, owner = db.execute(
+            "SELECT source_signature,owner_signature FROM releases WHERE ticket=?",
+            (a.ticket,),
+        ).fetchone()
+        self.verify(a, source)
+        self.verify(a, owner, h)
+        path = self.inspect(a, h)
+        self.authorize(a, actor)
+        return path, h
+
+    def ingest(self, a, actor):
+        self.authorize(a, actor)
+        index = Index(self.path, a.grant.tenant)
+        with self.transaction() as db:
+            path, h = self._resolve(db, a, actor)
+            require(not index.busy(db), "correction_pending")
+            index.load_origin(db, path, a.grant, h, release="release:" + a.ticket)
             self.authorize(a, actor)
-            state, h = self.state(db, a)
-            require(state == "released", "unreleased")
-            source, owner = db.execute(
-                "SELECT source_signature,owner_signature FROM releases WHERE ticket=?",
-                (a.ticket,),
-            ).fetchone()
-            self.verify(a, source)
-            self.verify(a, owner, h)
-            path = self.inspect(a, h)
-            self.authorize(a, actor)
-            return path, h
+            return h
 
     def revoke(self, a, signature):
         self.verify(a, signature, "revoke")
+        index = Index(self.path, a.grant.tenant)
         with self.transaction() as db:
             row = db.execute(
                 "SELECT ticket,state FROM releases WHERE dataset=?", (a.dataset,)
@@ -221,4 +240,5 @@ class Registry:
                 VALUES(?,?,'revoked',?,?) ON CONFLICT(dataset) DO UPDATE SET state='revoked',withdrawal=excluded.withdrawal""",
                 (a.dataset, a.ticket, a.message(), signature),
             )
+            index.invalidate(db, "release:" + a.ticket)
             self.audit(db, a, "revoked")

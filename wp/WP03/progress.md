@@ -19,3 +19,14 @@ See [local checks](checks.txt). Repeat with Python 3.12, the batch and features 
 ## Signed registry re-review at bf45f39
 
 Independent Python review passed after binding withdrawal to the exact release ticket. A different signed ticket for the same dataset version returns version_conflict without changing the release or its history. The matching withdrawal prevents subsequent release and resolution. Both runs of python -m pytest -q pipeline/batch/test_registry.py passed all five tests. This verifies local synthetic authorization behavior only. Downstream consumers, cached artifacts, replay and lineage still need integrated revocation checks.
+
+## NFR-09 shared registry and offline lineage
+
+Registry.ingest verifies a signed release and attaches source and release parents to each row under the same write lock. Withdrawal invalidates the release and enqueues correction in the registry transaction. Pending corrections block current reads and derivation for the tenant until the worker drains the queue. The restart test follows dependencies through feature, dataset and model nodes. An injected queue write failure rolls back both registry and lineage changes.
+
+Review reproduced a stale direct import after withdrawal before first ingest. The loader now checks the ticket, report digest and released state. Event derivation cannot recreate a reserved batch row. Concurrent import and withdrawal leave no current row. See [operating constraints](../../pipeline/lineage/README.md). Existing standalone stores and external caches are outside this transaction. No online commit fencing or latency result follows from these tests.
+
+- python -X utf8 -m pytest -q pipeline/batch pipeline/lineage passed 20 tests including rollback, restart, race and stale import.
+- ruff check and ruff format --check passed for both directories. Python review independently reran the tests.
+- python -X utf8 -m alpha.inventory passed.
+- Independent code and Python re-reviews passed after both guards.

@@ -103,6 +103,7 @@ class Index:
     def derive(self, child, parents):
         bound(len(parents))
         allowed = INPUTS.get(kind(child), set())
+        check(not re.match(r"row:[0-9a-f]{64}:", child))
         with self.transaction(write=True) as db:
             for parent in parents:
                 check(kind(parent) in allowed and self.status(db, parent) == (0,))
@@ -198,6 +199,30 @@ class Index:
             return not self.busy(db)
 
     def ingest(self, snapshot, grant, release_digest):
+        with self.transaction(write=True) as db:
+            self.load_origin(db, snapshot, grant, release_digest)
+
+    def load_origin(self, db, snapshot, grant, release_digest, *, release=None):
+        shared = db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='releases'"
+        ).fetchone()
+        if shared:
+            check(db.in_transaction and release and kind(release) == "release")
+            check(
+                db.execute(
+                    "SELECT 1 FROM releases WHERE ticket=? AND report=? AND state='released'",
+                    (release.removeprefix("release:"), release_digest),
+                ).fetchone()
+            )
+        else:
+            check(release is None)
+        if release:
+            check(kind(release) == "release")
+            db.execute(
+                "INSERT OR IGNORE INTO nodes(tenant,ref) VALUES(?,?)",
+                (self.tenant, release),
+            )
+            check(self.status(db, release) == (0,))
         raw = (snapshot / "manifest.json").read_bytes()
         check(hashlib.sha256(raw).hexdigest() == release_digest)
         report = json.loads(raw)
@@ -220,7 +245,6 @@ class Index:
                 closing(
                     sqlite3.connect(copy.as_uri() + "?mode=ro&immutable=1", uri=True)
                 ) as origin,
-                self.transaction(write=True) as db,
             ):
                 origin.execute("PRAGMA trusted_schema=OFF")
                 count = 0
@@ -240,5 +264,10 @@ class Index:
                         "INSERT OR IGNORE INTO edges VALUES(?,?,?)",
                         (self.tenant, source, row),
                     )
+                    if release:
+                        db.execute(
+                            "INSERT OR IGNORE INTO edges VALUES(?,?,?)",
+                            (self.tenant, release, row),
+                        )
                     count += 1
                 check(count == report["transfers"] and count > 0)

@@ -1,4 +1,7 @@
 import json
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from dataclasses import replace
 from time import time
 
@@ -7,7 +10,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from pipeline.batch.publish import Rejected
 from pipeline.batch.registry import Approval, Registry
-from pipeline.batch.test_publish import setup_batch, tenant
+from pipeline.batch.test_publish import setup_batch, tenant, intent
+from pipeline.lineage.index import Index
 
 
 @pytest.fixture
@@ -100,3 +104,106 @@ def test_withdrawal_must_target_current_ticket(tmp_path, world):
     assert registry.resolve(approval, "loader")[1] == manifest
     registry.revoke(approval, key.sign(approval.message("revoke")))
     assert registry.history(approval) == ["staged", "released", "revoked"]
+
+
+def test_registry_lineage_atomic_withdrawal(tmp_path, world):
+    registry, a, key = world
+    h = registry.stage(tmp_path, a, key.sign(a.message()), "loader")
+    index = Index(registry.path, tenant)
+    with pytest.raises(Rejected):
+        registry.ingest(a, "loader")
+    registry.release(a, key.sign(a.message(h)), "loader")
+    with pytest.raises(Rejected):
+        registry.ingest(a, "wrong")
+    snapshot, _ = registry.resolve(a, "loader")
+    with pytest.raises(ValueError):
+        index.ingest(snapshot, a.grant, h)
+    for _ in range(2):
+        assert registry.ingest(a, "loader") == h
+    row = f"row:{h}:{intent}"
+    root = "release:" + a.ticket
+    assert root in index.trace(row, upstream=True)
+    index.derive("feature:test", [row])
+    index.derive("dataset:test", ["feature:test"])
+    index.derive("model:test", ["dataset:test"])
+    index.event("event:unrelated")
+    signature = key.sign(a.message("revoke"))
+    with registry.transaction() as db:
+        db.execute(
+            "CREATE TRIGGER fail BEFORE INSERT ON pending BEGIN SELECT RAISE(ABORT,'interrupt'); END"
+        )
+    with pytest.raises(sqlite3.IntegrityError):
+        registry.revoke(a, signature)
+    index.require_current("model:test")
+    assert registry.history(a) == ["staged", "released"]
+    assert registry.resolve(a, "loader")[1] == h
+    with registry.transaction() as db:
+        db.execute("DROP TRIGGER fail")
+    registry.revoke(a, signature)
+    registry.revoke(a, signature)
+    with pytest.raises(ValueError):
+        index.require_current("model:test")
+    assert not index.advance(1)
+    resumed = Index(registry.path, tenant)
+    for _ in range(10):
+        if resumed.advance(1):
+            break
+    resumed.require_current("event:unrelated")
+    for ref in [root, row, "feature:test", "dataset:test", "model:test"]:
+        with pytest.raises(ValueError):
+            resumed.require_current(ref)
+    with pytest.raises(Rejected, match="revoked"):
+        registry.ingest(a, "loader")
+    assert registry.history(a) == ["staged", "released", "revoked"]
+
+
+def test_ingest_withdrawal_race(tmp_path, world):
+    registry, a, key = world
+    h = registry.stage(tmp_path, a, key.sign(a.message()), "loader")
+    registry.release(a, key.sign(a.message(h)), "loader")
+    start = Barrier(2, timeout=5)
+
+    def ingest():
+        start.wait()
+        try:
+            return registry.ingest(a, "loader")
+        except Rejected as error:
+            assert str(error) == "revoked"
+            return None
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        task = pool.submit(ingest)
+        start.wait()
+        registry.revoke(a, key.sign(a.message("revoke")))
+        result = task.result()
+    index = Index(registry.path, tenant)
+    row = f"row:{h}:{intent}"
+    with pytest.raises(ValueError):
+        index.require_current(row)
+    for _ in range(4):
+        if index.advance(1):
+            break
+    with index.transaction() as db:
+        assert index.status(db, row) == ((1,) if result == h else None)
+    assert registry.history(a) == ["staged", "released", "revoked"]
+
+
+def test_stale_snapshot_never_becomes_current(tmp_path, world):
+    registry, a, key = world
+    h = registry.stage(tmp_path, a, key.sign(a.message()), "loader")
+    registry.release(a, key.sign(a.message(h)), "loader")
+    snapshot, _ = registry.resolve(a, "loader")
+    index = Index(registry.path, tenant)
+    for release in (None, "release:wrong", "event:" + a.ticket):
+        with pytest.raises(ValueError), index.transaction(write=True) as db:
+            index.load_origin(db, snapshot, a.grant, h, release=release)
+    registry.revoke(a, key.sign(a.message("revoke")))
+    for release in (None, "release:" + a.ticket):
+        with pytest.raises(ValueError), index.transaction(write=True) as db:
+            index.load_origin(db, snapshot, a.grant, h, release=release)
+    with pytest.raises(ValueError):
+        index.require_current(f"row:{h}:{intent}")
+
+    index.event("event:manual")
+    with pytest.raises(ValueError):
+        index.derive(f"row:{h}:{intent}", ["event:manual"])
