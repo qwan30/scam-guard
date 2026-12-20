@@ -119,7 +119,7 @@ class Sandbox:
         key = base64.b64decode(self.env["WALLET_JWT_KEY"])
         return data + "." + b64(hmac.digest(key, data.encode(), hashlib.sha256))
 
-    def start(self):
+    def start(self, core=CORE):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
@@ -133,7 +133,7 @@ class Sandbox:
                 [
                     "java",
                     "-jar",
-                    CORE / "target/wallet-1.0.0.jar",
+                    core / "target/wallet-1.0.0.jar",
                     f"--server.port={port}",
                 ],
                 env=self.env,
@@ -179,8 +179,26 @@ class Sandbox:
         )
 
 
+def migrate(core, port, password):
+    migrations = core / "src/main/resources/db/migration"
+    subprocess.run(
+        [
+            "java",
+            "-cp",
+            DB / "target/dependency/*",
+            DB / "Migrate.java",
+            port,
+            "postgres",
+            migrations.resolve().as_posix(),
+            str(len(list(migrations.glob("V*__*.sql")))),
+        ],
+        env=os.environ | {"SANDBOX_PG": password},
+        check=True,
+    )
+
+
 @contextmanager
-def sandbox(*, tls=False):
+def sandbox(*, tls=False, previous=None):
     password = secrets.token_urlsafe(32)
     testcontainers_config.ryuk_disabled = True
     pg = DockerContainer(IMAGE).with_env("POSTGRES_PASSWORD", password)
@@ -198,27 +216,16 @@ def sandbox(*, tls=False):
             ):
                 break
             time.sleep(0.5)
-        migrations = CORE / "src/main/resources/db/migration"
-        subprocess.run(
-            [
-                "java",
-                "-cp",
-                DB / "target/dependency/*",
-                DB / "Migrate.java",
-                port,
-                "postgres",
-                migrations.resolve().as_posix(),
-                str(len(list(migrations.glob("V*__*.sql")))),
-            ],
-            env=os.environ | {"SANDBOX_PG": password},
-            check=True,
-        )
+        core = previous / "services/core" if previous else CORE
+        migrate(core, port, password)
         secret = secrets.token_urlsafe(32)
         seed = (
             b"\\set app_password "
             + secret.encode()
             + b"\n"
-            + (HERE / "seed.sql").read_bytes()
+            + (
+                (previous / "tests/wallet" if previous else HERE) / "seed.sql"
+            ).read_bytes()
         )
         subprocess.run(
             [
@@ -247,7 +254,15 @@ def sandbox(*, tls=False):
         if tls:
             wallet.verify = configure_tls(env, Path(root))
         try:
-            wallet.start()
+            wallet.start(core)
+            if previous:
+
+                def upgrade():
+                    wallet.stop()
+                    migrate(CORE, port, password)
+                    wallet.start()
+
+                wallet.upgrade = upgrade
             yield wallet
         finally:
             wallet.stop()

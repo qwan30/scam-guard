@@ -18,7 +18,7 @@ class DecisionEnvelopeTest {
     private RiskInput input(Instant deadline, RiskInput.ReviewGrant grant) {
         return new RiskInput(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
             UUID.fromString("00000000-0000-7000-8000-000000000004"), "destination",
-            98765L, 1, 3, "a".repeat(64), UUID.randomUUID(), deadline, 1, 1, 1, 1, grant, com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode());
+            98765L, 1, 3, "a".repeat(64), UUID.randomUUID(), deadline, 1, 1, 1, 1, grant, com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode(), RiskSignal.REVIEW);
     }
 
     @ParameterizedTest

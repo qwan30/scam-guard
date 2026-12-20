@@ -50,7 +50,7 @@ record DecisionEnvelope(UUID id, UUID snapshot, UUID reason, UUID request, Insta
         boolean uncertain = result.action == null || result == RiskResult.DEGRADED;
         assessment.putArray("reason_instances").addObject()
             .put("reason_instance_id", reason.toString())
-            .put("reason_code", result.action == null ? result.status : RiskSignal.fixture(input.recipient()).name())
+            .put("reason_code", result.action == null ? result.status : input.signal().name())
             .put("kind", uncertain ? "UNCERTAINTY" : "FACT")
             .put("source_ref", input.recipient().toString());
 
@@ -78,7 +78,7 @@ record DecisionEnvelope(UUID id, UUID snapshot, UUID reason, UUID request, Insta
             .put("prior", Objects.toString(input.prior(), null)).put("policy", POLICY)
             .put("fallback", FALLBACK).put("challenge", challenge).put("snapshot", snapshot.toString())
             .putNull("model").put("source", input.recipient().toString())
-            .put("deny_supported", RiskSignal.fixture(input.recipient()) == RiskSignal.RESTRICTED);
+            .put("deny_supported", input.signal() == RiskSignal.RESTRICTED);
         context.set("facts", input.facts());
         context.set("epochs", input.epochs());
         context.set("scope", e.get("review_scope"));

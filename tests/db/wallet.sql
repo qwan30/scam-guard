@@ -30,11 +30,12 @@ BEGIN
                (t,credit,payee,credit,'VND','WALLET','CREDIT','ACTIVE'),
                (t,funding,NULL,funding,'VND','FUNDING_CONTRA','DEBIT','ACTIVE');
     INSERT INTO recipients(tenant_id,id,owner_id,destination_ref) VALUES (t,recipient,payer,credit);
-    INSERT INTO authority_epochs(tenant_id,id,resource_type,resource_id,resource_version,epoch,scope)
-        VALUES (t,gen_random_uuid(),'POLICY','sandbox',1,1,'PAYMENT'),
-               (t,gen_random_uuid(),'RECIPIENT',recipient,1,1,'PAYMENT');
+    INSERT INTO authority_epochs(tenant_id,id,resource_type,resource_id,resource_version,epoch,scope,sandbox_signal)
+        VALUES (t,gen_random_uuid(),'POLICY','sandbox',1,1,'PAYMENT','MISSING'),
+               (t,gen_random_uuid(),'RECIPIENT',recipient,1,1,'PAYMENT','NEW_RECIPIENT');
     SET LOCAL ROLE sentinel_wallet;
     ASSERT NOT has_function_privilege(current_user,'post_journal'::regproc,'execute');
+    ASSERT NOT has_function_privilege(current_user,'persist_wallet_decision'::regproc,'execute');
     ASSERT NOT has_function_privilege(current_user,'persist_decision'::regproc,'execute');
     ASSERT NOT has_any_column_privilege(current_user,'accounts','UPDATE');
     ASSERT NOT has_any_column_privilege(current_user,'authority_epochs','UPDATE');
@@ -59,6 +60,16 @@ BEGIN
         'review_scope',NULL,'authority_epochs',epochs,'evaluated_at',now(),'expires_at',expiry,
         'allowed_next_actions','["WARN_ACK"]'::jsonb,'supersedes',NULL);
     envelope := envelope || jsonb_build_object('decision_envelope_hash',contract_digest(envelope));
+    BEGIN
+        PERFORM wallet_decide(envelope || '{"action":"ALLOW"}'::jsonb,'{}'::jsonb);
+        RAISE EXCEPTION 'weaker decision accepted';
+    EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='REEVALUATION_REQUIRED',SQLERRM;
+    END;
+    BEGIN
+        PERFORM wallet_decide(envelope || '{"action":"DENY"}'::jsonb,'{"deny_supported":true}'::jsonb);
+        RAISE EXCEPTION 'unsupported denial accepted';
+    EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='REEVALUATION_REQUIRED',SQLERRM;
+    END;
     PERFORM wallet_decide(envelope,jsonb_build_object('facts',facts,'decision',decision,'prior',NULL,'now',now(),
         'deadline',expiry,'policy','sandbox-v1','epochs',epochs,'reasons','[]'::jsonb,'snapshot',NULL,'model',NULL));
     UPDATE transfer_intents SET state='WARN_PENDING',state_version=3,current_decision_id=decision WHERE id=transfer;

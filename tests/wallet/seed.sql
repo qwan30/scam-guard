@@ -23,16 +23,17 @@ BEGIN
           VALUES(t,src,payer,src,'VND','WALLET','CREDIT','ACTIVE'),
             (t,contra,NULL,contra,'VND','OPENING_CONTRA','DEBIT','ACTIVE');
         PERFORM post_journal(gen_random_uuid(),'OPENING',gen_random_uuid(),contra,src,10000000,'VND','opening');
-        INSERT INTO authority_epochs(tenant_id,id,resource_type,resource_id,resource_version,epoch,scope)
-          VALUES (t,gen_random_uuid(),'POLICY','sandbox',1,1,'PAYMENT');
+        INSERT INTO authority_epochs(tenant_id,id,resource_type,resource_id,resource_version,epoch,scope,sandbox_signal)
+          VALUES (t,gen_random_uuid(),'POLICY','sandbox',1,1,'PAYMENT','MISSING');
         FOR n IN 1..8 LOOP
             dst := ('30000000-0000-4000-8000-00000000000'||n)::uuid;
             recipient := ('40000000-0000-4000-8000-00000000000'||n)::uuid;
             INSERT INTO accounts(tenant_id,id,owner_id,pseudonymous_ref,currency,account_type,normal_side,status)
                 VALUES(t,dst,seller,dst,'VND','WALLET','CREDIT','ACTIVE');
             INSERT INTO recipients(tenant_id,id,owner_id,destination_ref) VALUES(t,recipient,payer,dst);
-            INSERT INTO authority_epochs(tenant_id,id,resource_type,resource_id,resource_version,epoch,scope)
-              VALUES (t,gen_random_uuid(),'RECIPIENT',recipient,1,1,'PAYMENT');
+            INSERT INTO authority_epochs(tenant_id,id,resource_type,resource_id,resource_version,epoch,scope,sandbox_signal)
+              VALUES (t,gen_random_uuid(),'RECIPIENT',recipient,1,1,'PAYMENT',
+                (ARRAY['CLEAR','NEW_RECIPIENT','CHECK_IDENTITY','REVIEW','RESTRICTED','MISSING','PARTIAL','OFFLINE'])[n]);
         END LOOP;
     END LOOP;
 END $$;

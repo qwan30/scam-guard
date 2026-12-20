@@ -776,6 +776,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V27"
     },
+    "services/core/src/main/resources/db/migration/V28__risk_authority.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "65b960d11d0b40343b597132c53e3d7185fbed0e430d369da819ec9663aeb25a",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V28"
+    },
     "services/core/src/main/resources/db/migration/V2__cases_and_evidence.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

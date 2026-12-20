@@ -90,7 +90,7 @@ class Decisions {
         var grant = grant(actor, intent);
         var rows = db.query("""
             SELECT i.*, wallet_evidence_revisions(i.id) revisions, least(i.expires_at,i.hold_deadline) deadline, r.destination_ref,
-                   a.epoch owner_epoch, a.resource_version owner_version,
+                   a.sandbox_signal, a.epoch owner_epoch, a.resource_version owner_version,
                    p.epoch policy_epoch, p.resource_version policy_version
             FROM transfer_intents i
             JOIN recipients r ON (r.tenant_id,r.id,r.owner_id)=(i.tenant_id,i.recipient_ref,i.principal_id)
@@ -108,7 +108,7 @@ class Decisions {
                 rs.getString("intent_hash"), rs.getObject("current_decision_id", UUID.class),
                 rs.getTimestamp("deadline").toInstant(), rs.getLong("owner_epoch"),
                 rs.getLong("owner_version"), rs.getLong("policy_epoch"), rs.getLong("policy_version"), grant,
-                revisions(rs.getString("revisions"))),
+                revisions(rs.getString("revisions")), RiskSignal.valueOf(rs.getString("sandbox_signal"))),
             actor.tenant(), actor.user(), intent);
         if (rows.isEmpty()) throw new Fault("REEVALUATION_REQUIRED");
         var input = rows.getFirst();
@@ -117,7 +117,7 @@ class Decisions {
     }
 
     RiskResult evaluate(RiskInput input) {
-        return policy.evaluate(input.recipient(), input.grant() != null);
+        return policy.evaluate(input.signal(), input.grant() != null);
     }
 
     void finish(Actor actor, RiskInput input, RiskResult result, String trace) {
@@ -172,9 +172,9 @@ class Decisions {
         var missing = decision.value().at("/risk_assessment/quality_flags");
         db.update("""
             INSERT INTO feature_snapshots(tenant_id,id,schema_version,as_of,values,availability_timestamps,
-                missing_flags,hash) VALUES (?,?,1,?,?::jsonb,?::jsonb,?::jsonb,?)
+                missing_flags,hash,sandbox_signal) VALUES (?,?,1,?,?::jsonb,?::jsonb,?::jsonb,?,?)
             """, input.tenant(), decision.snapshot(), Timestamp.from(now), values.toString(),
-            timestamps.toString(), missing.toString(), digest(values));
+            timestamps.toString(), missing.toString(), digest(values), input.signal().name());
     }
 
     private void openHold(RiskInput input, DecisionEnvelope decision, String trace) {
