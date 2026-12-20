@@ -101,27 +101,29 @@ class Index:
             check(self.status(db, ref) == (0,))
 
     def derive(self, child, parents):
+        with self.transaction(write=True) as db:
+            self.derive_in(db, child, parents)
+
+    def derive_in(self, db, child, parents):
+        check(db.in_transaction and not self.busy(db))
         bound(len(parents))
         allowed = INPUTS.get(kind(child), set())
         check(not re.match(r"row:[0-9a-f]{64}:", child))
-        with self.transaction(write=True) as db:
-            for parent in parents:
-                check(kind(parent) in allowed and self.status(db, parent) == (0,))
-            if self.status(db, child):
-                check(self.status(db, child) == (0,))
-                existing = db.execute(
-                    "SELECT parent FROM edges WHERE tenant=? AND child=? LIMIT 4097",
-                    (self.tenant, child),
-                )
-                check({r[0] for r in existing} == set(parents))
-                return
-            db.execute(
-                "INSERT INTO nodes(tenant,ref) VALUES(?,?)", (self.tenant, child)
+        for parent in parents:
+            check(kind(parent) in allowed and self.status(db, parent) == (0,))
+        if self.status(db, child):
+            check(self.status(db, child) == (0,))
+            existing = db.execute(
+                "SELECT parent FROM edges WHERE tenant=? AND child=? LIMIT 4097",
+                (self.tenant, child),
             )
-            db.executemany(
-                "INSERT INTO edges VALUES(?,?,?)",
-                ((self.tenant, p, child) for p in set(parents)),
-            )
+            check({r[0] for r in existing} == set(parents))
+            return
+        db.execute("INSERT INTO nodes(tenant,ref) VALUES(?,?)", (self.tenant, child))
+        db.executemany(
+            "INSERT INTO edges VALUES(?,?,?)",
+            ((self.tenant, p, child) for p in set(parents)),
+        )
 
     def trace(self, ref, *, upstream=False, limit=1024):
         bound(limit)

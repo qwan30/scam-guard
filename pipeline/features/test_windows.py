@@ -94,3 +94,115 @@ def test_conflicting_superseded_revision():
     for order in (rows, reversed(rows)):
         with pytest.raises(ValueError, match="conflicting revision"):
             offline(order, tenant, sender, t + timedelta(seconds=1))
+
+
+def test_signed_replay(cache, tmp_path, monkeypatch):
+    from time import time
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from pipeline.batch.registry import Registry, Approval
+    from pipeline.batch.publish import Rejected
+    from pipeline.batch.test_publish import setup_batch, tenant, sender, receiver
+    from pipeline.features.replay import Replay
+
+    key = Ed25519PrivateKey.generate()
+    registry = Registry(tmp_path / "vault", {tenant: key.public_key()})
+    a = Approval(
+        setup_batch(tmp_path), "loader", int(time()) + 600, 1, 2, 500000, 0, 1000000
+    )
+    h = registry.stage(tmp_path, a, key.sign(a.message()), "loader")
+    replay = Replay(registry, cache, a, "loader")
+    with pytest.raises(Rejected):
+        replay.build()
+    registry.release(a, key.sign(a.message(h)), "loader")
+    assert replay.build() == replay.build() == 1
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    after = now + timedelta(microseconds=1)
+    assert replay.read(sender, now) == (0, 0)
+    assert replay.read(sender, after) == (1, 5000)
+    assert online(cache, tenant, sender, after) == (0, 0)
+    with pytest.raises(Rejected):
+        Replay(registry, cache, a, "other").read(sender, after)
+    with pytest.raises(Rejected):
+        replay.read(receiver, after)
+    (entry,) = cache.scan_iter(match="replay:*")
+    assert 0 < cache.ttl(entry) <= 600
+    cache.set(entry, b"[]")
+    with pytest.raises(Rejected, match="cache_unavailable"):
+        replay.read(sender, after)
+    cache.delete(entry)
+    with pytest.raises(Rejected, match="cache_unavailable"):
+        replay.read(sender, after)
+    assert replay.build() == 1
+    get = cache.get
+
+    def race(name):
+        data = get(name)
+        registry.revoke(a, key.sign(a.message("revoke")))
+        return data
+
+    monkeypatch.setattr(cache, "get", race)
+    with pytest.raises(Rejected, match="revoked"):
+        replay.read(sender, after)
+    assert get(entry)
+    with pytest.raises(Rejected):
+        replay.build()
+    with pytest.raises(Rejected):
+        replay.read(sender, after)
+    from redis.exceptions import ConnectionError
+
+    def disconnected(*args):
+        raise ConnectionError()
+
+    with monkeypatch.context() as m:
+        m.setattr(cache, "eval", disconnected)
+        with pytest.raises(ConnectionError):
+            replay.purge()
+    restarted = Replay(registry, cache, a, "loader")
+    assert restarted.purge() == 1
+    assert not get(entry)
+    assert restarted.purge() == 0
+
+
+@pytest.mark.parametrize("scenario", ["first", "rebuild", "lost_reply"])
+def test_replay_write_recovery(cache, tmp_path, monkeypatch, scenario):
+    from time import time
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from pipeline.batch.registry import Registry, Approval
+    from pipeline.batch.publish import Rejected
+    from pipeline.batch.test_publish import setup_batch, tenant
+    from pipeline.features.replay import Replay
+
+    key = Ed25519PrivateKey.generate()
+    registry = Registry(tmp_path / "vault", {tenant: key.public_key()})
+    a = Approval(
+        setup_batch(tmp_path), "loader", int(time()) + 600, 1, 2, 500000, 0, 1000000
+    )
+    h = registry.stage(tmp_path, a, key.sign(a.message()), "loader")
+    registry.release(a, key.sign(a.message(h)), "loader")
+    replay = Replay(registry, cache, a, "loader")
+    if scenario == "rebuild":
+        replay.build()
+    original = cache.eval
+
+    def interrupt(*args):
+        if scenario == "lost_reply":
+            original(*args)
+            raise ConnectionError()
+        registry.revoke(a, key.sign(a.message("revoke")))
+        if scenario == "rebuild":
+            assert replay.purge() == 1
+        return original(*args)
+
+    with monkeypatch.context() as m:
+        m.setattr(
+            cache,
+            "eval",
+            lambda *args: original(*args) if "DEL" in args[0] else interrupt(*args),
+        )
+        with pytest.raises(ConnectionError if scenario == "lost_reply" else Rejected):
+            replay.build()
+    registry.revoke(a, key.sign(a.message("revoke")))
+    restarted = Replay(registry, cache, a, "loader")
+    assert restarted.purge() == (0 if scenario == "rebuild" else 1)
+    (marker,) = cache.scan_iter(match="replay:*")
+    assert marker.endswith(b":blocked") and cache.get(marker) == b"1"

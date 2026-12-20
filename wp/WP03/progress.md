@@ -30,3 +30,13 @@ Review reproduced a stale direct import after withdrawal before first ingest. Th
 - ruff check and ruff format --check passed for both directories. Python review independently reran the tests.
 - python -X utf8 -m alpha.inventory passed.
 - Independent code and Python re-reviews passed after both guards.
+
+## FR-10 and NFR-09 signed synthetic replay cache
+
+[Replay operations](../../pipeline/features/README.md) documents the required private standalone Redis service with noeviction and authenticated operator boundary. Replay reads check the signed grant and lineage before and after cache access. The 24-hour attempted count and VND sum use the offline cutoff rules. A missing or corrupted payload is unavailable. Replay and live feature keys remain separate.
+
+Both reviewers found that interruption between SET and pin publication could leave withdrawn data inaccessible but undiscoverable by cleanup. Durable pins now precede SET. The Redis deletion script blocks delayed writes through approval expiry. Independent code and Python re-reviews passed under the documented assumptions. The Python reviewer also reran four live replay cases.
+
+- python -X utf8 -m pytest -q pipeline/batch pipeline/features pipeline/lineage passed 27 tests in 23.08 seconds with disposable Redis. Cases include withdrawal during read and first write, purge during rebuild, lost write response, restart and failed delete retry.
+- ruff check and ruff format --check passed on the three directories. python -X utf8 -m alpha.inventory passed.
+- The drill used synthetic data. It did not test Redis storage rollback, continuous cleanup scheduling, external cache replicas, live event freshness, or Core commit fencing.
