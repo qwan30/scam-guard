@@ -4,6 +4,10 @@ import os
 import subprocess
 import shutil
 import secrets
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from pipeline.provider import DOMAIN
 import sys
 from pathlib import Path
 from contextlib import ExitStack
@@ -145,8 +149,73 @@ def provision(stack, w):
     return dbs
 
 
+def provider_drill(w, env, receipt):
+    key = Ed25519PrivateKey.generate()
+    entry = dict(
+        reference=receipt["receipt_id"],
+        transfer_id=receipt["transfer_id"],
+        amount_minor=receipt["amount_minor"],
+        currency=receipt["currency"],
+        status="SETTLED",
+    )
+    watermark = w.sql("SELECT to_json(clock_timestamp())#>>'{}'")
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "statement.json"
+        config = env | dict(
+            RECONCILE_SCOPE="integrated",
+            RECONCILE_STATEMENT=str(path),
+            RECONCILE_PUBLIC_KEY=key.public_key().public_bytes_raw().hex(),
+        )
+
+        def query(rows, code, *, tamper=False, **changes):
+            raw = json.dumps(
+                dict(tenant=T, watermark=watermark, records=rows, complete=True)
+                | changes
+            ).encode()
+            path.write_bytes(raw + (b" " if tamper else b""))
+            path.with_suffix(".sig").write_bytes(key.sign(DOMAIN + raw))
+            proc = subprocess.run(
+                [sys.executable, "-m", "pipeline.reconcile"],
+                env=config,
+                capture_output=True,
+            )
+            assert proc.returncode == code, (proc.returncode, proc.stdout, proc.stderr)
+            if code == 2:
+                assert not proc.stdout
+                return
+            report = json.loads(proc.stdout)
+            assert report["scope"] == "core_and_live_projection_and_provider"
+            return report["provider"]
+
+        assert query([entry | dict(status="UNKNOWN")], 1)["issues"] == {"UNKNOWN": 1}
+        assert query([], 1)["issues"] == {"NOT_FOUND": 1}
+        assert query([entry | dict(status="FAILED")], 1)["issues"] == {"FAILED": 1}
+        assert query([entry | dict(amount_minor=1)], 1)["issues"] == {
+            "DETAIL_MISMATCH": 1
+        }
+        assert query(
+            [entry, entry | dict(reference=str(uuid4()), transfer_id=str(uuid4()))], 1
+        )["issues"] == {"PROVIDER_ONLY": 1}
+        query([entry, entry], 2)
+        query([entry], 2, tamper=True)
+        query([entry], 2, tenant=str(uuid4()))
+        query([entry], 2, complete=False)
+        query([entry], 2, watermark="2020-01-01T00:00:00Z")
+        assert query([entry], 0)["matched"] == 1
+        assert (
+            w.sql(
+                f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='PAYMENT'"
+            )
+            == "1"
+        )
+        print(
+            "PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost"
+        )
+
+
 def verify(stack, w):
-    assert check(send(w, create(w)), 200)["state"] == "POSTED"
+    receipt = check(send(w, create(w)), 200)
+    assert receipt["state"] == "POSTED"
     dbs = provision(stack, w)
     replay = dbs["replayer"]
     password = secrets.token_hex(32)
@@ -204,6 +273,7 @@ def verify(stack, w):
     good = report(0, make=True)
     assert good["live"] == {"expected": 6, "observed": 6}
     print("PASS make reconcile live and Core", good)
+    provider_drill(w, env, receipt)
     where = f"tenant='{T}' AND scope='live' AND consumer_name='projection' AND aggregate_id='{PAYER}' AND seq=2 AND topic='account.ledger.changed.v1'"
     w.sql(f"UPDATE stream.inbox SET delta=delta+1 WHERE {where}")
     changed = report(1)["errors"]

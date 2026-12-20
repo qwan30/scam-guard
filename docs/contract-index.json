@@ -808,6 +808,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V30"
     },
+    "services/core/src/main/resources/db/migration/V31__provider_control.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "f22265de0e70fb9efc71ae76ebc0f805e1e759feeafb28356f1883e2c7a89fb6",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V31"
+    },
     "services/core/src/main/resources/db/migration/V3__decisions_and_investigations.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",
