@@ -3,8 +3,10 @@ package sentinel;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.LongSupplier;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -49,20 +51,48 @@ enum RiskResult {
 
 @Component
 class RiskPolicy {
+    private static final long BUDGET = TimeUnit.MILLISECONDS.toNanos(250);
+    private final Semaphore slots;
     private final RiskAdvisory advisory;
 
+    @org.springframework.beans.factory.annotation.Autowired
     RiskPolicy(RiskAdvisory advisory) {
+        this(advisory, 64);
+    }
+
+    RiskPolicy(RiskAdvisory advisory, int capacity) {
+        slots = new Semaphore(capacity);
         this.advisory = advisory;
     }
 
     RiskResult evaluate(RiskSignal authority, boolean reviewed) {
+        return evaluate(authority, reviewed, System::nanoTime);
+    }
+
+    RiskResult evaluate(RiskSignal authority, boolean reviewed, LongSupplier clock) {
+        long start = clock.getAsLong();
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             throw new IllegalStateException("Risk requires a transaction-free caller");
         }
         var call = new FutureTask<>(() -> advisory.assess(authority));
-        Thread.startVirtualThread(call);
+        if (!slots.tryAcquire()) return RiskResult.UNAVAILABLE;
         try {
-            var signal = call.get(250, TimeUnit.MILLISECONDS);
+            Thread.startVirtualThread(() -> {
+                try {
+                    call.run();
+                } finally {
+                    slots.release();
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException rejected) {
+            slots.release();
+            return RiskResult.UNAVAILABLE;
+        }
+        try {
+            long remaining = BUDGET - (clock.getAsLong() - start);
+            if (remaining <= 0) return RiskResult.UNAVAILABLE;
+            var signal = call.get(remaining, TimeUnit.NANOSECONDS);
+            if (clock.getAsLong() - start >= BUDGET) return RiskResult.UNAVAILABLE;
             if (signal == null || signal != authority) return RiskResult.RETRY;
             return switch (signal) {
                 case CLEAR -> RiskResult.ALLOW;

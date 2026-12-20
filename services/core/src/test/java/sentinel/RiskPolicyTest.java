@@ -32,6 +32,49 @@ class RiskPolicyTest {
             .evaluate(RiskSignal.CLEAR, false));
     }
 
+    @ParameterizedTest
+    @CsvSource({"250,250,UNAVAILABLE", "1,250,UNAVAILABLE", "1,249,ALLOW"})
+    void deadlineIncludesDispatchAndLateCompletions(long dispatch, long observed, RiskResult expected) {
+        var ticks = java.util.List.of(0L, dispatch, observed).iterator();
+        var policy = new RiskPolicy(signal -> signal);
+        assertEquals(expected, policy.evaluate(RiskSignal.CLEAR, false,
+            () -> java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(ticks.next())));
+    }
+
+    @Test
+    void cancellationDoesNotReleaseCapacityUntilWorkerExits() throws Exception {
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var attempts = new java.util.concurrent.atomic.AtomicInteger();
+        var policy = new RiskPolicy(signal -> {
+            if (attempts.incrementAndGet() == 1) {
+                entered.countDown();
+                while (release.getCount() != 0) {
+                    try {
+                        release.await();
+                    } catch (InterruptedException ignored) {
+                        // Simulate a provider that does not honor cancellation.
+                    }
+                }
+            }
+            return signal;
+        }, 1);
+        try {
+            assertEquals(RiskResult.UNAVAILABLE, policy.evaluate(RiskSignal.CLEAR, false));
+            assertTrue(entered.await(1, java.util.concurrent.TimeUnit.SECONDS));
+            assertEquals(RiskResult.UNAVAILABLE, policy.evaluate(RiskSignal.CLEAR, false));
+            assertEquals(1, attempts.get());
+        } finally {
+            release.countDown();
+        }
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(3), () -> {
+            while (policy.evaluate(RiskSignal.CLEAR, false) == RiskResult.UNAVAILABLE) {
+                Thread.sleep(1);
+            }
+            assertEquals(2, attempts.get());
+        });
+    }
+
     @Test
     void failedAndTimedOutAssessmentsAreNonActionable() {
         var failed = new RiskPolicy(id -> { throw new IllegalStateException(); });

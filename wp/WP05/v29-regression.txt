@@ -1,0 +1,61 @@
+bf45f39 synthetic sandbox V29 before deadline changes
+Core JAR SHA256 AE78B9071B62A03C3D83B66FBC38B58C71A14EBE6733A8F72C3B3869C9E8E554
+Upgrade script reports V28 for the policy change. Flyway migrated V27 to V29.
+python -X utf8 tests/db/run.py
+PASS PostgreSQL clean, upgrade and restore
+python -X utf8 tests/wallet/run_policy_upgrade.py
+Flyway validated postgres V29
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS populated V27→V28 invalidated UUID ALLOW across upgrade, missing authority blocked new transfer
+python -X utf8 tests/wallet/run.py
+Flyway validated postgres V29
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay
+python -X utf8 tests/payee/run_payee.py
+Flyway validated postgres V29
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS payee HTTP and Unicode, no implicit match, timeout, epoch fencing, replay and withdrawal
+python -X utf8 tests/cases/run_review.py
+Flyway validated postgres V29
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval CANCELLED
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+python -X utf8 tests/evidence/run_context.py
+Flyway validated postgres V29
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS revision immutability, verified context, amount and destination mismatch, conflicting sources, uncertain OCR, damaged QR, absent evidence fields
+
+V29 with local advisory deadline and capacity changes
+mvn -B -ntp -f services/core/pom.xml clean package
+Core JAR SHA256 4043C96FC2767C63C058B75F672D78B2C81681F7590F8150CFFCBCBFDC44D264
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0
+python -X utf8 tests/wallet/run.py
+Flyway validated postgres V29
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay

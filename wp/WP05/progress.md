@@ -27,3 +27,9 @@ Enable WALLET_SHADOW_CAPTURE=true only on the synthetic sandbox Core. Default is
 Run the packaged Core with argument shadow-once for one pinned candidate and tenant per invocation. Set SHADOW_DATABASE_URL to a PostgreSQL JDBC URL, SHADOW_TENANT to the tenant UUID and SHADOW_PASSWORD for the sg_shadow_<tenant UUID> login inheriting sentinel_shadow. Supply SHADOW_MODEL and an independently pinned SHADOW_DIGEST. The [development drill](shadow-run.txt) computes the manifest pin locally for reproducibility only. The worker processes up to 128 pending vectors. It skips scoring on missing device input. Withdrawal retracts consent-linked rows and scores. Expired inputs are removed on polling after 30 days, so an idle tenant still needs scheduled cleanup.
 
 Independent code, Python and ML reviewers passed the scoped changes after the isolation, opt-in, tenant suspension and nonconstant B0 probe fixes. Score parity covers identical input vectors. Full online feature parity, model approval, activation and final evaluation remain open.
+
+## Local advisory deadline (NFR-01, K4)
+
+RiskPolicy counts dispatch time and checks the monotonic clock again when the response becomes available. At or beyond 250 ms, provider failure or saturation, the result is UNAVAILABLE with no action. Each Core instance allows 64 concurrent provider calls. This sandbox limit gives headroom above 50 concurrent calls at a nominal 200 per second over 250 ms. It is a resource bound, not a throughput measurement. A non-cooperative provider occupies its slot until it actually exits. An indefinitely stalled provider pool requires operator recovery.
+
+HTTP queueing and transport, persistence, optional shadow capture and financial posting remain outside this local timer. End-to-end NFR-01 measurement and the K4 outage drill remain open. The [V29 regression record](v29-regression.txt) distinguishes the earlier shadow build from the subsequent deadline changes.

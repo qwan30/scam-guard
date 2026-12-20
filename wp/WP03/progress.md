@@ -15,3 +15,7 @@ This record tracks development checks. Gate A remains on 9da883df. No Gate B or 
 The dev run used seed 42 after both scenario fixes. Its runtime manifest SHA-256 was 672f8a13f71e9e6e554470f0d8a476daf4a9dc207e020acec2393ee5a6fb9f94. Local publication dev2 produced manifest e204c7056cc0093569a188ebeeb0a12cb4f69510acc541c29cc9108517cf7fa6. The feature reader decoded 20,000 attempts. This local fixture used a grant constructed from generated data to exercise the reader. Source-owner authorization remains open.
 
 See [local checks](checks.txt). Repeat with Python 3.12, the batch and features requirements, pytest and Docker. Use the repository wallet environment for make wp02. These results precede integrated candidate verification.
+
+## Signed registry re-review at bf45f39
+
+Independent Python review passed after binding withdrawal to the exact release ticket. A different signed ticket for the same dataset version returns version_conflict without changing the release or its history. The matching withdrawal prevents subsequent release and resolution. Both runs of python -m pytest -q pipeline/batch/test_registry.py passed all five tests. This verifies local synthetic authorization behavior only. Downstream consumers, cached artifacts, replay and lineage still need integrated revocation checks.
