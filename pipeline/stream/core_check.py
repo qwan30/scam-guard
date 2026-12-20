@@ -528,6 +528,119 @@ def provider_drill(w, env, receipt):
             "PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events"
         )
 
+        eid = w.sql(f"SELECT id FROM reconciliation_exceptions WHERE run_id='{rid}'")
+        with psycopg.connect(
+            env["RECONCILE_URL"],
+            user=f"sg_observer_{T}",
+            password=observer_password,
+            autocommit=True,
+        ) as db:
+
+            def resolve(e, version, action, run, cmd=None):
+                return db.execute(
+                    "SELECT resolve_exception(%s,%s,%s,%s,%s,%s)",
+                    (T, e, version, action, run, cmd or str(uuid4())),
+                ).fetchone()[0]
+
+            def stage_proof(row, ref, stamp, expected):
+                raw = json.dumps(
+                    dict(tenant=T, watermark=stamp, records=[row], complete=True)
+                ).encode()
+                path.write_bytes(raw)
+                path.with_suffix(".sig").write_bytes(key.sign(DOMAIN + raw))
+                config.update(
+                    RECONCILE_SOURCE_REF=str(uuid4()), RECONCILE_SETTLEMENT_REF=ref
+                )
+                proc = subprocess.run(command, env=config, capture_output=True)
+                assert proc.returncode == expected, proc.stderr
+                source = json.loads(proc.stdout)["source"]
+                source.pop("digest")
+                job = w.call(route, source, key=str(uuid4()))
+                assert job.status_code == 202, job.text
+                run = job.json()["id"]
+                assert process(None) == dict(id=run, status="COMPLETED", version=3)
+                return run
+
+            def now():
+                return w.sql("SELECT to_json(clock_timestamp())#>>'{}'")
+
+            validate = "validate_reconciled"
+            assert resolve(eid, 4, validate, rid) == "STATE_CONFLICT"
+            old = stage_proof(entry, entry["reference"], watermark, 0)
+            assert resolve(eid, 4, validate, old) == "STATE_CONFLICT"
+            wrong = stage_proof(entry, str(uuid4()), now(), 0)
+            assert resolve(eid, 4, validate, wrong) == "STATE_CONFLICT"
+            earlier = now()
+            later = now()
+            unknown = stage_proof(
+                entry | {"status": "UNKNOWN"}, entry["reference"], later, 1
+            )
+            assert resolve(eid, 4, validate, unknown) == "STATE_CONFLICT"
+            second = w.sql(
+                f"SELECT id FROM reconciliation_exceptions WHERE run_id='{unknown}'"
+            )
+            escalation = str(uuid4())
+            for _ in range(2):
+                assert resolve(second, 1, "escalate", unknown, escalation) == "OK"
+            assert (
+                w.sql(
+                    f"SELECT state FROM reconciliation_exceptions WHERE id='{second}'"
+                )
+                == "UNRESOLVED"
+            )
+            superseded = stage_proof(entry, entry["reference"], earlier, 0)
+            assert resolve(eid, 4, validate, superseded) == "STATE_CONFLICT"
+            ambiguous = stage_proof(entry, entry["reference"], later, 0)
+            assert resolve(eid, 4, validate, ambiguous) == "STATE_CONFLICT"
+            clear = stage_proof(entry, entry["reference"], now(), 0)
+            with db.transaction():
+                db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+                db.execute("SELECT pg_current_snapshot()")
+                stage_proof(entry | {"status": "UNKNOWN"}, entry["reference"], now(), 1)
+                assert resolve(eid, 4, validate, clear) == "STATE_CONFLICT"
+            assert resolve(eid, 4, validate, clear) == "STATE_CONFLICT"
+            clear = stage_proof(entry, entry["reference"], now(), 0)
+            print(
+                "PASS stale observer snapshot and superseded provider proof denied across independent connections"
+            )
+            assert resolve(second, 2, validate, clear) == "STATE_CONFLICT"
+            assert resolve(eid, 3, validate, clear) == "VERSION_CONFLICT"
+            where = f"tenant_id='{T}' AND account_id='{PAYER}'"
+            w.sql(
+                f"UPDATE account_balance_snapshots SET materialized_balance_minor=materialized_balance_minor+1 WHERE {where}"
+            )
+            try:
+                assert resolve(eid, 4, validate, clear) == "STATE_CONFLICT"
+            finally:
+                w.sql(
+                    f"UPDATE account_balance_snapshots SET materialized_balance_minor=materialized_balance_minor-1 WHERE {where}"
+                )
+            key_id = str(uuid4())
+            for _ in range(2):
+                assert resolve(eid, 4, validate, clear, key_id) == "OK"
+            assert resolve(eid, 4, validate, old, key_id) == "IDEMPOTENCY_CONFLICT"
+            assert resolve(eid, 5, "escalate", rid) == "STATE_CONFLICT"
+            assert (
+                w.sql(f"SELECT state FROM reconciliation_exceptions WHERE id='{eid}'")
+                == "RECONCILED"
+            )
+            assert (
+                w.sql(f"SELECT count(*) FROM audit_log WHERE resource_ref='{eid}'")
+                == "5"
+            )
+            assert (
+                w.sql(f"SELECT count(*) FROM outbox WHERE aggregate_id='{eid}'") == "5"
+            )
+            assert (
+                w.sql(
+                    f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='PAYMENT'"
+                )
+                == "1"
+            )
+            print(
+                "PASS escalation and settlement replay, stale watermark, wrong reference, UNKNOWN and missing approval denied, fresh balanced proof closes without repost"
+            )
+
 
 def verify(stack, w):
     receipt = check(send(w, create(w)), 200)
@@ -543,6 +656,7 @@ def verify(stack, w):
         RECONCILE_TENANT=T,
         RECONCILE_PASSWORD=password,
     )
+    env.pop("RECONCILE_SETTLEMENT_REF", None)
     env.pop("RECONCILE_SOURCE_REF", None)
     env.pop("RECONCILE_WORKER", None)
     env.pop("RECONCILE_SCOPE", None)

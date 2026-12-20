@@ -848,6 +848,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V35"
     },
+    "services/core/src/main/resources/db/migration/V36__exception_outcomes.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "8c305ac090172f0b84b94e2e9062c562325000e00ee75af9d16e7ab2fef76552",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V36"
+    },
     "services/core/src/main/resources/db/migration/V3__decisions_and_investigations.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

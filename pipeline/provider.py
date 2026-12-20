@@ -72,7 +72,8 @@ class Statement:
         return self.rows.get(reference)
 
 
-def compare(payments, statement, cutoff):
+def compare(payments, statement, cutoff, *, target=None):
+    proof = {}
     remaining = set(statement.rows)
     issues = Counter()
     amounts = Counter()
@@ -95,6 +96,8 @@ def compare(payments, statement, cutoff):
         elif row["status"] != "SETTLED":
             reason = row["status"]
         else:
+            if posting == target:
+                proof["settlement"] = dict(row)
             matched += 1
             continue
         issues[reason] += 1
@@ -130,6 +133,7 @@ def compare(payments, statement, cutoff):
     return dict(
         statement_sha256=statement.digest,
         watermark=statement.watermark.isoformat(),
+        **proof,
         matched=matched,
         issues=dict(issues),
         unmatched_minor=dict(amounts),

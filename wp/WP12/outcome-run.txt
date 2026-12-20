@@ -1,0 +1,19 @@
+WP12 FR-45 NFR-19 provider settlement validation and escalation
+Core JAR SHA256 86E86ADADB8B563ECD77A50E9B393FE19208F084A3234EC8081D98C7776C9B0E
+Flyway source V36 SHA256 8C305AC090172F0B84B94E2E9062C562325000E00EE75AF9D16E7AB2FEF76552
+Runner SHA256 764BB712E91E23EF20CCA9719626BD3248C4370D734D65F153C93455A55DBBEA
+python -m pytest -q pipeline/test_provider.py pipeline/test_reconcile.py
+10 passed in 0.45s
+python -u -X utf8 -m pipeline.stream.core_check
+Flyway validated postgres V36
+PASS make reconcile live and Core {'accounts': 10, 'cutoff': '2026-12-20T16:47:41.400353+00:00', 'errors': {'balances': 0, 'extra_changes': 0, 'extra_events': 0, 'extra_inbox': 0, 'journals': 0, 'missing_changes': 0, 'missing_events': 0, 'missing_inbox': 0, 'payments': 0, 'projection_mismatch': 0, 'unpublished': 0}, 'live': {'expected': 6, 'observed': 6}, 'payments': 1, 'postings': 2, 'scope': 'core_and_live_projection', 'snapshot': '865:865:', 'tenant_id': '00000000-0000-4000-8000-000000000001', 'totals': [{'credit': 10005000, 'currency': 'VND', 'debit': 10005000, 'entries': 4}]}
+PASS fresh CLI recovers original observation and rejects changed signed statement
+PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict
+PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost
+PASS assigned investigation, exact evidence and digest, distinct approval, revoked replay, UNKNOWN remains unclosed, four audited events and no repost
+PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost
+PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events
+PASS stale observer snapshot and superseded provider proof denied across independent connections
+PASS escalation and settlement replay, stale watermark, wrong reference, UNKNOWN and missing approval denied, fresh balanced proof closes without repost
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 9 ['account.ledger.changed.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']

@@ -11,7 +11,7 @@ from uuid import UUID
 import psycopg
 
 
-def reconcile(url, tenant, password, *, projection=False, provider=None):
+def reconcile(url, tenant, password, *, projection=False, provider=None, target=None):
     tenant = UUID(tenant)
     with psycopg.connect(
         url, user=f"sg_reconcile_{tenant}", password=password, connect_timeout=5
@@ -35,7 +35,7 @@ def reconcile(url, tenant, password, *, projection=False, provider=None):
                 cur.execute(
                     "SELECT * FROM public.reconciliation_payments(%s)", (tenant,)
                 )
-                result = compare(cur, statement, cutoff)
+                result = compare(cur, statement, cutoff, target=target)
             unmatched = len(result["exceptions"])
             if (
                 result["matched"] + unmatched - result["issues"].get("PROVIDER_ONLY", 0)
@@ -99,6 +99,9 @@ def main():
             provider is None or "RECONCILE_RUN_ID" in os.environ
         ):
             raise ValueError("staging requires a new integrated report")
+        target = os.environ.get("RECONCILE_SETTLEMENT_REF")
+        if target is not None and (provider is None or source is None):
+            raise ValueError("settlement proof requires staged integrated snapshot")
         if mode == "once":
             if (
                 source is not None
@@ -141,6 +144,7 @@ def main():
                 os.environ["RECONCILE_PASSWORD"],
                 projection=scope != "core",
                 provider=provider,
+                target=UUID(target) if target is not None else None,
             )
             if source is not None:
                 pin = observer_command(

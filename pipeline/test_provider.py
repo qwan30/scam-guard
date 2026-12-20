@@ -50,3 +50,36 @@ def test_unknown_survives_other_exceptions(reason):
     assert result["issues"] == {reason: 1}
     assert result["exceptions"][0]["provider_status"] == "UNKNOWN"
     assert result["exceptions"][0]["provider_amount_minor"] == 5000
+
+
+@pytest.mark.parametrize(
+    "status,expected", [("SETTLED", True), ("UNKNOWN", False), ("FAILED", False)]
+)
+def test_targeted_settlement_proof(status, expected):
+    key = Ed25519PrivateKey.generate()
+    tenant, ref, transfer = uuid4(), uuid4(), uuid4()
+    cutoff = datetime.now(UTC)
+    row = dict(
+        reference=str(ref),
+        transfer_id=str(transfer),
+        amount_minor=5000,
+        currency="VND",
+        status=status,
+    )
+    raw = json.dumps(
+        dict(
+            tenant=str(tenant),
+            watermark=cutoff.isoformat(),
+            complete=True,
+            records=[row],
+        )
+    ).encode()
+    statement = Statement(
+        raw, key.sign(DOMAIN + raw), key.public_key().public_bytes_raw(), tenant, cutoff
+    )
+    payments = [(ref, transfer, 5000, "VND", cutoff)]
+    assert compare(payments, statement, cutoff, target=ref).get("settlement") == (
+        row if expected else None
+    )
+    assert "settlement" not in compare(payments, statement, cutoff, target=uuid4())
+    assert "settlement" not in compare(payments, statement, cutoff)
