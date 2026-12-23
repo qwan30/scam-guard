@@ -35,14 +35,25 @@ def reconcile(url, tenant, password, *, projection=False, provider=None, target=
         if provider is not None:
             cutoff = datetime.fromisoformat(report["cutoff"])
             statement = Statement(*provider, tenant, cutoff)
+            reversals = {
+                original: (posting, posted)
+                for original, posting, posted in db.execute(
+                    "SELECT * FROM public.reconciliation_compensations(%s)", (tenant,)
+                )
+            }
             with db.cursor(name="payment_controls") as cur:
                 cur.execute(
                     "SELECT * FROM public.reconciliation_payments(%s)", (tenant,)
                 )
-                result = compare(cur, statement, cutoff, target=target)
+                result = compare(
+                    cur, statement, cutoff, target=target, reversals=reversals
+                )
             unmatched = len(result["exceptions"])
             if (
-                result["matched"] + unmatched - result["issues"].get("PROVIDER_ONLY", 0)
+                result["matched"]
+                + result["compensated"]
+                + unmatched
+                - result["issues"].get("PROVIDER_ONLY", 0)
                 != report["payments"]
             ):
                 raise ValueError("incomplete payment controls")

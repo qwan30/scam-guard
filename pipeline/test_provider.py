@@ -83,3 +83,22 @@ def test_targeted_settlement_proof(status, expected):
     )
     assert "settlement" not in compare(payments, statement, cutoff, target=uuid4())
     assert "settlement" not in compare(payments, statement, cutoff)
+    reversal = uuid4()
+    result = compare(
+        payments, statement, cutoff, target=ref, reversals={ref: (reversal, cutoff)}
+    )
+    if status == "FAILED":
+        assert result["compensated"] == 1 and not result["exceptions"]
+        assert result["compensation"] == dict(row, posting_id=str(reversal))
+    else:
+        assert (
+            result["compensated"] == 0
+            and result["exceptions"][0]["provider_status"] == status
+        )
+        assert "settlement" not in result
+    assert compare(
+        payments,
+        statement,
+        cutoff,
+        reversals={ref: (reversal, cutoff + timedelta(seconds=1))},
+    )["exceptions"]

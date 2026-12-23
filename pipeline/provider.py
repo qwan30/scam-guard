@@ -72,13 +72,15 @@ class Statement:
         return self.rows.get(reference)
 
 
-def compare(payments, statement, cutoff, *, target=None):
+def compare(payments, statement, cutoff, *, target=None, reversals=None):
     proof = {}
     remaining = set(statement.rows)
     issues = Counter()
     amounts = Counter()
     exceptions = []
     matched = 0
+    compensated = 0
+    reversals = reversals or {}
     for posting, transfer, amount, currency, posted in payments:
         ref = str(posting)
         row = statement.lookup(ref)
@@ -93,6 +95,17 @@ def compare(payments, statement, cutoff, *, target=None):
             currency,
         ):
             reason = "DETAIL_MISMATCH"
+        elif posting in reversals:
+            reversal, reversed_at = reversals[posting]
+            if reversed_at > statement.watermark:
+                reason = "AFTER_WATERMARK"
+            elif row["status"] == "FAILED":
+                compensated += 1
+                if target == posting:
+                    proof["compensation"] = dict(row, posting_id=str(reversal))
+                continue
+            else:
+                reason = "UNKNOWN" if row["status"] == "UNKNOWN" else "DETAIL_MISMATCH"
         elif row["status"] != "SETTLED":
             reason = row["status"]
         else:
@@ -108,6 +121,7 @@ def compare(payments, statement, cutoff, *, target=None):
                 reason=reason,
                 core_amount_minor=amount,
                 core_currency=currency,
+                provider_transfer_id=row["transfer_id"] if row else None,
                 provider_status=row["status"] if row else None,
                 provider_amount_minor=row["amount_minor"] if row else None,
                 provider_currency=row["currency"] if row else None,
@@ -135,6 +149,7 @@ def compare(payments, statement, cutoff, *, target=None):
         watermark=statement.watermark.isoformat(),
         **proof,
         matched=matched,
+        compensated=compensated,
         issues=dict(issues),
         unmatched_minor=dict(amounts),
         exceptions=exceptions,

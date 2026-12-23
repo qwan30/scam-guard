@@ -1,0 +1,28 @@
+WP12 FR-45 NFR-19 compensation, recovery and paired closure
+services/core/target/wallet-1.0.0.jar SHA256 86E86ADADB8B563ECD77A50E9B393FE19208F084A3234EC8081D98C7776C9B0E
+services/core/src/main/resources/db/migration/V39__compensation.sql SHA256 D84951DD6FB4934D455BE191107B9265AADC1CEA195C62CC91D57B51DC5E205F
+pipeline/stream/core_check.py SHA256 BACDBF2BA8D6C980B1A52926F8CF1271745543134D1D66F5DE826D9DAAD19CDD
+pipeline/stream/reconciliation_check.py SHA256 CAF3DAF2B6EFDCD59869294856EABD0624D32D6BD36756F5149FC0040A8814B5
+pipeline/provider.py SHA256 880335F02470462EBB91AFFF9A6DAA6F4CE28F6FF6C8C039C585E3FFDBC8557D
+pipeline/reconcile.py SHA256 69DA5B7A5076BCE9A30480E35CF27AFC2A6272F974E005C16289C22EDE0D22F0
+python -m pytest -q pipeline/test_provider.py pipeline/test_reconcile.py
+10 passed
+python -u -X utf8 -m pipeline.stream.core_check
+Flyway validated postgres V39
+PASS make reconcile live and Core {'accounts': 10, 'cutoff': '2026-12-23T08:49:46.663913+00:00', 'errors': {'balances': 0, 'extra_changes': 0, 'extra_events': 0, 'extra_inbox': 0, 'journals': 0, 'missing_changes': 0, 'missing_events': 0, 'missing_inbox': 0, 'payments': 0, 'projection_mismatch': 0, 'unpublished': 0}, 'live': {'expected': 6, 'observed': 6}, 'payments': 1, 'postings': 2, 'scope': 'core_and_live_projection', 'snapshot': '880:880:', 'tenant_id': '00000000-0000-4000-8000-000000000001', 'totals': [{'credit': 10005000, 'currency': 'VND', 'debit': 10005000, 'entries': 4}]}
+PASS fresh CLI recovers original observation and rejects changed signed statement
+PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict
+PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost
+PASS assigned investigation, exact evidence and digest, distinct approval, revoked replay, UNKNOWN remains unclosed, four audited events and no repost
+PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost
+PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events
+PASS stale observer snapshot and superseded provider proof denied across independent connections
+PASS escalation and settlement replay, stale watermark, wrong reference, UNKNOWN and missing approval denied, fresh balanced proof closes without repost
+PASS fresh balance closure, stale evidence and missing repair denied, idempotent terminal event
+PASS approved missing and corrupt balance rebuild, stale approval rejection, rollback, replay, exact reconciliation without repost
+PASS separately approved confirmation closes only after original dispute, single compensation
+PASS recovery across login rotation, reference and key conflicts, fresh compensation closure
+PASS explicit operator compensation after approved signed failure, UNKNOWN denied, rollback, replay and revoked grant, exact reversal and live parity
+PASS reconciliation outbox to Kafka and both consumer inboxes 95 ('audit', 'intelligence-worker')
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 9 ['account.ledger.changed.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']

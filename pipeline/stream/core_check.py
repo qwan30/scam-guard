@@ -153,7 +153,7 @@ def provision(stack, w):
     return dbs
 
 
-def exception_drill(w, env, password, rid, *, rebuild=False):
+def exception_drill(w, env, password, rid, *, rebuild=False, compensate=False):
     from sandbox import U
     from hashlib import sha256
 
@@ -195,9 +195,13 @@ def exception_drill(w, env, password, rid, *, rebuild=False):
         assert investigate(analyst, reviewer) == "VERSION_CONFLICT"
         assert packet()["state"] == "INVESTIGATING"
         base = "/admin/reconciliation/exceptions/" + eid
-        difference = "BALANCES" if rebuild else "UNKNOWN"
+        difference = "FAILED" if compensate else "BALANCES" if rebuild else "UNKNOWN"
         proposal = dict(
-            resolution_code="REBUILD_BALANCES" if rebuild else "VERIFY_PROVIDER",
+            resolution_code="COMPENSATE"
+            if compensate
+            else "REBUILD_BALANCES"
+            if rebuild
+            else "VERIFY_PROVIDER",
             evidence_refs=[rid],
         )
 
@@ -232,7 +236,10 @@ def exception_drill(w, env, password, rid, *, rebuild=False):
         )
         pin = sha256(canonical.encode()).hexdigest()
         assert pin == item["sha256"] and item["proposal"] == proposal
-        approval = dict(sha256=pin, reason_code="RECHECK_REQUIRED")
+        approval = dict(
+            sha256=pin,
+            reason_code="APPROVE_COMPENSATION" if compensate else "RECHECK_REQUIRED",
+        )
         for user in (U, analyst):
             assert send_action(user, "approvals", approval, 3).status_code == 403
         assert (
@@ -257,7 +264,7 @@ def exception_drill(w, env, password, rid, *, rebuild=False):
             ]
             == "true"
         )
-        if rebuild:
+        if rebuild or compensate:
             return eid
         w.sql(
             f"UPDATE role_grants SET revoked_at=now() WHERE tenant_id='{T}' AND user_id='{reviewer}'"
@@ -288,7 +295,7 @@ def exception_drill(w, env, password, rid, *, rebuild=False):
         )
 
 
-def provider_drill(w, env, receipt):
+def provider_drill(w, env, receipt, deliver):
     observer_password = secrets.token_hex(32)
     w.sql(
         f"""CREATE ROLE "sg_observer_{T}" LOGIN PASSWORD '{observer_password}' IN ROLE sentinel_observer"""
@@ -807,6 +814,141 @@ def provider_drill(w, env, receipt):
                 "PASS approved missing and corrupt balance rebuild, stale approval rejection, rollback, replay, exact reconciliation without repost"
             )
 
+            failed_row = entry | {"status": "FAILED"}
+            disputed = stage_proof(failed_row, entry["reference"], now(), 1)
+            failure = exception_drill(
+                w, env, observer_password, disputed, compensate=True
+            )
+            secret = secrets.token_hex(32)
+            w.sql(f"""CREATE ROLE repair_operator LOGIN PASSWORD '{secret}' IN ROLE sentinel_compensator;
+                INSERT INTO compensation_operators VALUES ('repair_operator','{T}','{U}');
+                INSERT INTO role_grants(tenant_id,id,user_id,role,scope,granted_at)
+                VALUES ('{T}',gen_random_uuid(),'{U}','ADMIN','COMPENSATION',now())""")
+            with psycopg.connect(
+                env["RECONCILE_URL"],
+                user="repair_operator",
+                password=secret,
+                autocommit=True,
+            ) as operator:
+
+                def compensate(run, cmd=None, version=4, ref=None):
+                    return operator.execute(
+                        "SELECT compensate_payment(%s,%s,%s,%s,%s,%s)",
+                        (T, failure, version, run, cmd or str(uuid4()), ref or uuid4()),
+                    ).fetchone()[0]
+
+                assert compensate(disputed)["result"] == "STATE_CONFLICT"
+                unclear = stage_proof(
+                    entry | {"status": "UNKNOWN"}, entry["reference"], now(), 1
+                )
+                assert compensate(unclear)["result"] == "STATE_CONFLICT"
+                confirm = stage_proof(failed_row, entry["reference"], now(), 1)
+                assert compensate(confirm, version=3)["result"] == "VERSION_CONFLICT"
+                with operator.transaction():
+                    assert compensate(confirm)["result"] == "OK"
+                    raise psycopg.Rollback()
+                assert (
+                    w.sql(
+                        f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='COMPENSATION'"
+                    )
+                    == "0"
+                )
+                command_key = str(uuid4())
+                reference = uuid4()
+                paid = compensate(confirm, command_key, ref=reference)
+                assert paid["result"] == "OK", paid
+                assert compensate(confirm, command_key, ref=reference) == paid
+                alias = str(uuid4())
+                assert compensate(confirm, alias, ref=reference) == paid
+                assert compensate(confirm, alias)["result"] == "IDEMPOTENCY_CONFLICT"
+                assert (
+                    compensate(unclear, ref=reference)["result"]
+                    == "CLIENT_REFERENCE_CONFLICT"
+                )
+                w.sql(
+                    f"CREATE ROLE repair_rotated LOGIN PASSWORD '{secret}' IN ROLE sentinel_compensator; UPDATE compensation_operators SET login='repair_rotated' WHERE login='repair_operator'"
+                )
+                assert (
+                    compensate(confirm, command_key, ref=reference)["result"]
+                    == "FORBIDDEN"
+                )
+                with psycopg.connect(
+                    env["RECONCILE_URL"],
+                    user="repair_rotated",
+                    password=secret,
+                    autocommit=True,
+                ) as rotated:
+                    assert (
+                        rotated.execute(
+                            "SELECT compensate_payment(%s,%s,%s,%s,%s,%s)",
+                            (T, failure, 4, confirm, command_key, reference),
+                        ).fetchone()[0]
+                        == paid
+                    )
+                w.sql(
+                    "UPDATE compensation_operators SET login='repair_operator' WHERE login='repair_rotated'"
+                )
+                assert (
+                    compensate(unclear, command_key)["result"] == "IDEMPOTENCY_CONFLICT"
+                )
+                assert compensate(confirm)["result"] == "STATE_CONFLICT"
+                assert (
+                    w.sql(
+                        f"SELECT reversal_of FROM ledger_postings WHERE tenant_id='{T}' AND id='{paid['posting_id']}'"
+                    )
+                    == entry["reference"]
+                )
+                assert (
+                    w.sql(
+                        f"SELECT count(*) FROM audit_log WHERE tenant_id='{T}' AND action='PAYMENT_COMPENSATED'"
+                    )
+                    == "1"
+                )
+                assert (
+                    w.sql(
+                        f"SELECT materialized_balance_minor FROM account_balance_snapshots WHERE {where}"
+                    )
+                    == "10000000"
+                )
+                w.sql(
+                    f"UPDATE role_grants SET revoked_at=now() WHERE tenant_id='{T}' AND scope='COMPENSATION'"
+                )
+                assert (
+                    compensate(confirm, command_key, ref=reference)["result"]
+                    == "FORBIDDEN"
+                )
+            deliver()
+            assert resolve(failure, 4, validate, confirm) == "STATE_CONFLICT"
+            related = exception_drill(
+                w, env, observer_password, confirm, compensate=True
+            )
+            assert related != failure
+            checked = stage_proof(failed_row, entry["reference"], now(), 0)
+            assert (
+                w.sql(
+                    f"SELECT totals#>>'{{provider,compensated}}' FROM reconciliation_runs WHERE id='{checked}'"
+                )
+                == "1"
+            )
+            assert resolve(related, 4, validate, checked) == "STATE_CONFLICT"
+            assert resolve(failure, 4, validate, checked) == "OK"
+            assert resolve(related, 4, validate, checked) == "OK"
+            assert (
+                w.sql(
+                    f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='COMPENSATION'"
+                )
+                == "1"
+            )
+            print(
+                "PASS separately approved confirmation closes only after original dispute, single compensation"
+            )
+            print(
+                "PASS recovery across login rotation, reference and key conflicts, fresh compensation closure"
+            )
+            print(
+                "PASS explicit operator compensation after approved signed failure, UNKNOWN denied, rollback, replay and revoked grant, exact reversal and live parity"
+            )
+
 
 def verify(stack, w):
     receipt = check(send(w, create(w)), 200)
@@ -872,7 +1014,9 @@ def verify(stack, w):
     good = report(0, make=True)
     assert good["live"] == {"expected": 6, "observed": 6}
     print("PASS make reconcile live and Core", good)
-    provider_drill(w, env, receipt)
+    provider_drill(
+        w, env, receipt, lambda: reconciliation_check.deliver_payment(dbs, configs)
+    )
     reconciliation_check.verify_delivery(dbs, configs)
     where = f"tenant='{T}' AND scope='live' AND consumer_name='projection' AND aggregate_id='{PAYER}' AND seq=2 AND topic='account.ledger.changed.v1'"
     w.sql(f"UPDATE stream.inbox SET delta=delta+1 WHERE {where}")
