@@ -558,7 +558,7 @@ def provider_drill(w, env, receipt, deliver):
                     (T, e, version, action, run, cmd or str(uuid4())),
                 ).fetchone()[0]
 
-            def stage_proof(row, ref, stamp, expected):
+            def stage_proof(row, ref, stamp, expected, *, token=None):
                 raw = json.dumps(
                     dict(tenant=T, watermark=stamp, records=[row], complete=True)
                 ).encode()
@@ -571,7 +571,7 @@ def provider_drill(w, env, receipt, deliver):
                 assert proc.returncode == expected, proc.stderr
                 source = json.loads(proc.stdout)["source"]
                 source.pop("digest")
-                job = w.call(route, source, key=str(uuid4()))
+                job = w.call(route, source, key=str(uuid4()), token=token)
                 assert job.status_code == 202, job.text
                 run = job.json()["id"]
                 assert process(None) == dict(id=run, status="COMPLETED", version=3)
@@ -820,7 +820,13 @@ def provider_drill(w, env, receipt, deliver):
                 w, env, observer_password, disputed, compensate=True
             )
             secret = secrets.token_hex(32)
-            w.sql(f"""CREATE ROLE repair_operator LOGIN PASSWORD '{secret}' IN ROLE sentinel_compensator;
+            staff = str(uuid4())
+            w.sql(f"""INSERT INTO users(tenant_id,id,external_subject,status) VALUES ('{T}','{staff}','{staff}','ACTIVE');
+                INSERT INTO wallet_sessions(tenant_id,id,user_id,expires_at) VALUES ('{T}','{staff}','{staff}',now()+interval '1 hour');
+                INSERT INTO role_grants(tenant_id,id,user_id,role,scope,granted_at)
+                VALUES ('{T}',gen_random_uuid(),'{staff}','ADMIN','RECONCILIATION',now()),
+                       ('{T}',gen_random_uuid(),'{staff}','ADMIN','COMPENSATION',now());
+                CREATE ROLE repair_operator LOGIN PASSWORD '{secret}' IN ROLE sentinel_compensator;
                 INSERT INTO compensation_operators VALUES ('repair_operator','{T}','{U}');
                 INSERT INTO role_grants(tenant_id,id,user_id,role,scope,granted_at)
                 VALUES ('{T}',gen_random_uuid(),'{U}','ADMIN','COMPENSATION',now())""")
@@ -842,8 +848,77 @@ def provider_drill(w, env, receipt, deliver):
                     entry | {"status": "UNKNOWN"}, entry["reference"], now(), 1
                 )
                 assert compensate(unclear)["result"] == "STATE_CONFLICT"
-                confirm = stage_proof(failed_row, entry["reference"], now(), 1)
+                own = stage_proof(failed_row, entry["reference"], now(), 1)
+                assert compensate(own)["result"] == "STATE_CONFLICT"
+                denied_case = w.sql(
+                    f"SELECT id FROM reconciliation_exceptions WHERE tenant_id='{T}' AND run_id='{own}'"
+                )
+                seller = w.sql(
+                    f"SELECT a.owner_id FROM accounts a JOIN ledger_entries l ON (a.tenant_id,a.id)=(l.tenant_id,l.account_id) WHERE l.tenant_id='{T}' AND l.posting_id='{entry['reference']}' AND l.direction='CREDIT'"
+                )
+                w.sql(f"""INSERT INTO role_grants(tenant_id,id,user_id,role,scope,granted_at)
+                    VALUES ('{T}',gen_random_uuid(),'{seller}','ANALYST','RECONCILIATION',now())""")
+
+                def assign_case(version, actor):
+                    assert (
+                        db.execute(
+                            "SELECT investigate_exception(%s,%s,%s,%s,%s,%s)",
+                            (T, denied_case, version, actor, U, str(uuid4())),
+                        ).fetchone()[0]
+                        == "OK"
+                    )
+
+                def case_action(actor, action, version, body):
+                    return w.call(
+                        f"/admin/reconciliation/exceptions/{denied_case}/{action}",
+                        body,
+                        token=w.token(user=actor),
+                        tag=f'"{version}"',
+                        key=str(uuid4()),
+                    )
+
+                body = dict(resolution_code="COMPENSATE", evidence_refs=[own])
+                assign_case(1, seller)
+                assert case_action(seller, "proposals", 2, body).status_code == 403
+                assert resolve(denied_case, 2, "escalate", own) == "OK"
+                independent = w.sql(
+                    f"SELECT proposed_by FROM reconciliation_exceptions WHERE tenant_id='{T}' AND id='{failure}'"
+                )
+                assign_case(3, independent)
+                assert case_action(independent, "proposals", 4, body).status_code == 200
+                pin = w.sql(
+                    f"SELECT proposal_digest FROM reconciliation_exceptions WHERE tenant_id='{T}' AND id='{denied_case}'"
+                )
+                assert (
+                    case_action(
+                        U,
+                        "approvals",
+                        5,
+                        dict(sha256=pin, reason_code="APPROVE_COMPENSATION"),
+                    ).status_code
+                    == 403
+                )
+                assert resolve(denied_case, 5, "escalate", own) == "OK"
+                print(
+                    "PASS assigned recipient proposal and assigned payer approval denied through Core HTTP"
+                )
+                w.sql(
+                    f"UPDATE compensation_operators SET user_id='{staff}' WHERE login='repair_operator'"
+                )
+                confirm = stage_proof(
+                    failed_row, entry["reference"], now(), 1, token=w.token(user=staff)
+                )
                 assert compensate(confirm, version=3)["result"] == "VERSION_CONFLICT"
+                successor = str(uuid4())
+                wallet = f"tenant_id='{T}' AND id=(SELECT account_id FROM ledger_entries WHERE tenant_id='{T}' AND posting_id='{entry['reference']}' AND direction='CREDIT')"
+
+                w.sql(f"""INSERT INTO users(tenant_id,id,external_subject,status) VALUES ('{T}','{successor}','{successor}','ACTIVE');
+                    UPDATE accounts SET owner_id='{successor}' WHERE {wallet}""")
+                assert compensate(confirm)["result"] == "STATE_CONFLICT"
+                w.sql(f"UPDATE accounts SET owner_id='{seller}' WHERE {wallet}")
+                print(
+                    "PASS changed recipient ownership blocks reversal to successor wallet"
+                )
                 with operator.transaction():
                     assert compensate(confirm)["result"] == "OK"
                     raise psycopg.Rollback()
@@ -857,6 +932,20 @@ def provider_drill(w, env, receipt, deliver):
                 reference = uuid4()
                 paid = compensate(confirm, command_key, ref=reference)
                 assert paid["result"] == "OK", paid
+                w.sql(
+                    f"UPDATE compensation_operators SET user_id='{U}' WHERE login='repair_operator'"
+                )
+                denied = compensate(confirm, command_key, ref=reference)
+                assert (
+                    denied["result"] == "STATE_CONFLICT"
+                    and denied["posting_id"] is None
+                )
+                w.sql(
+                    f"UPDATE compensation_operators SET user_id='{staff}' WHERE login='repair_operator'"
+                )
+                print(
+                    "PASS payer denied despite operator grants, separate staff execution and reassigned login receipt isolation"
+                )
                 assert compensate(confirm, command_key, ref=reference) == paid
                 alias = str(uuid4())
                 assert compensate(confirm, alias, ref=reference) == paid
@@ -933,6 +1022,15 @@ def provider_drill(w, env, receipt, deliver):
             assert resolve(related, 4, validate, checked) == "STATE_CONFLICT"
             assert resolve(failure, 4, validate, checked) == "OK"
             assert resolve(related, 4, validate, checked) == "OK"
+            assert (
+                w.sql(
+                    f"SELECT state FROM reconciliation_exceptions WHERE tenant_id='{T}' AND id='{denied_case}'"
+                )
+                == "UNRESOLVED"
+            )
+            print(
+                "PASS rejected payer observation remains escalated after independent staff compensation"
+            )
             assert (
                 w.sql(
                     f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='COMPENSATION'"

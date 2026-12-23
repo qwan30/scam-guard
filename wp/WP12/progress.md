@@ -113,3 +113,12 @@ Review identified a login-bound receipt, missing recovery across key changes and
 
 The drill uses a dedicated database login for a fixture administrator who also owns the payer wallet. It tests separation from the analyst and reviewer. Separate customer and staff identities in the operational deployment and consumer-specific credentials remain unverified. The privileged SQL function is the operator interface for this drill. Discrepancy reporting, general recovery and downstream correction remain open.
 Independent SQL and Python re-review passed. The reviewer matched six file hashes and all recorded PASS lines against the [V39 run](compensation-run.txt). Both inboxes received 95 reconciliation events. FR-45 and NFR-19 remain in progress.
+
+## V40 — participant exclusion and ownership changes (FR-45, NFR-19)
+
+The sandbox now uses a separate staff principal and login for compensation. Assignments can still include a transaction participant. The Core API denies a proposal or approval by either original party even when assigned and granted the matching role. Escalate such a case and reassign independent staff. The operator cannot use a reassigned login to retrieve another principal's receipt.
+
+Independent review identified a risk of debiting a successor after a change of wallet ownership. Under account locks the compensation check now requires the destination account and owner recorded by the original decision to match the credit entry and current owner. Missing or inconsistent destination evidence blocks execution. This stricter choice prevents applying an old liability to a different customer.
+
+The rejected payer's separate observation remains UNRESOLVED for investigation. The original and confirming disputes have separate approvals. The [sandbox drill](separation-run.txt) checks only the compensation and exception workflow. Other administrative paths, consumer identity isolation and full recovery remain open.
+Independent SQL and Python reviews passed after the ownership and escalation fixes. Final independent evidence review matched all six hashes and PASS lines. Both Kafka inboxes received 104 reconciliation events.

@@ -888,6 +888,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V3"
     },
+    "services/core/src/main/resources/db/migration/V40__compensation_separation.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "89f86f5b31470d3dc2335fc020a251d2f87403dca66b5123b2ab09a8dfabdd16",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V40"
+    },
     "services/core/src/main/resources/db/migration/V4__ledger.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",
