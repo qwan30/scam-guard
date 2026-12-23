@@ -25,6 +25,7 @@ from confluent_kafka.admin import (
     ResourcePatternType,
 )
 from .check import launch
+from . import reconciliation_check
 from .runtime import relay, reader, publisher, consume, channel, repair
 
 sys.path.insert(0, str(Path("tests/wallet").resolve()))
@@ -87,6 +88,8 @@ def kafka(stack, topics):
             )
         )
 
+    for name in reconciliation_check.CONSUMERS:
+        grant("viewer", ResourceType.GROUP, "live." + name, AclOperation.READ)
     streams = []
     for scope, user, worker in [
         ("live", "sender", "viewer"),
@@ -675,6 +678,83 @@ def provider_drill(w, env, receipt):
             for _ in range(2):
                 assert repair(bad, repair_key) == "OK"
             assert repair(bad, str(uuid4())) == "STATE_CONFLICT"
+
+            def close_rebuild(exception, old_run):
+                assert resolve(exception, 4, validate, old_run) == "STATE_CONFLICT"
+                proof = stage_proof(entry, entry["reference"], now(), 0)
+                if (
+                    os.environ.get("CHECK_CLOSURE_EXPIRY") == "1"
+                    and exception != first_rebuild
+                ):
+                    pid = db.info.backend_pid
+                    w.sql(f"""SELECT pg_sleep(greatest(0,extract(epoch FROM
+                        (totals#>>'{{provider,watermark}}')::timestamptz+interval '285 seconds'-clock_timestamp())))
+                        FROM reconciliation_runs WHERE id='{proof}'""")
+                    with ThreadPoolExecutor(2) as pool:
+                        locker = pool.submit(
+                            w.sql,
+                            f"""BEGIN;
+                            SELECT id FROM accounts WHERE tenant_id='{T}' AND id='{PAYER}' FOR UPDATE;
+                            SELECT pg_sleep(20); COMMIT""",
+                        )
+                        for _ in range(50):
+                            if (
+                                w.sql(
+                                    "SELECT count(*) FROM pg_stat_activity WHERE query LIKE 'BEGIN%FOR UPDATE%pg_sleep(20)%' AND wait_event='PgSleep'"
+                                )
+                                == "1"
+                            ):
+                                break
+                            time.sleep(0.1)
+                        else:
+                            raise AssertionError("missing account lock")
+                        assert (
+                            w.sql(
+                                f"SELECT clock_timestamp() < (totals#>>'{{provider,watermark}}')::timestamptz+interval '5 minutes' FROM reconciliation_runs WHERE id='{proof}'"
+                            )
+                            == "t"
+                        )
+                        pending = pool.submit(resolve, exception, 4, validate, proof)
+                        for _ in range(50):
+                            if (
+                                w.sql(f"SELECT cardinality(pg_blocking_pids({pid}))>0")
+                                == "t"
+                            ):
+                                break
+                            time.sleep(0.1)
+                        else:
+                            raise AssertionError(
+                                "closure never waited for account lock"
+                            )
+                        locker.result()
+                        assert pending.result() == "STATE_CONFLICT"
+                    print(
+                        "PASS closure denied after watermark expired while waiting for account lock"
+                    )
+                    proof = stage_proof(entry, entry["reference"], now(), 0)
+                closure = str(uuid4())
+                for _ in range(2):
+                    assert resolve(exception, 4, validate, proof, closure) == "OK"
+                assert (
+                    resolve(exception, 4, validate, old_run, closure)
+                    == "IDEMPOTENCY_CONFLICT"
+                )
+                assert (
+                    w.sql(
+                        f"SELECT state FROM reconciliation_exceptions WHERE id='{exception}'"
+                    )
+                    == "RECONCILED"
+                )
+                assert (
+                    w.sql(
+                        f"SELECT count(*) FROM outbox WHERE aggregate_id='{exception}' AND payload->>'status'='RECONCILED'"
+                    )
+                    == "1"
+                )
+                return proof
+
+            first_rebuild = bad
+            close_rebuild(bad, damaged)
             assert (
                 w.sql(
                     f"SELECT materialized_balance_minor FROM account_balance_snapshots WHERE {where}"
@@ -718,7 +798,11 @@ def provider_drill(w, env, receipt):
                 )
                 == "2"
             )
-            stage_proof(entry, entry["reference"], now(), 0)
+            proof = close_rebuild(replacement, damaged)
+            assert resolve(bad, 4, validate, proof) == "STATE_CONFLICT"
+            print(
+                "PASS fresh balance closure, stale evidence and missing repair denied, idempotent terminal event"
+            )
             print(
                 "PASS approved missing and corrupt balance rebuild, stale approval rejection, rollback, replay, exact reconciliation without repost"
             )
@@ -764,7 +848,7 @@ def verify(stack, w):
     topics = w.sql(
         f"SELECT DISTINCT event_type FROM outbox WHERE tenant_id='{T}'"
     ).splitlines()
-    configs = kafka(stack, topics)
+    configs = kafka(stack, topics + list(reconciliation_check.TOPICS))
     count = int(w.sql(f"SELECT count(*) FROM outbox WHERE tenant_id='{T}'"))
     for scope, user, worker in [
         ("live", "sender", "viewer"),
@@ -789,6 +873,7 @@ def verify(stack, w):
     assert good["live"] == {"expected": 6, "observed": 6}
     print("PASS make reconcile live and Core", good)
     provider_drill(w, env, receipt)
+    reconciliation_check.verify_delivery(dbs, configs)
     where = f"tenant='{T}' AND scope='live' AND consumer_name='projection' AND aggregate_id='{PAYER}' AND seq=2 AND topic='account.ledger.changed.v1'"
     w.sql(f"UPDATE stream.inbox SET delta=delta+1 WHERE {where}")
     changed = report(1)["errors"]

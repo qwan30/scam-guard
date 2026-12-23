@@ -94,3 +94,13 @@ As the tenant observer call rebuild_balances(tenant, exception, expected_version
 
 Run another integrated check before considering the incident recovered. The balance exception remains APPROVED pending a separate validated closure. A stale proposal requires new evidence and review. This repair does not compensate payments, repair a ledger gap or change a provider outcome.
 The first integration run failed on an ambiguous JSON subtraction operator. Explicit grouping and a text operand fixed it. The [final drill](balance-run.txt) verified missing and corrupt rows, approval drift, rollback and replay. Independent SQL and Python re-reviews passed against the final log.
+
+### Validated balance closure (V38, FR-45 and NFR-19 in progress)
+
+After an approved rebuild, obtain a fresh signed complete statement and stage and process another integrated run. Use resolve_exception with validate_reconciled, the current approved version, that new run ID and a fresh command key. The original evidence cannot close the incident. An approved exception without its own successful rebuild receipt stays open even if someone repairs the same accounts under a different exception.
+
+The check links the audited repair to the approval, source digest and prior drift. Both the new cutoff and statement watermark must follow the repair. The verifier locks accounts and snapshots in order, recomputes drift, confirms ledger counts and checks the five-minute statement window again after validation. A lock wait can exhaust that window. Obtain fresh evidence and use a new key after a terminal conflict.
+
+Run CHECK_CLOSURE_EXPIRY=1 with python -u -X utf8 -m pipeline.stream.core_check to include the wall-clock expiry drill. This intentionally adds about five minutes. The standard run covers the same closure logic without the timed lock wait.
+The [two sandbox runs](closure-run.txt) used identical V38 SQL. The first tested real expiry during lock contention. The second added Kafka delivery checks for the three reconciliation topics. It matched 72 distinct events against each of the audit and intelligence-worker inboxes and found no dead letters. Both groups used a shared test viewer principal. This verifies delivery to persisted inboxes only. Consumer business actions and production identity isolation remain outside this drill.
+Independent review found that an initially fresh statement could expire during a lock wait. The final check now runs after both validation paths. SQL and Python re-reviews passed against the timed and delivery logs.

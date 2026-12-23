@@ -864,6 +864,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V37"
     },
+    "services/core/src/main/resources/db/migration/V38__balance_closure.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "35f6452ad65d6882469085f1c46c6de803767e618292d4895a164456ff9c422a",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V38"
+    },
     "services/core/src/main/resources/db/migration/V3__decisions_and_investigations.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

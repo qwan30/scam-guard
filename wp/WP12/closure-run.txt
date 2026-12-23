@@ -1,0 +1,35 @@
+WP12 FR-45 NFR-19 closure and Kafka inbox delivery
+Core JAR SHA256 86E86ADADB8B563ECD77A50E9B393FE19208F084A3234EC8081D98C7776C9B0E
+Flyway V38 SQL SHA256 35F6452AD65D6882469085F1C46C6DE803767E618292D4895A164456FF9C422A
+Delivery runner SHA256 75808C9703FAC21160221FA057A5F7336850B7A677FCCEC5B3DA1EE04A464F6E
+Kafka checker SHA256 C3FA5C9CC583E1CDA27BA70F0FDB09F3DB3209FB4A1499111F1D2E478DF15426
+python -u -X utf8 -m pipeline.stream.core_check
+Flyway validated postgres V38
+PASS make reconcile live and Core {'accounts': 10, 'cutoff': '2026-12-23T08:33:25.832488+00:00', 'errors': {'balances': 0, 'extra_changes': 0, 'extra_events': 0, 'extra_inbox': 0, 'journals': 0, 'missing_changes': 0, 'missing_events': 0, 'missing_inbox': 0, 'payments': 0, 'projection_mismatch': 0, 'unpublished': 0}, 'live': {'expected': 6, 'observed': 6}, 'payments': 1, 'postings': 2, 'scope': 'core_and_live_projection', 'snapshot': '863:863:', 'tenant_id': '00000000-0000-4000-8000-000000000001', 'totals': [{'credit': 10005000, 'currency': 'VND', 'debit': 10005000, 'entries': 4}]}
+PASS fresh CLI recovers original observation and rejects changed signed statement
+PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict
+PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost
+PASS assigned investigation, exact evidence and digest, distinct approval, revoked replay, UNKNOWN remains unclosed, four audited events and no repost
+PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost
+PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events
+PASS stale observer snapshot and superseded provider proof denied across independent connections
+PASS escalation and settlement replay, stale watermark, wrong reference, UNKNOWN and missing approval denied, fresh balanced proof closes without repost
+PASS fresh balance closure, stale evidence and missing repair denied, idempotent terminal event
+PASS approved missing and corrupt balance rebuild, stale approval rejection, rollback, replay, exact reconciliation without repost
+PASS reconciliation outbox to Kafka and both consumer inboxes 72 ('audit', 'intelligence-worker')
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 9 ['account.ledger.changed.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']
+Separate timed run with identical SQL before adding Kafka inbox assertions
+CHECK_CLOSURE_EXPIRY=1 python -u -X utf8 -m pipeline.stream.core_check
+Sampled pg_blocking_pids linking resolve_exception to account FOR UPDATE locker | provider watermark age in seconds
+f|278.66
+f|281.90
+f|285.12
+t|288.37
+t|291.65
+t|294.97
+t|298.25
+t|301.49
+Flyway validated postgres V38
+PASS closure denied after watermark expired while waiting for account lock
+PASS fresh balance closure, stale evidence and missing repair denied, idempotent terminal event
