@@ -26,7 +26,7 @@ from confluent_kafka.admin import (
 )
 from .check import launch
 from . import reconciliation_check
-from .runtime import relay, reader, publisher, consume, channel, repair
+from .runtime import relay, reader, publisher, consume, channel, repair, redeliver
 
 sys.path.insert(0, str(Path("tests/wallet").resolve()))
 from run import create, send, check, sandbox, T, PAYER  # noqa: E402
@@ -1142,6 +1142,101 @@ def verify(stack, w):
     ).fetchone() == (1,)
     print(
         "PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay"
+    )
+    sender = dbs["sender"]
+    producer = publisher(configs["sender"])
+    for denied in [replay, dbs["viewer"]]:
+        try:
+            redeliver(denied, producer)
+        except psycopg.errors.InsufficientPrivilege:
+            continue
+        raise AssertionError("non-relay recovery")
+    before_marks = sender.execute(
+        "SELECT event_id,published_at FROM outbox ORDER BY event_id"
+    ).fetchall()
+    w.sql(
+        f"DELETE FROM stream.inbox WHERE tenant='{T}' AND scope='live' AND consumer_name='projection' AND (aggregate_id='{PAYER}' AND posting IS NOT NULL OR topic='payments.posted.v1')"
+    )
+    assert report(1)["errors"]["missing_inbox"] == 6
+    viewer = dbs["viewer"]
+    with viewer.transaction():
+        viewer.execute(
+            "INSERT INTO stream.dlq(scope,consumer_name,ref,reason) VALUES('live','projection','test-lock','test')"
+        )
+        try:
+            with sender.transaction():
+                sender.execute("SET LOCAL lock_timeout='300ms'")
+                redeliver(sender, producer)
+        except psycopg.errors.LockNotAvailable:
+            pass
+        else:
+            raise AssertionError("recovery did not wait for quarantine")
+        raise psycopg.Rollback()
+    with sender.transaction():
+        assert sender.execute(
+            "SELECT count(*) FROM stream.missing_financial(128)"
+        ).fetchone() == (6,)
+        try:
+            with viewer.transaction():
+                viewer.execute("SET LOCAL lock_timeout='300ms'")
+                viewer.execute(
+                    "INSERT INTO stream.dlq(scope,consumer_name,ref,reason) VALUES('live','projection','test-lock','test')"
+                )
+        except psycopg.errors.LockNotAvailable:
+            pass
+        else:
+            raise AssertionError("quarantine did not wait for recovery")
+    print(
+        "PASS live recovery and quarantine serialize in both directions across independent connections"
+    )
+    assert redeliver(sender, producer, limit=2) == 2
+    assert redeliver(sender, producer) == 6
+    c = reader(configs["viewer"], topics)
+    try:
+        for _ in range(8):
+            assert consume(dbs["viewer"], c)
+    finally:
+        c.close()
+    assert redeliver(sender, producer) == 0
+    assert (
+        sender.execute(
+            "SELECT event_id,published_at FROM outbox ORDER BY event_id"
+        ).fetchall()
+        == before_marks
+    )
+    assert report(0)["live"] == {"expected": 9, "observed": 9}
+    assert dbs["viewer"].execute("SELECT count(*) FROM stream.dlq").fetchone() == (0,)
+    print(
+        "PASS same-ID live recovery of missing wallet history and posted events, duplicate delivery, unchanged publication times and zero discrepancy"
+    )
+    viewer = dbs["viewer"]
+    w.sql(f"DELETE FROM stream.inbox WHERE {where}")
+    event = sender.execute(
+        "SELECT to_jsonb(o)-ARRAY['partition_key','aggregate_type','published_at','created_at'] FROM outbox o WHERE aggregate_id=%s AND event_type='account.ledger.changed.v1' AND aggregate_version=2",
+        (PAYER,),
+    ).fetchone()[0]
+    producer.produce(
+        event["event_type"], key=b"wrong", value=json.dumps(event).encode()
+    )
+    assert producer.flush(15) == 0
+    c = reader(configs["viewer"], topics)
+    try:
+        assert consume(viewer, c)
+    finally:
+        c.close()
+    assert viewer.execute(
+        "SELECT tenant_at_capture::text FROM stream.dlq"
+    ).fetchall() == [(T,)]
+    repair(viewer)
+    try:
+        redeliver(sender, producer)
+    except psycopg.errors.InsufficientPrivilege as exc:
+        assert "QUARANTINE_REVIEW_REQUIRED" in str(exc)
+    else:
+        raise AssertionError("live quarantine bypass")
+    assert report(1)["errors"]["missing_inbox"] == 1
+    print(
+        "PASS wrong partition quarantined, gap repair and financial redelivery blocked pending owner review"
     )
     foreign = "00000000-0000-4000-8000-000000000002"
     assert int(w.sql(f"SELECT count(*) FROM outbox WHERE tenant_id='{foreign}'")) > 0

@@ -227,6 +227,8 @@ def repair(db, scope=LIVE, name="projection"):
     with db.transaction():
         db.execute("SET LOCAL TIME ZONE 'UTC'")
         tenant = allowed(db, scope)
+        if scope == LIVE and not db.execute("SELECT stream.can_repair()").fetchone()[0]:
+            return
         gaps = db.execute(
             "SELECT tenant,aggregate_id,high_water FROM stream.accounts WHERE scope=%s AND consumer_name=%s AND NOT ready",
             (scope, name),
@@ -241,3 +243,28 @@ def repair(db, scope=LIVE, name="projection"):
             ):
                 wire(e, k)
                 save(db, e, scope, name)
+
+
+def redeliver(db, producer, limit=128):
+    """Re-publish one bounded batch. The live consumer owns inbox writes."""
+    with db.transaction():
+        db.execute("SET LOCAL TIME ZONE 'UTC'")
+        rows = db.execute(
+            SELECT
+            + """JOIN stream.missing_financial(%s) m
+                ON m.source=o.producer_source AND m.missing_id=o.event_id
+                WHERE o.tenant_id=current_setting('app.tenant_id')::uuid
+                ORDER BY o.aggregate_id,o.aggregate_version,o.producer_source,o.event_id""",
+            (limit,),
+        ).fetchall()
+        errors = []
+        for event, key in rows:
+            producer.produce(
+                event["event_type"],
+                value=wire(event, key),
+                key=key,
+                on_delivery=lambda err, msg: errors.append(err) if err else None,
+            )
+        if producer.flush(15) or errors:
+            raise ConnectionError("recovery delivery not confirmed")
+        return len(rows)

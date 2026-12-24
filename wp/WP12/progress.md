@@ -122,3 +122,10 @@ Independent review identified a risk of debiting a successor after a change of w
 
 The rejected payer's separate observation remains UNRESOLVED for investigation. The original and confirming disputes have separate approvals. The [sandbox drill](separation-run.txt) checks only the compensation and exception workflow. Other administrative paths, consumer identity isolation and full recovery remain open.
 Independent SQL and Python reviews passed after the ownership and escalation fixes. Final independent evidence review matched all six hashes and PASS lines. Both Kafka inboxes received 104 reconciliation events.
+
+## WP03 and WP12 — live projection recovery
+
+FR-45 and NFR-19 remain in progress. The [recovery drill](redelivery-run.txt) removes six published financial events, including the entire payer history. It requests two deliveries followed by all six before consumption. The live group must converge to nine distinct expected financial rows with unchanged outbox publication times and no discrepancy. A separate negative case intentionally leaves one missing event quarantined. This is a detected exception awaiting review.
+
+Review found ignored topic filters, possible unapproved quarantine replay and a race with concurrent quarantine insertion. The command rejects unsupported arguments before connecting. A shared tenant transaction lock serializes recovery and quarantine. See the [operator procedure](../../pipeline/stream/README.md#recover-missing-financial-events). Owner-approved DLQ release and broader recovery remain open.
+Independent SQL and Python re-review passed. The evidence reviewer verified eight file hashes, Flyway V40 and 25 PASS lines from both integration logs. The 12 unit tests were run separately.

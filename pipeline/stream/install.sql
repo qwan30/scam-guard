@@ -24,3 +24,24 @@ CREATE TABLE IF NOT EXISTS stream.dlq (
 CREATE TABLE IF NOT EXISTS stream.replays (
  scope text PRIMARY KEY CHECK(scope ~ '^replay-[a-z0-9]{1,40}$'), operator name NOT NULL, tenant uuid NOT NULL
 );
+
+ALTER TABLE stream.dlq ADD COLUMN IF NOT EXISTS tenant_at_capture uuid;
+
+CREATE OR REPLACE FUNCTION stream.recovery_clear(t uuid) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+BEGIN
+    IF current_setting('transaction_isolation')<>'read committed' THEN
+        RAISE EXCEPTION 'RECOVERY_REQUIRES_READ_COMMITTED';
+    END IF;
+    PERFORM pg_advisory_xact_lock(hashtextextended('stream-recovery/'||t::text,0));
+    RETURN NOT EXISTS (SELECT FROM stream.dlq
+        WHERE scope='live' AND consumer_name='projection'
+          AND (tenant_at_capture IS NULL OR tenant_at_capture=t));
+END $$;
+REVOKE ALL ON FUNCTION stream.recovery_clear(uuid) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION stream.can_repair() RETURNS boolean
+LANGUAGE sql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $$
+    SELECT stream.recovery_clear(NULL)
+$$;
+REVOKE ALL ON FUNCTION stream.can_repair() FROM PUBLIC;

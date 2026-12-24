@@ -6,15 +6,28 @@ import time
 
 import psycopg
 
-from .runtime import TOPICS, allowed, consume, publisher, reader, relay, repair
+from .runtime import (
+    TOPICS,
+    allowed,
+    consume,
+    publisher,
+    reader,
+    relay,
+    repair,
+    redeliver,
+)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["install", "relay", "consume", "repair"])
+    parser.add_argument(
+        "mode", choices=["install", "relay", "consume", "repair", "redeliver"]
+    )
     parser.add_argument("--scope", default="live")
     parser.add_argument("--topic", action="append", choices=TOPICS)
     args = parser.parse_args()
+    if args.mode == "redeliver" and (args.topic or args.scope != "live"):
+        parser.error("redeliver requires live scope and does not accept --topic")
     with psycopg.connect(os.environ["STREAM_DSN"], autocommit=True) as db:
         if args.mode == "install":
             with db.transaction():
@@ -34,6 +47,9 @@ def main():
         broker = json.loads(os.getenv("STREAM_KAFKA_AUTH", "{}")) | {
             "bootstrap.servers": os.environ["STREAM_KAFKA"]
         }
+        if args.mode == "redeliver":
+            print(json.dumps({"acknowledged": redeliver(db, publisher(broker))}))
+            return
         if args.mode == "relay":
             p = publisher(broker)
             while True:

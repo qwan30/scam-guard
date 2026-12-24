@@ -89,3 +89,53 @@ END $$;
 REVOKE ALL ON FUNCTION stream.reconcile_live(uuid) FROM PUBLIC;
 GRANT USAGE ON SCHEMA stream TO sentinel_reconcile;
 GRANT EXECUTE ON FUNCTION stream.reconcile_live(uuid) TO sentinel_reconcile;
+
+CREATE OR REPLACE FUNCTION stream.capture_dlq_tenant() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+BEGIN
+    SELECT tenant INTO NEW.tenant_at_capture FROM stream.principals
+      WHERE worker=session_user AND scope=NEW.scope AND projects;
+    IF NOT FOUND THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501'; END IF;
+    IF NEW.scope='live' AND NEW.consumer_name='projection' THEN
+        PERFORM pg_advisory_xact_lock(hashtextextended('stream-recovery/'||NEW.tenant_at_capture::text,0));
+    END IF;
+    RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION stream.capture_dlq_tenant() FROM PUBLIC;
+CREATE OR REPLACE TRIGGER capture_dlq_tenant BEFORE INSERT ON stream.dlq
+    FOR EACH ROW EXECUTE FUNCTION stream.capture_dlq_tenant();
+
+CREATE OR REPLACE FUNCTION stream.can_repair() RETURNS boolean
+LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+    SELECT coalesce((SELECT stream.recovery_clear(p.tenant) FROM stream.principals p
+        WHERE p.worker=session_user AND p.scope='live' AND p.projects),false)
+$$;
+REVOKE ALL ON FUNCTION stream.can_repair() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION stream.can_repair() TO sentinel_replay;
+
+CREATE OR REPLACE FUNCTION stream.missing_financial(batch_size integer)
+RETURNS TABLE(source text, missing_id uuid)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $$
+DECLARE t uuid;
+BEGIN
+    SELECT p.tenant INTO t FROM stream.principals p
+    WHERE p.worker=session_user AND p.scope='live' AND NOT p.projects FOR SHARE;
+    IF t IS NULL OR current_setting('app.tenant_id',true)::uuid IS DISTINCT FROM t
+        THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501'; END IF;
+    IF NOT stream.recovery_clear(t) THEN
+        RAISE EXCEPTION 'QUARANTINE_REVIEW_REQUIRED' USING ERRCODE='42501';
+    END IF;
+    IF batch_size IS NULL OR batch_size NOT BETWEEN 1 AND 512 THEN RAISE EXCEPTION 'BAD_BATCH'; END IF;
+    PERFORM FROM public.tenants WHERE id=t AND status='ACTIVE' FOR SHARE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'FORBIDDEN' USING ERRCODE='42501'; END IF;
+    RETURN QUERY
+        SELECT o.producer_source,o.event_id FROM public.outbox o
+        WHERE o.tenant_id=t AND o.event_type IN ('account.ledger.changed.v1','payments.posted.v1')
+          AND o.published_at IS NOT NULL AND o.available_at<=now()
+          AND NOT EXISTS (
+            SELECT FROM stream.inbox i WHERE i.scope='live' AND i.consumer_name='projection'
+              AND i.tenant=t::text AND i.source=o.producer_source AND i.event_id=o.event_id::text)
+        ORDER BY o.aggregate_id,o.aggregate_version,o.producer_source,o.event_id LIMIT batch_size;
+END $$;
+REVOKE ALL ON FUNCTION stream.missing_financial(integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION stream.missing_financial(integer) TO sentinel_relay;

@@ -77,3 +77,7 @@ print(snapshot,digest(snapshot/"manifest.json"))
 .venv/Scripts/python -X utf8 -m research.benchmark_audit build/benchmark-d97643c d9df511c18812b25f714c49798459c2f198fa5bc436203c2d2293cdebadd4e7c build/benchmark-lake/published/sentinel/a2af2ff2-e191-4220-a2b9-d3a35871d0ea/benchmark1 d3ffcf528c54386f983681b891ca2e2a4ea2e55cb470fdcb1d9add1e46aa8b2d
 .venv/Scripts/python -X utf8 -m pytest -q research/test_benchmark_audit.py
 ```
+
+## Financial projection recovery
+
+The [WP12 recovery drill](../WP12/redelivery-run.txt) exercises live same-ID delivery after lost history, duplicate sends and quarantine exclusion. The live relay selects missing published financial events. The projection consumer retains responsibility for inbox writes. Isolated replay cannot repair the live inbox. See the [procedure and limitations](../../pipeline/stream/README.md#recover-missing-financial-events).
