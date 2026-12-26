@@ -32,6 +32,7 @@ class Wallet:
         self.url = url
         self.token = token
         self.lock = threading.Lock()
+        self.appeals = {}
         self.session = requests.Session()
         self.session.trust_env = False
         self.active = None
@@ -129,7 +130,73 @@ class Wallet:
             return {"error": "VERSION_CONFLICT"}
         return {"incident": detail.json(), "timeline": page.json()}
 
+    def appeal(self, action, data):
+        resource = data.get("resource")
+        if not isinstance(resource, str):
+            raise ValueError()
+        resource = str(UUID(resource))
+        if action == "appeal-read":
+            response = self.core("/appeals/" + resource)
+            if response.status_code != 200:
+                return {"error": response.json()["error_code"]}
+            return response.json()
+        source, version = data.get("source"), data.get("version")
+        rejected = {"error": "STATE_CONFLICT", "rejected": True}
+        if source == "transfer":
+            if not isinstance(version, str):
+                return rejected
+        elif source != "incident" or type(version) is not int or version < 1:
+            return rejected
+        index = (source, resource, version)
+        if index not in self.appeals:
+            if source == "transfer":
+                if not self.active or resource != self.active["id"]:
+                    return rejected
+                current = self.status()
+                if (
+                    current.json()["state"] != "DENIED"
+                    or current.headers["ETag"] != version
+                ):
+                    return rejected
+                reason = "DISPUTE_DENIAL"
+            else:
+                current = self.core("/incidents/" + resource)
+                if current.status_code != 200:
+                    return rejected
+                incident = current.json()
+                outcome = incident["version"] - int(incident["status"] == "CLOSED")
+                if (
+                    incident["status"] not in ("CLOSED", "OUTCOME_READY")
+                    or outcome != version
+                ):
+                    return rejected
+                reason = f"INCIDENT_OUTCOME_{outcome}"
+            self.appeals[index] = dict(
+                source=source, resource=resource, version=version, reason=reason
+            )
+        entry = self.appeals[index]
+        reason = entry["reason"]
+        payload = dict(resource_ref=resource, reason_code=reason)
+        key = str(uuid5(UUID(resource), "appeal/" + reason))
+        response = self.core("/appeals", (key, None, payload))
+        result = response.json()
+        if response.status_code != 201:
+            if result["error_code"] in (
+                "STATE_CONFLICT",
+                "MALFORMED_REQUEST",
+                "RESOURCE_NOT_FOUND",
+                "VERSION_CONFLICT",
+            ):
+                if "id" not in entry:
+                    del self.appeals[index]
+                return rejected
+            return {"error": result["error_code"]}
+        entry["id"] = result["id"]
+        return result
+
     def perform(self, action, data):
+        if action in ("appeal-submit", "appeal-read"):
+            return self.appeal(action, data)
         if action == "incident-submit":
             return self.submit_incident(data)
         if action == "incident-read":
@@ -344,6 +411,11 @@ class Handler(BaseHTTPRequestHandler):
                 ):
                     return self.reply(403, {"error": "AUTHENTICATION_REQUIRED"})
                 result = self.server.wallet.perform(data["action"], data)
+                if data["action"] == "open" and "error" not in result:
+                    result["appeals"] = [
+                        {k: v for k, v in item.items() if k != "reason"}
+                        for item in self.server.wallet.appeals.values()
+                    ]
                 return self.reply(200, result)
         except (requests.RequestException, ValueError, KeyError, IndexError, TypeError):
             return self.reply(503, {"error": "OUTCOME_UNKNOWN"})

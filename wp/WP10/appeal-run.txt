@@ -1,0 +1,55 @@
+WP03 WP08 WP10 G18 WF-08 FR-09 FR-36 FR-40 V44 sandbox
+services/core/target/wallet-1.0.0.jar SHA256 D2883B0469D8919ADB54182CAB339294A62EFB1E3C20C64E83C206D619950C67
+tests/wallet/run_protect.py SHA256 E17279DF5CB0ED7F5870843774AECE0A2029B860D57A4A7D92218BBD7E112F54
+tests/wallet/run_incidents.py SHA256 36EAC7AC0AD0E1BE02A0F8E2427364450C155A97F7E36CAEF764AC85928AFC8F
+tests/wallet/run_notifications.py SHA256 C184FF660E9D00A431B73EBF3395E8C3048C15CDA77F7B5B9ABFB1B3C1944682
+tests/wallet/sandbox.py SHA256 FECB16E6B18434C0AF5B0B23FAF013A764BD2EBEF89E3D7F66ED12BB8DF60583
+tests/wallet/seed.sql SHA256 818EC5AB367C696E6B93B5E4AA874F64F7248887E604E828D064509D3DA82BFE
+pipeline/stream/runtime.py SHA256 729077E4D755DF7840A2EF69A4CD532E567B5E7EBF3A8DAF1C65B3FE9496EFC9
+pipeline/stream/core_check.py SHA256 E3851800CC5D0490881473EE06BCBDF27D469B672FA5CFF1103F08313E8FD90D
+pipeline/stream/support_check.py SHA256 1985A345151BCC571A1F63E101D7A2D2D795B1D3122B21D8D30AB54EE43AF695
+services/core/src/main/java/sentinel/AppealController.java SHA256 1D21D176C9FD0078D5C6DC8CA753EB9F1D9E21C40812C4A4D01751920825B36B
+services/core/src/main/java/sentinel/WalletController.java SHA256 7CB80BD67DCBAB58B7C32625ECE85297C786506097141B70CB277AF2F49E5E4C
+services/core/src/main/java/sentinel/WalletHash.java SHA256 7C64B12247F8B549EBD58DD63875C39CADD16A5564BB87D305B309AC4E8A1950
+services/core/src/main/resources/db/migration/V44__appeals.sql SHA256 2830B45B748EECE20C966CA4415DA06DA3D08483B5FBE822AFE8BBF51FD0F39F
+services/protect/app.js SHA256 2C65AFE83CD2FEAAB965398323BD5A6C84074186131372811D320E143A9365F4
+services/protect/index.html SHA256 BAFC838596A3B01161B7F85ED788D5DE47183B7A97D110E15C7E581E6BF8FECB
+services/protect/server.py SHA256 3710397346F3479FF25689A8F6FE8FCD875802953E6F494FCD056B99F9FCBD07
+services/protect/style.css SHA256 0A34A044CC4DE77BFDB93344DC8A1F68022D470C671E3EABC178BCFB33BE5950
+services/protect/test_server.py SHA256 8F3FB5F84690209D61CED5CEAB7521FAE54420A09BCE8FC5D7E761B3F7D6768C
+tests/wallet/run.py SHA256 3DF8D42CD9726B378D4C92CDE0896C9668CDC8BAD068363EFE29B98C04F2EDBF
+tests/wallet/run_appeals.py SHA256 C683A93024C82068500113FD7F8F896AEA9FD6F7FCA972E32B99A545A58908E9
+tests/wallet/run_protect_appeal.py SHA256 CF470EC023ECD40D2FEB261A9494F697627100136699E1A30DB188362F5F3840
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
+python tests/db/run.py
+Flyway validated clean V44
+Flyway validated upgrade V1
+Flyway validated upgrade V44
+PASS PostgreSQL clean, upgrade and restore
+python -m pipeline.stream.support_check
+Flyway validated postgres V44
+PASS UPHELD independent assignment, concurrent review, linked evidence, revoked replay and durable outcome notification
+PASS OVERTURNED independent assignment, concurrent review, linked evidence, revoked replay and durable outcome notification
+PASS INCONCLUSIVE independent assignment, concurrent review, linked evidence, revoked replay and durable outcome notification
+PASS INCONCLUSIVE independent assignment, concurrent review, linked evidence, revoked replay and durable outcome notification
+PASS reopen fenced during active appeal, fresh outcome permits new independent review only
+PASS denied transfers remain terminal, independent incident appeal, owner revocation and unchanged journal
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 98 ['account.ledger.changed.v1', 'appeals.status.v1', 'incidents.status.v1', 'notifications.requested.v1', 'notifications.status.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']
+python tests/wallet/run_protect_appeal.py
+Flyway validated postgres V44
+PASS denied appeal survives lost reply, new draft, retry and reload with no posting
+PASS same outcome receipt across OUTCOME_READY and CLOSED
+PASS incident appeal after analyst outcome, two distinct receipts, inbox and unchanged payment
+python tests/wallet/run_protect.py
+Flyway validated postgres V44
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting

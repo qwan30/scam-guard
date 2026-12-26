@@ -1,0 +1,89 @@
+"""Exercise support events through live Kafka and isolated replay."""
+
+from contextlib import ExitStack
+
+from .core_check import REPLAY, T, kafka, provision, sandbox
+from .runtime import consume, publisher, reader, relay
+from run_appeals import run, payments
+
+
+def snapshot(w):
+    return (
+        payments(w),
+        w.sql(
+            f"""select id, state, version from appeals where tenant_id='{T}' order by id"""
+        ),
+        w.sql(
+            f"""select id, state, version from incidents where tenant_id='{T}' order by id"""
+        ),
+        w.sql(f"""select id, version, delivery_status, attempt, acknowledged_at
+            from customer_notifications where tenant_id='{T}' order by id"""),
+        w.sql(f"""select notification_id, delivered_at from notification_deliveries
+            where tenant_id='{T}' order by notification_id"""),
+    )
+
+
+def verify(stack, w):
+    run(w)
+    original = snapshot(w)
+    dbs = provision(stack, w)
+    dbs["sender"].execute("SET TIME ZONE 'UTC'")
+    events = (
+        dbs["sender"]
+        .execute("""
+        select event_id::text, to_jsonb(o)-array['partition_key','aggregate_type','published_at','created_at']
+        from outbox o order by event_id
+    """)
+        .fetchall()
+    )
+    for _, body in events:
+        assert body["tenant_id"] == T
+        for field in ("occurred_at", "available_at"):
+            body[field] = body[field].replace("+00:00", "Z")
+    topics = sorted({body["event_type"] for _, body in events})
+    assert {
+        "appeals.status.v1",
+        "incidents.status.v1",
+        "notifications.requested.v1",
+        "notifications.status.v1",
+    } <= set(topics)
+    assert sum(body["event_type"] == "appeals.status.v1" for _, body in events) == 20
+    configs = kafka(stack, topics)
+    for scope, writer, viewer in (
+        ("live", "sender", "viewer"),
+        (REPLAY, "replayer", "replayer"),
+    ):
+        producer = publisher(configs[writer])
+        consumer = reader(configs[viewer], topics, scope)
+        db = dbs[viewer]
+        try:
+            for _ in range(1 if scope == "live" else 2):
+                assert relay(dbs[writer], producer, scope, limit=len(events)) == len(
+                    events
+                )
+                for _ in events:
+                    assert consume(db, consumer, scope)
+                rows = db.execute(
+                    """
+                    select event_id,body from stream.inbox
+                    where scope=%s and consumer_name='projection' order by event_id
+                """,
+                    (scope,),
+                ).fetchall()
+                assert rows == events
+                assert db.execute("select count(*) from stream.dlq").fetchone() == (0,)
+                assert snapshot(w) == original
+        finally:
+            consumer.close()
+    print(
+        "PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments",
+        len(events),
+        topics,
+    )
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Assertions required")
+    with ExitStack() as stack:
+        verify(stack, stack.enter_context(sandbox()))

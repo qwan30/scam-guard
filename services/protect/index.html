@@ -31,6 +31,11 @@
 <button type="button" id="submit-incident">Gửi yêu cầu hỗ trợ giao dịch này</button>
 <p id="support-result" role="status"></p>
 </details>
+<details id="dispute" hidden>
+<summary>Giao dịch bị từ chối nhầm?</summary>
+<p>Bạn có thể đề nghị xem xét quyết định từ chối. Khiếu nại không mở lại giao dịch và không chuyển tiền.</p>
+<button type="button" id="appeal-transfer">Khiếu nại quyết định từ chối</button>
+</details>
 <form id="proof" hidden>
 <label for="code">Mã xác minh từ dịch vụ mô phỏng</label>
 <input id="code" required autocomplete="off" maxlength="128">
@@ -48,8 +53,24 @@
 <button type="submit" class="secondary">Tra cứu yêu cầu</button>
 </form>
 <p role="status" id="incident-state"></p>
+<details id="dispute-outcome" hidden>
+<summary>Bạn không đồng ý với kết quả?</summary>
+<p>Khiếu nại sẽ gắn với kết quả đang hiển thị. Việc xem xét không tự động hoàn tiền.</p>
+<button type="button" id="appeal-incident">Khiếu nại kết quả hỗ trợ</button>
+</details>
 <ol id="timeline"></ol>
 <button type="button" class="secondary" id="earlier" hidden>Xem lịch sử trước đó</button>
+</section>
+<section id="appeals" aria-labelledby="appeal-title">
+<h2 id="appeal-title">Theo dõi khiếu nại</h2>
+<p id="appeal-update" role="status"></p>
+<ul id="appeal-receipts"></ul>
+<form id="appeal-lookup">
+<label for="appeal-ref">Mã khiếu nại</label>
+<input id="appeal-ref" required maxlength="36" autocomplete="off" spellcheck="false">
+<button type="submit" class="secondary">Tra cứu khiếu nại</button>
+</form>
+<p id="appeal-state" role="status"></p>
 </section>
 <section id="inbox" aria-labelledby="inbox-title">
 <h2 id="inbox-title">Thông báo</h2>

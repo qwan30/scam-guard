@@ -37,6 +37,9 @@ function button(text,action,secondary=false){
 }
 function render(data){
   el("actions").replaceChildren();
+  el("dispute").hidden=true;
+  el("dispute").open=false;
+  if(data.appeals) for(const entry of data.appeals) rememberAppeal(entry);
   el("support").hidden=true;
   el("support").open=false;
   el("support-result").textContent="";
@@ -65,6 +68,11 @@ function render(data){
     el("payee").textContent="Đến "+data.recipient;
     el("receipt").textContent=tx.state==="POSTED"?"Mã biên nhận "+tx.receipt_id+" · "+time(tx.posted_at):"";
     el("expiry").textContent=tx.expires_at?"Có hiệu lực đến "+time(tx.expires_at):"";
+    if(tx.state==="DENIED"){
+      el("dispute").hidden=false;
+      const target={source:"transfer",resource:data.id,version:data.version};
+      el("appeal-transfer").onclick=()=>submitAppeal(target);
+    }
     if(tx.state==="POSTED"){
       el("support").hidden=false;
       el("support").open=Boolean(data.incident || data.incidentPending);
@@ -238,6 +246,8 @@ el("submit-incident").onclick=async()=>{
   }
 };
 function resetHistory(){
+  el("dispute-outcome").hidden=true;
+  el("dispute-outcome").open=false;
   el("timeline").replaceChildren();
   el("earlier").hidden=true;
   el("incident-state").textContent="";
@@ -261,6 +271,12 @@ async function lookup(cursor=""){
     if(response.error) throw Error();
     const {incident,timeline}=response;
     state.textContent="Trạng thái hiện tại · "+stateLabel(incident.status)+". Lịch sử từ mới đến cũ.";
+    if(["CLOSED","OUTCOME_READY"].includes(incident.status)){
+      el("dispute-outcome").hidden=false;
+      const outcome=incident.status==="CLOSED"?incident.version-1:incident.version;
+      const target={source:"incident",resource:incident.id,version:outcome};
+      el("appeal-incident").onclick=()=>submitAppeal(target);
+    }
     for(const event of timeline.items){
       const item=document.createElement("li");
       item.textContent=stateLabel(event.status)+" · "+time(event.at);
@@ -279,4 +295,92 @@ el("lookup").onsubmit=e=>{
   e.preventDefault();
   lookup();
 };
+const appealStates=new Map([
+  ["SUBMITTED","Đã tiếp nhận"],
+  ["ASSIGNED","Đã phân công người xem xét"],
+  ["UNDER_REVIEW","Đang xem xét"],
+  ["UPHELD","Giữ nguyên quyết định"],
+  ["OVERTURNED","Đã thay đổi quyết định"],
+  ["INCONCLUSIVE","Chưa đủ căn cứ để kết luận"],
+  ["NOTIFIED","Đã gửi kết quả. Hãy kiểm tra thông báo trong ví."]
+]);
+for(const [state,label] of appealStates) templates.set("APPEAL_"+state,"Khiếu nại · "+label);
+const receipts=new Map();
+let sendingAppeal=false;
+let readingAppeal=false;
+function rememberAppeal(target){
+  const key=JSON.stringify([target.source,target.resource,target.version]);
+  const entry=receipts.get(key);
+  if(entry?.id && !target.id) return;
+  const row=entry?.row || document.createElement("li");
+  receipts.set(key,{row,id:target.id});
+  const label=target.source==="transfer"?"Giao dịch":"Yêu cầu hỗ trợ";
+  const revision=target.source==="incident"?" · Kết quả số "+target.version:"";
+  row.textContent=label+" "+target.resource+revision+" · ";
+  const action=document.createElement("button");
+  action.type="button";
+  action.className="secondary";
+  if(target.id){
+    row.append("Mã khiếu nại "+target.id+". Lưu mã này để tra cứu sau khi rời phiên.");
+    action.textContent="Xem trạng thái khiếu nại";
+    action.onclick=()=>{
+      if(readingAppeal) return;
+      el("appeal-ref").value=target.id;
+      readAppeal();
+    };
+  }else{
+    row.append("Chưa xác định kết quả gửi.");
+    action.textContent="Kiểm tra lại khiếu nại";
+    action.onclick=()=>submitAppeal(target);
+  }
+  row.append(action);
+  el("appeal-receipts").prepend(row);
+}
+async function submitAppeal(target){
+  if(sendingAppeal) return;
+  sendingAppeal=true;
+  const status=el("appeal-update");
+  status.textContent="Đang gửi khiếu nại…";
+  el("appeals").scrollIntoView({block:"nearest"});
+  try{
+    const response=await post("/wallet",{action:"appeal-submit",...target});
+    if(response.rejected){
+      const key=JSON.stringify([target.source,target.resource,target.version]);
+      if(!receipts.get(key)?.id){
+        receipts.get(key)?.row.remove();
+        receipts.delete(key);
+      }
+      status.textContent="Không thể gửi khiếu nại. Hãy kiểm tra lại quyết định mới nhất và các mã đã lưu.";
+      return;
+    }
+    if(!response.id || response.error) throw Error();
+    rememberAppeal({...target,id:response.id});
+    status.textContent="Đã tiếp nhận. Dự kiến cập nhật trong 24 giờ kể từ khi tiếp nhận (mô phỏng).";
+  }catch{
+    rememberAppeal(target);
+    status.textContent="Chưa xác định kết quả. Hãy kiểm tra lại khiếu nại này.";
+  }finally{
+    sendingAppeal=false;
+  }
+}
+async function readAppeal(){
+  if(readingAppeal) return;
+  const ref=el("appeal-ref");
+  const status=el("appeal-state");
+  readingAppeal=true;
+  ref.readOnly=true;
+  status.textContent="Đang tra cứu…";
+  try{
+    const response=await post("/wallet",{action:"appeal-read",resource:ref.value.trim()});
+    if(response.error || !appealStates.has(response.status)) throw Error();
+    status.textContent="Khiếu nại "+response.id+" · "+appealStates.get(response.status)+". Việc xem xét không tự động chuyển hoặc hoàn tiền.";
+  }catch{
+    status.textContent="Không thể tra cứu khiếu nại. Kiểm tra mã và phiên đăng nhập rồi thử lại.";
+  }finally{
+    readingAppeal=false;
+    ref.readOnly=false;
+  }
+}
+el("appeal-ref").oninput=()=>{el("appeal-state").textContent="";};
+el("appeal-lookup").onsubmit=e=>{e.preventDefault();readAppeal();};
 run("open");

@@ -25,12 +25,15 @@ footer{margin:1rem .5rem;text-align:center}
 #notice:not(:empty){padding:.9rem;background:#fff4d7;color:#603e07;border-radius:.6rem}
 #receipt{font-variant-numeric:tabular-nums}
 
-#tracking,#inbox{margin-top:1.25rem}
-#tracking h2,#inbox h2{margin:0;font-size:1.25rem}
+#tracking,#appeals,#inbox{margin-top:1.25rem}
+#tracking h2,#appeals h2,#inbox h2{margin:0;font-size:1.25rem}
 #messages{list-style:none;margin:0;padding:0}
 #messages li{margin-top:1rem;padding-top:1rem;border-top:1px solid #ccded9}
 
-#support{margin-top:1rem;padding:1rem;border-radius:.7rem;background:#fff4d7;color:#603e07}
+details{margin-top:1rem;padding:1rem;border-radius:.7rem;background:#fff4d7;color:#603e07}
 summary{cursor:pointer;font-weight:650}
 #timeline{padding-left:1.3rem}
 #timeline li{margin:.75rem 0}
+
+#appeal-receipts{padding:0;list-style:none;overflow-wrap:anywhere}
+#appeal-receipts li{margin:.8rem 0;padding-top:.8rem;border-top:1px solid #ccded9}

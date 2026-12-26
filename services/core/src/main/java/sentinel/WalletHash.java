@@ -60,6 +60,8 @@ final class WalletHash {
         if (c.operation().equals("withdraw")) return "/consents/{id}/withdraw";
         if (c.operation().equals("proposals") || c.operation().equals("approvals"))
             return "/review-requests/{id}/" + c.operation();
+        if (c.operation().equals("appeal-submit")) return "/appeals";
+        if (c.operation().equals("appeal-review")) return "/appeals/{id}/reviews";
         if (c.operation().equals("incident-submit")) return "/incidents";
         if (c.operation().equals("notification-ack")) return "/me/notifications/{id}/ack";
         if (c.operation().equals("assign")) return "/cases/{id}/assign";

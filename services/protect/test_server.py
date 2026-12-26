@@ -105,3 +105,80 @@ def test_incident_history_refuses_mixed_revisions():
     assert wallet.perform("incident-read", {"incident": ref}) == {
         "error": "VERSION_CONFLICT"
     }
+
+
+def test_appeal_pending_survives_new_transfer_and_same_key_retry():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    ref, transfer = str(uuid4()), str(uuid4())
+    wallet.active = {"id": transfer}
+    denied = reply(200, state="DENIED")
+    draft = reply(200, items=[dict(balance_minor=1000)])
+    ack = reply(201, id=ref, status="SUBMITTED", version=1)
+    data = dict(source="transfer", resource=transfer, version='"2"')
+    wallet.core = Mock(side_effect=[denied, TimeoutError(), denied, draft, ack])
+    with pytest.raises(TimeoutError):
+        wallet.perform("appeal-submit", data)
+    wallet.perform("new", {"id": transfer})
+    assert wallet.active is None
+    assert wallet.perform("appeal-submit", data)["id"] == ref
+    assert wallet.core.call_args_list[1] == wallet.core.call_args_list[-1]
+    assert wallet.core.call_args_list[-1].args[1][2]["resource_ref"] == transfer
+
+
+@pytest.mark.parametrize("status,version", [("CLOSED", 3), ("OUTCOME_READY", 2)])
+def test_appeal_binds_incident_outcome(status, version):
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    ref, incident = str(uuid4()), str(uuid4())
+    wallet.core = Mock(
+        side_effect=[reply(200, status=status, version=version), reply(201, id=ref)]
+    )
+    assert (
+        wallet.perform(
+            "appeal-submit", dict(source="incident", resource=incident, version=2)
+        )["id"]
+        == ref
+    )
+    assert wallet.core.call_args_list[1].args[1][2] == {
+        "resource_ref": incident,
+        "reason_code": "INCIDENT_OUTCOME_2",
+    }
+
+
+@pytest.mark.parametrize(
+    "source,status",
+    [("incident", "INVESTIGATING"), ("transfer", "HELD"), ("transfer", "POSTED")],
+)
+def test_appeal_requires_eligible_reference(source, status):
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    resource = str(uuid4())
+    wallet.active = {"id": resource}
+    wallet.core = Mock(return_value=reply(200, state=status, status=status, version=2))
+    result = wallet.perform(
+        "appeal-submit",
+        dict(
+            source=source,
+            resource=resource,
+            version=2 if source == "incident" else '"2"',
+        ),
+    )
+    assert result["rejected"] and wallet.core.call_count == 1
+
+
+def test_closed_appeal_shares_outcome_identity_and_rejects_stale_submission():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    ref, incident = str(uuid4()), str(uuid4())
+    data = dict(source="incident", resource=incident, version=4)
+    ack = reply(201, id=ref)
+    wallet.core = Mock(
+        side_effect=[
+            reply(200, status="OUTCOME_READY", version=4),
+            ack,
+            ack,
+            reply(200, status="CLOSED", version=5),
+        ]
+    )
+    assert wallet.perform("appeal-submit", data)["id"] == ref
+    assert wallet.perform("appeal-submit", data)["id"] == ref
+    assert wallet.perform("appeal-submit", data | {"version": 5})["rejected"]
+    assert len(wallet.appeals) == 1
+    assert wallet.core.call_args_list[1] == wallet.core.call_args_list[2]
