@@ -1,5 +1,6 @@
 """Exercise support events through live Kafka and isolated replay."""
 
+import argparse
 from contextlib import ExitStack
 
 from .core_check import REPLAY, T, kafka, provision, sandbox
@@ -10,6 +11,9 @@ from run_appeals import run, payments
 def snapshot(w):
     return (
         payments(w),
+        w.sql(
+            f"select id,state,version from evidence_requests where tenant_id='{T}' order by id"
+        ),
         w.sql(
             f"""select id, state, version from appeals where tenant_id='{T}' order by id"""
         ),
@@ -23,8 +27,13 @@ def snapshot(w):
     )
 
 
-def verify(stack, w):
-    run(w)
+def verify(stack, w, requests=False):
+    if requests:
+        from run_evidence_requests import exercise
+
+        exercise(w)
+    else:
+        run(w)
     original = snapshot(w)
     dbs = provision(stack, w)
     dbs["sender"].execute("SET TIME ZONE 'UTC'")
@@ -41,13 +50,25 @@ def verify(stack, w):
         for field in ("occurred_at", "available_at"):
             body[field] = body[field].replace("+00:00", "Z")
     topics = sorted({body["event_type"] for _, body in events})
-    assert {
-        "appeals.status.v1",
-        "incidents.status.v1",
-        "notifications.requested.v1",
-        "notifications.status.v1",
-    } <= set(topics)
-    assert sum(body["event_type"] == "appeals.status.v1" for _, body in events) == 20
+    if requests:
+        from collections import Counter
+
+        assert Counter(
+            body["payload"]["status"]
+            for _, body in events
+            if body["event_type"] == "evidence.requests.status.v1"
+        ) == Counter(OPEN=4, DECLINED=1, FULFILLED=1, EXPIRED=1, CANCELLED=1)
+        assert "notifications.requested.v1" in topics
+    else:
+        assert {
+            "appeals.status.v1",
+            "incidents.status.v1",
+            "notifications.requested.v1",
+            "notifications.status.v1",
+        } <= set(topics)
+        assert (
+            sum(body["event_type"] == "appeals.status.v1" for _, body in events) == 20
+        )
     configs = kafka(stack, topics)
     for scope, writer, viewer in (
         ("live", "sender", "viewer"),
@@ -85,5 +106,8 @@ def verify(stack, w):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--requests", action="store_true")
+    args = parser.parse_args()
     with ExitStack() as stack:
-        verify(stack, stack.enter_context(sandbox()))
+        verify(stack, stack.enter_context(sandbox(tls=args.requests)), args.requests)

@@ -79,3 +79,13 @@ The [V44 regression](../WP10/appeal-run.txt) uses an owner, an independent revie
 A reviewer claims a submission through appeal_act, begins review via POST /appeals/{id}/reviews, and records uphold, overturn or inconclusive through appeal_act with a reason and the linked decision or outcome. The evidence link establishes what was reviewed. The sandbox does not independently verify the merits of the judgment. Notification delivery records NOTIFIED only after the tenant worker writes its receipt. A successful appeal does not post, refund, reopen or authorize a transfer. Any new transfer requires a fresh decision.
 
 Review found duplicate receipt display after closure and a risk of stranding an appeal when reopening the underlying incident. The UI keys by outcome revision. Reopening locks the incident at READ COMMITTED and refuses while an appeal is submitted, assigned or under review. The earlier V43 limitation on appeals is superseded for these paths. Staff workbench, escalations, supplemental evidence and durable customer sessions remain open. The linked requirements remain IN_PROGRESS.
+
+## Supplemental evidence (V45, G16, WF-08, FR-40)
+
+[Integration record](../WP10/request-run.txt). An assigned analyst requests EVIDENCE_CHECK against an active HELD membership with the current case ETag. For multiple matching intents the earliest deadline wins, with ID as tie breaker. One OPEN request per case and owner prevents overlapping solicitations. No case, SLA, hold or payment update accompanies the request.
+
+The owner's EVIDENCE_REQUEST_OPEN inbox ID doubles as request ID so the existing API can address the initial request version 1 independently of the notification ETag. A response links the latest READY revisions under one live consent. Separate revision references allow purge to remove links. Only the current assigned analyst can read those references through evidence_request_refs. Withdrawal blocks access and response replay. Owners can decline. Analysts cancel via evidence_request_act. There is no new public cancel endpoint.
+
+Run python -m pipeline.notifications --expire-requests --tenant <uuid> --batch 100 --interval 5 with REQUEST_DSN for a dedicated sg_request_<uuid> login in sentinel_request. The deadline applies even between sweeps. A completed decline can replay after the deadline. The worker uses a transaction per batch and skips locked rows. Schedule notification dispatch separately.
+
+The integration uses real TLS Core, storage and database transitions with synthetic scan and extraction results. The customer attachment UI, deadline display, non-hold case types, staff workbench and release evidence remain open. FR-40 stays IN_PROGRESS.

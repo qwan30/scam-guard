@@ -1,0 +1,32 @@
+WP03 WP08 WP10 G16 WF-08 FR-40 V45 sandbox
+Source hashes use staged Git bytes. Binary hash uses the local Maven artifact.
+services/core/target/wallet-1.0.0.jar SHA256 1fc37f9cf7f19069f0f63b61d385328792ed9f53c9942fb2e43d7c7316cb022a
+pipeline/notifications.py SHA256 8e8a00d5ac00093850b3d187c8ab45cfd5c1d658712810c19089349d0c0c463e
+pipeline/stream/support_check.py SHA256 c8e2cb24b2ae1c928ffbf5d1dc07384f03b08c8eda1bc066c58f9abb15594744
+tests/wallet/run.py SHA256 0dd3ae732d93a6957f4e66bb0382f037202ab43b77c951ad51814d40116b660e
+tests/wallet/run_evidence_requests.py SHA256 96cabf39685567bd265cac58b1a72026f21f85fa96c9f0902138b3e8624ac456
+services/core/src/main/resources/db/migration/V45__evidence_requests.sql SHA256 5c2632e35d912de1ca8f1124d63e7aa8e6947aac13a47a17cc1be37d63d5b4a4
+services/core/src/main/java/sentinel/EvidenceRequestController.java SHA256 e6cc82f3379e56c1ff5f400d81eef6a5a40d09c4ec5a839bb9679b2170ee9c72
+services/core/src/main/java/sentinel/WalletController.java SHA256 d41c1e965aec9b36952498c79a181f11dd9d77beff4cabf45a86fabef57794f8
+services/core/src/main/java/sentinel/WalletHash.java SHA256 44a13b74b7cf7597231a9c0580f78257b22342d328168fb4706b0af2169cc7e2
+tests/wallet/sandbox.py SHA256 fecb16e6b18434c0af5b0b23faf013a764bd2ebef89e3d7f66ed12bb8df60583
+tests/wallet/seed.sql SHA256 818ec5ab367c696e6b93b5e4aa874f64f7248887e604e828d064509d3da82bfe
+tests/evidence/run_binding.py SHA256 a9ed9c7f41dd8f139434ea1d0c20618d78967eccbf9fc6b8566e4afa50c06b90
+pipeline/stream/core_check.py SHA256 8559cebb60d96b92bb45fb15c99791837e630a1efa533607a39be9070b9f6543
+pipeline/stream/runtime.py SHA256 c3fed4bf68ac842c05dd4b8108669dfa06aebca96b69d124279176c25d9f6633
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+python -m pipeline.stream.support_check --requests
+Flyway validated postgres V45
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS G16 assigned request, upload, owner response, replay fencing, decline, cancellation, expiry and unchanged hold/ledger
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 45 ['account.ledger.changed.v1', 'cases.status.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.requests.status.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'reviews.status.v1', 'risk.decision.v1']
+python tests/db/run.py
+Flyway validated clean V45
+Flyway validated upgrade V1
+Flyway validated upgrade V45
+PASS PostgreSQL clean, upgrade and restore
+PASS alpha.inventory --write and alpha.inventory
+PASS independent Java/SQL and Python re-review after fixing revision type and replay precedence, inbox discovery and late response coverage.
+Synthetic scan and OCR. Real TLS upload, database, inbox and Kafka. No gate verdict.
