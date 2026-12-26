@@ -200,6 +200,8 @@ class Wallet:
             self.pending = None
             current = self.status()
             state = current.json()
+        if state["state"] == "HELD":
+            self.active["wasHeld"] = True
         return {**self.active, "version": current.headers["ETag"], "transfer": state}
 
 

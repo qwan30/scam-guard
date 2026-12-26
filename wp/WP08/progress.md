@@ -59,3 +59,7 @@ The candidate JAR SHA-256 was 1DE38513255F098D4F162766F4BB4ABBFFCFB5C6B76CAEE248
 V16 serializes dispatch per tenant with a transaction-scoped advisory lock. The command rechecks expiry after waiting and reads committed reviewer workload before assignment. A four-request barrier test produced [4, 0] under UUID-only assignment and [2, 2] after the change. Each request appeared once across both inboxes. Independent review approved the concurrency change. The test does not establish throughput, starvation bounds or review quality.
 
 Candidate JAR SHA-256 8434FC12AF3FDF27A27AA0C512BAD8828317B7FBD4FB50BF963F22586B5ED806 passed 31 Maven tests and the routing, human review and capacity HTTP runners against PostgreSQL 16.13. See [run excerpts](dispatch-run.txt).
+
+## Held transfer follow-up (FR-36, FR-41)
+
+[Chrome and Core drill](../WP10/review-run.txt) uses separate assigned analyst and reviewer sessions via the case API. The payer refreshes and reloads after denial or release. Release still requires explicit confirmation. The gateway remembers a previously observed hold only for explanatory text during the active session. Core controls every available action. Staff roles are provisioned by the fixture. Reports, appeals and notifications remain open.

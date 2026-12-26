@@ -21,3 +21,8 @@ Review found an accidental double-click confirmation, stale step-up wording, mis
 
 Remaining work includes persistent identity and history, integration with verified recipient data, voluntary evidence, Scam Check, review requests, appeals, reports, deletion, notifications, full keyboard and screen reader checks and consented usability evaluation. This drill does not close WP10 or any release gate.
 Independent gateway, Python and JavaScript re-reviews passed. Evidence review matched eight file hashes, five browser PASS lines and Flyway V40. The two mocked creation-error tests ran separately.
+
+## Held transfer follow-up (FR-36, FR-41)
+
+[Chrome and Core drill](../WP10/review-run.txt) uses separate assigned analyst and reviewer sessions via the case API. The payer refreshes and reloads after denial or release. Release still requires explicit confirmation. The gateway remembers a previously observed hold only for explanatory text during the active session. Core controls every available action. Staff roles are provisioned by the fixture. Reports, appeals and notifications remain open.
+Independent Python, JavaScript and integration reviews passed for this drill. Evidence review matched 11 hashes and seven PASS lines. Two gateway unit tests also passed separately.

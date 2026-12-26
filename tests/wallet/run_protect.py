@@ -14,6 +14,52 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from services.protect.server import gateway  # noqa: E402
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cases"))
+from run_cases import analyst, check, uid  # noqa: E402
+
+
+def decide(w, intent, disposition):
+    author, token = analyst(w)
+    reviewer, peer = analyst(w)
+    w.sql(f"""insert into role_grants(tenant_id,id,user_id,role,scope,granted_at)
+              values('{T}',gen_random_uuid(),'{reviewer}','REVIEWER','CASE_QUEUE',now())""")
+    cid = w.sql(
+        f"select case_id from review_requests where tenant_id='{T}' and intent_id='{intent}'"
+    )
+    base = "/cases/" + cid
+    check(
+        w.call(
+            base + "/assign", {"assignee_id": author}, key=uid(), tag='"1"', token=token
+        ),
+        200,
+    )
+    (item,) = check(w.call(base + "/review-requests", token=token), 200)["items"]
+    assert item["intent_id"] == intent
+    route = "/review-requests/" + item["id"]
+    body = dict(review_request_id=item["id"], reason_code="MANUAL_REVIEW")
+    check(
+        w.call(
+            route + "/proposals",
+            dict(body, disposition=disposition),
+            key=uid(),
+            tag=f'"{item["version"]}"',
+            token=token,
+        ),
+        200,
+    )
+    pending = check(w.call(route, token=peer), 200)
+    check(
+        w.call(
+            route + "/approvals",
+            dict(body, proposal_hash=pending["proposal_hash"]),
+            key=uid(),
+            tag=f'"{pending["version"]}"',
+            token=peer,
+        ),
+        200,
+    )
+
+
 def verify(w, app, browser):
     page = browser.new_page(viewport={"width": 375, "height": 812}, locale="vi-VN")
     page.set_default_timeout(9000)
@@ -160,6 +206,44 @@ def verify(w, app, browser):
     print(
         "PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents"
     )
+    for outcome in ("DENY", "RELEASE"):
+        draft(4)
+        title("Đang chờ xem xét")
+        intent = app.wallet.active["id"]
+
+        def payments():
+            return w.sql(
+                f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND transfer_id='{intent}'"
+            )
+
+        decide(w, intent, outcome)
+        assert payments() == "0"
+        click("Cập nhật trạng thái")
+        expected = (
+            "Giao dịch bị từ chối" if outcome == "DENY" else "Xác nhận chuyển tiền"
+        )
+        title(expected)
+        page.reload()
+        title(expected)
+        assert payments() == "0"
+        if outcome == "DENY":
+            expect(
+                page.get_by_role("button", name="Xác nhận chuyển tiền")
+            ).to_have_count(0)
+            click("Giao dịch mới")
+        else:
+            expect(page.locator("#notice")).to_contain_text(
+                "Giao dịch có thể tiếp tục. Tiền chưa chuyển."
+            )
+            click("Xác nhận chuyển tiền")
+            title("Đã chuyển tiền")
+            page.reload()
+            title("Đã chuyển tiền")
+            assert payments() == "1"
+        print(
+            f"PASS HELD {outcome} via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release"
+        )
+    assert not errors, errors
     page.close()
 
 

@@ -68,6 +68,11 @@ function render(data){
       el("notice").textContent+=" Hãy gọi cho người nhận qua số bạn đã biết để xác minh số tiền và tài khoản.";
     }
     if(actions.has("CONFIRM")){
+      if(tx.state==="ALLOW_READY"){
+        el("notice").textContent=data.wasHeld
+          ? "Giao dịch có thể tiếp tục. Tiền chưa chuyển. Hãy kiểm tra lại số tiền và người nhận trước khi xác nhận."
+          : "Tiền chưa chuyển. "+el("notice").textContent;
+      }
       if(tx.state==="STEP_UP_PENDING"){
         el("notice").textContent="Đã xác minh danh tính. Tiền chưa chuyển.";
         el("title").textContent="Xác nhận chuyển tiền";

@@ -1,0 +1,21 @@
+WP08 WP10 FR-36 FR-41 Chrome headless 375x812 vi-VN
+python tests/wallet/run_protect.py
+services/core/target/wallet-1.0.0.jar SHA256 5E33462DF543C820168D370414913120179346EF8F604153ECFAFAE14D791561
+services/protect/index.html SHA256 119CBBE349CB0B454DB5120A9ED059D34141894DDB516BCFC3E09A28F6B740CC
+services/protect/style.css SHA256 59357B8F3B46F9726D9649A4DCA60D70B117EAC895A42D76D63885FEAC48463A
+services/protect/app.js SHA256 9618E89BA114C500922D67772E61BF1AFBB8968F42631ECB427B74770ADD2AE4
+services/protect/server.py SHA256 8709B8E787E20315FCCCC6736B6CD224A78C955CA352403E70BA5933F54E3E86
+tests/wallet/demo_protect.py SHA256 C1BDC615B71B9AA508970B1D1DC022244DB38451DEDEE0FE07D1A311A5D991DD
+tests/wallet/run_protect.py SHA256 F98B78683C57F7836CEC49FE4FA78EE199D8A644591B5204AF979DA679488D30
+tests/wallet/sandbox.py SHA256 FECB16E6B18434C0AF5B0B23FAF013A764BD2EBEF89E3D7F66ED12BB8DF60583
+tests/wallet/run.py SHA256 D1E72D8B1A7B11D299F73B126769BF49CFD3835CFAAD3265C6A95F3E3C308A16
+tests/cases/run_cases.py SHA256 9531E61196B9F490C32E305222A593F1BA48174648021922B0639EBDFBD2CE59
+tests/wallet/seed.sql SHA256 818EC5AB367C696E6B93B5E4AA874F64F7248887E604E828D064509D3DA82BFE
+Flyway validated postgres V40
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
