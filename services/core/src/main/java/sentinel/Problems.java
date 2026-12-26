@@ -10,6 +10,7 @@ import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -61,6 +62,10 @@ class Problems {
             case Fault f -> f;
             case ErrorResponse e -> new Fault(e.getStatusCode().value() == 404
                     ? "RESOURCE_NOT_FOUND" : "MALFORMED_REQUEST");
+            case TransactionSystemException tx when tx.getApplicationException() instanceof DataAccessResourceFailureException ->
+                    new Fault("DEPENDENCY_UNAVAILABLE");
+            case TransactionSystemException tx when tx.contains(java.sql.SQLException.class) ->
+                    new Fault("OUTCOME_UNKNOWN");
             case CannotCreateTransactionException ignored -> new Fault("DEPENDENCY_UNAVAILABLE");
             case DataAccessResourceFailureException ignored -> new Fault("DEPENDENCY_UNAVAILABLE");
             case TransientDataAccessException ignored -> new Fault("DEPENDENCY_UNAVAILABLE");

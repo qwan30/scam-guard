@@ -30,6 +30,17 @@ Independent code, Python and ML reviewers passed the scoped changes after the is
 
 ## Local advisory deadline (NFR-01, K4)
 
-RiskPolicy counts dispatch time and checks the monotonic clock again when the response becomes available. At or beyond 250 ms, provider failure or saturation, the result is UNAVAILABLE with no action. Each Core instance allows 64 concurrent provider calls. This sandbox limit gives headroom above 50 concurrent calls at a nominal 200 per second over 250 ms. It is a resource bound, not a throughput measurement. A non-cooperative provider occupies its slot until it actually exits. An indefinitely stalled provider pool requires operator recovery.
+RiskPolicy counts dispatch time and checks the monotonic clock again when the response becomes available. Provider failure or saturation returns UNAVAILABLE with no action. At the 250 ms deadline only the sandbox PARTIAL scenario uses the existing warning fallback. Each Core instance allows 64 concurrent provider calls. This sandbox limit gives headroom above 50 concurrent calls at a nominal 200 per second over 250 ms. It is a resource bound, not a throughput measurement. A non-cooperative provider occupies its slot until it actually exits. An indefinitely stalled provider pool requires operator recovery.
 
-HTTP queueing and transport, persistence, optional shadow capture and financial posting remain outside this local timer. End-to-end NFR-01 measurement and the K4 outage drill remain open. The [V29 regression record](v29-regression.txt) distinguishes the earlier shadow build from the subsequent deadline changes.
+HTTP queueing and transport, persistence, optional shadow capture and financial posting remain outside this local timer. End-to-end NFR-01 measurement remains open. The [V29 regression record](v29-regression.txt) distinguishes the earlier shadow build from the subsequent deadline changes.
+
+## K4 local timeout and transaction recovery (FR-03, NFR-01)
+
+Run `python tests/wallet/run_k4.py` with assertions enabled after packaging Core. It provisions disposable PostgreSQL and a loopback wallet. The harness changes only its dedicated database, including disabling the test API login briefly. Never point it at a shared database.
+
+The sandbox adapter delays PARTIAL and OFFLINE beyond the deadline. PARTIAL models the existing sandbox-warn-v1 policy fixture. Its DEGRADED warning must be acknowledged before confirmation. OFFLINE and missing input persist explicit null actions. This selection is limited to the synthetic authority fixture. Policy registry approval, production scoring and load testing remain separate.
+
+The initial disconnect returned HTTP 500 because a rollback exception masked the database failure. The revised handler distinguishes a failed dependency from an uncertain transaction. A simulated SQL connection loss during decision insertion now yields 503 OUTCOME_UNKNOWN. GET returns EVALUATING without an action. The same key recovers after the 30-second lease. Disabling database access before confirmation produces 503 DEPENDENCY_UNAVAILABLE. A status read precedes retry and repeated confirmation produces one posting.
+
+Review required actual advisory timeout, failure during decision persistence and coverage for SQL errors wrapping an I/O cause. The revised HTTP test checks 503 and absence of nonce or action. Independent Java and Python re-review passed. See the [K4 and wallet runs](k4-run.txt). These results do not establish Gate B or the end-to-end latency target.
+Final independent evidence review matched seven hashes, the initial HTTP 500, 39 passing Maven tests, three K4 checks and eleven wallet regression results.

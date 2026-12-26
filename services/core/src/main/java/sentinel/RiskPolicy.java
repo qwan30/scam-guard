@@ -21,7 +21,7 @@ enum RiskSignal {
 @Component
 class RiskSandbox implements RiskAdvisory {
     public RiskSignal assess(RiskSignal signal) throws InterruptedException {
-        if (signal == RiskSignal.OFFLINE) Thread.sleep(1000);
+        if (signal == RiskSignal.OFFLINE || signal == RiskSignal.PARTIAL) Thread.sleep(1000);
         return signal;
     }
 }
@@ -90,9 +90,9 @@ class RiskPolicy {
         }
         try {
             long remaining = BUDGET - (clock.getAsLong() - start);
-            if (remaining <= 0) return RiskResult.UNAVAILABLE;
+            if (remaining <= 0) throw new TimeoutException();
             var signal = call.get(remaining, TimeUnit.NANOSECONDS);
-            if (clock.getAsLong() - start >= BUDGET) return RiskResult.UNAVAILABLE;
+            if (clock.getAsLong() - start >= BUDGET) throw new TimeoutException();
             if (signal == null || signal != authority) return RiskResult.RETRY;
             return switch (signal) {
                 case CLEAR -> RiskResult.ALLOW;
@@ -107,7 +107,10 @@ class RiskPolicy {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return RiskResult.UNAVAILABLE;
-        } catch (ExecutionException | TimeoutException e) {
+        } catch (TimeoutException e) {
+            // Only the sandbox partial-source scenario carries the warning fallback.
+            return authority == RiskSignal.PARTIAL ? RiskResult.DEGRADED : RiskResult.UNAVAILABLE;
+        } catch (ExecutionException e) {
             return RiskResult.UNAVAILABLE;
         } finally {
             call.cancel(true);

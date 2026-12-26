@@ -1,0 +1,31 @@
+WP05 K4 FR-03 NFR-01 local sandbox
+services/core/target/wallet-1.0.0.jar SHA256 5E33462DF543C820168D370414913120179346EF8F604153ECFAFAE14D791561
+services/core/src/main/java/sentinel/Problems.java SHA256 94CE82F1D22894B5F0B80C39D31212FD97DAECEEEFF95EC90E846468D9DF660F
+services/core/src/main/java/sentinel/RiskPolicy.java SHA256 27C8047EADC389CC04E9A133A0545670C738F4338A77CC212B91BA77CF24ADBB
+services/core/src/test/java/sentinel/RiskPolicyTest.java SHA256 CD711FF7806D937B798D517DC6EA370E37FDC3640BC94D5E01D6338AA508FB24
+services/core/src/test/java/sentinel/WalletHttpTest.java SHA256 454FC632BBDE684C4DF0C072EE609F09D7A7019C9BAA158F1C25A034A19CA595
+tests/wallet/run_k4.py SHA256 E0E8B7238A492FA4F7F74BDE1240826E9F7DF028F25EB969A1BBE63B924A4A4B
+tests/wallet/run.py SHA256 D1E72D8B1A7B11D299F73B126769BF49CFD3835CFAAD3265C6A95F3E3C308A16
+Initial run before fix
+AssertionError: (500, '{"type":"urn:sentinel:problem:internal-error","title":"Internal Server Error","detail":"Check the current status before trying again."
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+python -u -X utf8 tests/wallet/run_k4.py
+Flyway validated postgres V40
+PASS K4 missing and offline signals persist explicit null actions, deny confirmation and leave ledger untouched
+PASS K4 persistence fault returns 503, no new decision, GET and fenced same-key reevaluation after lease
+PASS K4 degraded warning requires acknowledgment, DB outage returns 503, GET before retry, same-key replay and one posting
+python -u -X utf8 tests/wallet/run.py
+Flyway validated postgres V40
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay

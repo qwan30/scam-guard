@@ -76,6 +76,16 @@ class RiskPolicyTest {
     }
 
     @Test
+    void onlyPartialAuthorityHasTimeoutFallback() {
+        var policy = new RiskPolicy(signal -> signal);
+        for (RiskSignal signal : RiskSignal.values()) {
+            var ticks = java.util.List.of(0L, 250_000_000L).iterator();
+            assertEquals(signal == RiskSignal.PARTIAL ? RiskResult.DEGRADED : RiskResult.UNAVAILABLE,
+                policy.evaluate(signal, false, ticks::next));
+        }
+    }
+
+    @Test
     void failedAndTimedOutAssessmentsAreNonActionable() {
         var failed = new RiskPolicy(id -> { throw new IllegalStateException(); });
         assertEquals(RiskResult.UNAVAILABLE, failed.evaluate(RiskSignal.CLEAR, false));

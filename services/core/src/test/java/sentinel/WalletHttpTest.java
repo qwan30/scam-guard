@@ -128,6 +128,20 @@ class WalletHttpTest {
     }
 
     @Test
+    void lostCommitResponseRequiresStatusLookupEvenWithNestedIoCause() throws Exception {
+        var sql = new java.sql.SQLException("connection lost", "08006", new java.io.IOException("socket"));
+        when(transfers.run(eq(ACTOR), any())).thenThrow(
+                new org.springframework.transaction.TransactionSystemException("commit failed", sql));
+        mvc.perform(postTransfer("/" + ID + "/confirm").header("Idempotency-Key", TRACE)
+                        .header("If-Match", "\"6\"").content(CONFIRM))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error_code").value("OUTCOME_UNKNOWN"))
+                .andExpect(jsonPath("$.retryable").value(true))
+                .andExpect(jsonPath("$.action").doesNotExist())
+                .andExpect(header().doesNotExist("X-Control-Nonce"));
+    }
+
+    @Test
     void confirmPreservesAuthenticatedIdentityTraceAndOriginalRevision() throws Exception {
         var reply = new Reply(200, json.createObjectNode().put("receipt_id", ID.toString()), 7, null, true);
         when(transfers.run(eq(ACTOR), any())).thenReturn(reply);
