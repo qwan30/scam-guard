@@ -136,3 +136,7 @@ A dedicated owner login approves the published envelope against the captured has
 
 Independent review found that an obsolete grant could strand an undispatched approval and that payment projection fields were insufficiently checked. A fresh grant now requires a new command UUID. Supersession preserves the old record. Payment confirmation rejects non-null movement or posting fields. SQL and Python re-review passed. The [runbook](../../pipeline/stream/README.md#owner-approved-financial-redrive) documents remaining limitations including committed dispatch without subsequent consumption. Broader incident recovery and release gates remain open.
 The independent reviewer matched eight file hashes, Flyway validation and 28 PASS lines against both integration logs. The 17 pytest cases ran separately.
+
+## Missing inbox after dispatch — FR-45 and NFR-19
+
+The [offset drill](offset-run.txt) commits Kafka offsets without storing two copies locally, then obtains a new owner approval linked to the prior dispatch. The old approval cannot dispatch or confirm. The new one remains idempotent. A present inbox blocks another approval. Independent review caught insufficient partition error checking. The revised drill verifies each commit and reads the stored next offset with a fresh consumer before consuming. SQL, Python and evidence re-review passed with five hashes and 28 integration PASS lines verified. Offset loss and owner rotation were tested separately. See the [procedure](../../pipeline/stream/README.md#missing-inbox-after-committed-dispatch).

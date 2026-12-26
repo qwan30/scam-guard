@@ -154,6 +154,7 @@ CREATE TABLE IF NOT EXISTS stream.redrives (
     dispatched_at timestamptz,relay name, confirmed_at timestamptz,
     superseded_at timestamptz
 );
+ALTER TABLE stream.redrives ADD COLUMN IF NOT EXISTS retry_of uuid UNIQUE REFERENCES stream.redrives(id);
 CREATE UNIQUE INDEX IF NOT EXISTS active_redrive ON stream.redrives(tenant,writer,ref)
     WHERE superseded_at IS NULL;
 REVOKE ALL ON stream.redrive_owners,stream.redrives FROM PUBLIC;
@@ -242,7 +243,7 @@ BEGIN
     SELECT tenant INTO t FROM stream.principals WHERE worker=session_user AND scope='live' AND projects FOR SHARE;
     IF t IS NULL OR current_setting('app.tenant_id',true)::uuid IS DISTINCT FROM t THEN RETURN 'FORBIDDEN'; END IF;
     PERFORM stream.recovery_clear(t);
-    SELECT * INTO a FROM stream.redrives WHERE tenant=t AND id=command_id AND writer=session_user FOR UPDATE;
+    SELECT * INTO a FROM stream.redrives WHERE tenant=t AND id=command_id AND writer=session_user AND superseded_at IS NULL FOR UPDATE;
     IF NOT FOUND THEN RETURN 'FORBIDDEN'; END IF;
     IF a.confirmed_at IS NOT NULL THEN RETURN 'CONFIRMED'; END IF;
     IF a.dispatched_at IS NULL OR NOT EXISTS (
@@ -261,3 +262,41 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION stream.confirm_redrive FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION stream.confirm_redrive TO sentinel_replay;
+
+
+CREATE OR REPLACE FUNCTION stream.approve_missing_delivery(t uuid,previous_id uuid,command_id uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $$
+DECLARE prior stream.redrives; result text; g stream.redrive_owners;
+BEGIN
+    IF command_id IS NULL OR command_id=previous_id THEN RETURN 'CONFLICT'; END IF;
+    PERFORM set_config('app.tenant_id',t::text,true);
+    SELECT * INTO g FROM stream.redrive_owners WHERE login=session_user AND tenant=t FOR SHARE;
+    IF NOT FOUND OR EXISTS(SELECT FROM stream.principals WHERE worker=session_user)
+       OR pg_has_role(session_user,'sentinel_replay','MEMBER') OR pg_has_role(session_user,'sentinel_relay','MEMBER')
+       THEN RETURN 'FORBIDDEN'; END IF;
+    PERFORM FROM tenants WHERE id=t AND status='ACTIVE' FOR SHARE;
+    IF NOT FOUND THEN RETURN 'FORBIDDEN'; END IF;
+    PERFORM stream.recovery_clear(t);
+    SELECT * INTO prior FROM stream.redrives WHERE tenant=t AND id=previous_id FOR UPDATE;
+    IF NOT FOUND OR NOT EXISTS (
+        SELECT FROM stream.dlq q WHERE q.tenant_at_capture=t AND q.owner_team=g.team
+          AND q.scope='live' AND q.consumer_name='projection' AND q.writer=prior.writer
+          AND q.ref=prior.ref AND q.body_hash=prior.pin
+    ) THEN RETURN 'FORBIDDEN'; END IF;
+    IF EXISTS (SELECT FROM stream.redrives WHERE tenant=t AND retry_of=previous_id AND id=command_id
+        AND grant_id=g.grant_id AND approver=session_user AND superseded_at IS NULL) THEN RETURN 'APPROVED'; END IF;
+    IF prior.dispatched_at IS NULL OR prior.superseded_at IS NOT NULL OR prior.confirmed_at IS NOT NULL
+       OR EXISTS (SELECT FROM stream.redrives WHERE id=command_id)
+       OR EXISTS (SELECT FROM stream.inbox WHERE tenant=t::text AND scope='live' AND consumer_name='projection'
+          AND source=prior.source AND event_id=prior.event_id::text)
+       THEN RETURN 'CONFLICT'; END IF;
+    UPDATE stream.redrives SET superseded_at=clock_timestamp() WHERE id=previous_id;
+    result:=stream.approve_redrive(t,prior.writer,prior.ref,prior.source,prior.event_id,command_id);
+    IF result<>'APPROVED' THEN
+        RAISE EXCEPTION 'RETRY_CONFLICT' USING ERRCODE='P0041';
+    END IF;
+    UPDATE stream.redrives SET retry_of=previous_id WHERE id=command_id;
+    RETURN result;
+EXCEPTION WHEN SQLSTATE 'P0041' THEN RETURN 'CONFLICT';
+END $$;
+REVOKE ALL ON FUNCTION stream.approve_missing_delivery FROM PUBLIC;

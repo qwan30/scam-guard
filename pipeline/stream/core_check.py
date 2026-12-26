@@ -1252,7 +1252,7 @@ def verify(stack, w):
     secret = secrets.token_hex(32)
     w.sql(f"""CREATE ROLE data_owner LOGIN PASSWORD '{secret}';
         GRANT USAGE ON SCHEMA stream TO data_owner;
-        GRANT EXECUTE ON FUNCTION stream.approve_redrive TO data_owner;
+        GRANT EXECUTE ON FUNCTION stream.approve_redrive,stream.approve_missing_delivery TO data_owner;
         INSERT INTO stream.redrive_owners(login,tenant,team) VALUES('data_owner','{T}','data-engineering')""")
     ref = viewer.execute("SELECT ref FROM stream.dlq").fetchone()[0]
     cmd = uuid4()
@@ -1308,12 +1308,70 @@ def verify(stack, w):
     assert redrive(sender, producer, cmd) == 1
     assert redrive(sender, producer, cmd) == 0
     assert confirm() == "PENDING"
+    # Simulate a consumer that committed both offsets but lost its local inbox.
     c = reader(configs["viewer"], topics)
     try:
         for _ in range(2):
-            assert consume(viewer, c)
+            msg = c.poll(15)
+            assert (
+                msg
+                and not msg.error()
+                and json.loads(msg.value())["event_id"] == event["event_id"]
+            )
+            committed = c.commit(message=msg, asynchronous=False)
+            assert committed and not any(part.error for part in committed)
+            assert any(
+                part.topic == msg.topic()
+                and part.partition == msg.partition()
+                and part.offset == msg.offset() + 1
+                for part in committed
+            )
+            last_offset = msg.offset()
+            partition = msg.partition()
     finally:
         c.close()
+    lost = cmd
+    cmd = uuid4()
+    with psycopg.connect(
+        env["RECONCILE_URL"], user="data_owner", password=secret, autocommit=True
+    ) as owner:
+
+        def retry(prior, new):
+            return owner.execute(
+                "SELECT stream.approve_missing_delivery(%s,%s,%s)", (T, prior, new)
+            ).fetchone()[0]
+
+        assert retry(lost, lost) == "CONFLICT"
+        assert retry(lost, cmd) == retry(lost, cmd) == "APPROVED"
+        assert retry(lost, uuid4()) == "CONFLICT"
+        assert retry(cmd, uuid4()) == "CONFLICT"
+        try:
+            redrive(sender, producer, lost)
+        except psycopg.errors.InsufficientPrivilege:
+            pass
+        else:
+            raise AssertionError("superseded dispatch")
+        assert redrive(sender, producer, cmd) == 1
+        assert redrive(sender, producer, cmd) == 0
+        c = reader(configs["viewer"], topics)
+        try:
+            from confluent_kafka import TopicPartition
+
+            saved = c.committed(
+                [TopicPartition(event["event_type"], partition)], timeout=10
+            )
+            assert (
+                len(saved) == 1
+                and not saved[0].error
+                and saved[0].offset == last_offset + 1
+            )
+            assert consume(viewer, c)
+        finally:
+            c.close()
+        assert retry(cmd, uuid4()) == "CONFLICT"
+    print(
+        "PASS lost inbox after offset commit requires fresh owner approval, idempotent retry and predecessor fencing"
+    )
     assert confirm() == confirm() == "CONFIRMED"
     assert viewer.execute(
         "SELECT count(*) FROM stream.dlq WHERE resolved_at IS NOT NULL"
