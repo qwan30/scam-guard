@@ -1057,9 +1057,61 @@ def provider_drill(w, env, receipt, deliver):
             )
 
 
+def notification_drill(w):
+    path = "/me/notifications"
+    items = check(w.call(path), 200)["items"]
+    assert len(items) == 2
+    assert {x["template_key"] for x in items} == {"TRANSFER_READY", "TRANSFER_POSTED"}
+    posted = next(x for x in items if x["template_key"] == "TRANSFER_POSTED")
+    ack = check(w.call(f"{path}/{posted['id']}/ack", key=str(uuid4()), tag='"1"'), 200)
+    assert ack["status"] == "PENDING" and ack["version"] == 2
+    password = secrets.token_hex(32)
+    w.sql(
+        f"""CREATE ROLE "sg_notify_{T}" LOGIN PASSWORD '{password}' IN ROLE sentinel_notification"""
+    )
+    port = w.pg.ports["5432/tcp"][0]["HostPort"]
+    dsn = f"postgresql://sg_notify_{T}:{password}@127.0.0.1:{port}/postgres"
+    started = time.monotonic()
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pipeline.notifications",
+            "--tenant",
+            T,
+            "--batch",
+            "1",
+            "--interval",
+            "1",
+            "--cycles",
+            "3",
+        ],
+        capture_output=True,
+        env=os.environ | {"NOTIFICATION_DSN": dsn},
+        timeout=45,
+    )
+    assert result.returncode == 0 and time.monotonic() - started >= 2
+    assert result.stdout.splitlines() == [
+        b"processed=1",
+        b"processed=1",
+        b"processed=0",
+    ]
+    delivered = check(w.call(path), 200)["items"]
+    assert all(row["status"] == "DELIVERED" for row in delivered)
+    assert next(row for row in delivered if row["id"] == posted["id"]) == ack | {
+        "version": 3,
+        "status": "DELIVERED",
+    }
+    print(
+        "PASS scheduled bounded notification batches, idle cycle and independent owner acknowledgment"
+    )
+    return delivered
+
+
 def verify(stack, w):
     receipt = check(send(w, create(w)), 200)
     assert receipt["state"] == "POSTED"
+    delivered = notification_drill(w)
     dbs = provision(stack, w)
     replay = dbs["replayer"]
     password = secrets.token_hex(32)
@@ -1098,6 +1150,34 @@ def verify(stack, w):
         f"SELECT DISTINCT event_type FROM outbox WHERE tenant_id='{T}'"
     ).splitlines()
     configs = kafka(stack, topics + list(reconciliation_check.TOPICS))
+    expected_notices = (
+        dbs["sender"]
+        .execute("""
+        SELECT event_id::text, producer_source, tenant_id::text, event_type,
+               aggregate_id::text, aggregate_version, payload,
+               to_jsonb(o)-ARRAY['partition_key','aggregate_type','published_at','created_at']
+        FROM outbox o WHERE event_type LIKE 'notifications.%'
+    """)
+        .fetchall()
+    )
+    assert len(expected_notices) == 5
+    for row in expected_notices:
+        for field in ("occurred_at", "available_at"):
+            row[7][field] = row[7][field].replace("+00:00", "Z")
+    for item in delivered:
+        events = sorted(
+            (row[5], row[3], row[6]["status"])
+            for row in expected_notices
+            if row[4] == item["id"]
+        )
+        assert events == [(1, "notifications.requested.v1", "PENDING")] + [
+            (
+                i,
+                "notifications.status.v1",
+                "DELIVERED" if i == item["version"] else "PENDING",
+            )
+            for i in range(2, item["version"] + 1)
+        ]
     count = int(w.sql(f"SELECT count(*) FROM outbox WHERE tenant_id='{T}'"))
     for scope, user, worker in [
         ("live", "sender", "viewer"),
@@ -1118,6 +1198,22 @@ def verify(stack, w):
             (PAYER,),
         ).fetchone() == (9995000,)
         assert db.execute("SELECT count(*) FROM stream.dlq").fetchone() == (0,)
+        received = db.execute(
+            """
+            SELECT event_id,source,tenant,topic,aggregate_id,seq,body->'payload',body
+            FROM stream.inbox WHERE scope=%s AND consumer_name='projection' AND topic LIKE 'notifications.%%'
+        """,
+            (scope,),
+        ).fetchall()
+        assert sorted(received) == sorted(expected_notices)
+    assert check(w.call("/me/notifications"), 200)["items"] == delivered
+    assert (
+        w.sql(f"SELECT count(*) FROM notification_deliveries WHERE tenant_id='{T}'")
+        == "2"
+    )
+    print(
+        "PASS exact notification request and status envelopes in live and replay inboxes without redelivery"
+    )
     good = report(0, make=True)
     assert good["live"] == {"expected": 6, "observed": 6}
     print("PASS make reconcile live and Core", good)

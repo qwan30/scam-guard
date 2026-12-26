@@ -35,9 +35,16 @@ Payment transitions to HELD, ALLOW_READY, POSTED, DENIED, EXPIRED and CANCELLED 
 
 For a sandbox worker provision a dedicated login named `sg_notify_<tenant UUID>` with only membership in `sentinel_notification`. Supply its PostgreSQL connection string through `NOTIFICATION_DSN` and run `python -m pipeline.notifications --tenant <tenant UUID> --batch 100` for each batch. A nonzero exit means the invocation failed. An exit of zero reports processed rows including recorded delivery failures. Inspect delivery status and attempt count in the tenant's operational database. Run subsequent batches for remaining and due retries.
 
-The sandbox uses a local in-app receipt so delivery, audit and outbox writes commit together. Workers skip locked rows. A failed delivery retries after 30 then 60 seconds with a maximum of three attempts and a 24-hour deadline. These are sandbox choices to bound retry traffic. No automatic scheduler, external delivery provider or incident and appeal templates are included.
+The sandbox uses a local in-app receipt so delivery, audit and outbox writes commit together. Workers skip locked rows. A failed delivery retries after 30 then 60 seconds with a maximum of three attempts and a 24-hour deadline. These are sandbox choices to bound retry traffic. The first drill used single batches. External delivery and incident and appeal templates remain open.
 
 Review found malformed notification IDs could disconnect the gateway and late inbox responses could interrupt amount entry. Validation now rejects invalid IDs before Core access. The live region announces results without moving focus. Independent Python and JavaScript re-reviews passed, as did review of the Java, SQL and worker integration.
 
 The final regression uses V42. The browser fixture reuses one eligible reviewer distinct from the analyst so workload routing cannot assign the second proposal to a different reviewer. The gateway consumes the size-limited request body before rejecting a missing origin to avoid a socket reset observed on Windows. The wallet SQL regression checks the exact event counts for posting, both account updates and notification enqueue.
 Independent V42 evidence review matched 17 SHA-256 hashes and 20 log lines. The gateway tests passed separately (eight cases).
+
+## Scheduled delivery and Kafka verification
+
+With the same tenant-specific credentials, run `python -m pipeline.notifications --tenant <tenant UUID> --batch 100 --interval 5`. The first batch starts immediately. The worker waits five seconds after each batch finishes. Choose 1 to 3600 seconds and optionally set `--cycles N` for a bounded job. Omitting the interval preserves single-batch operation. A failed database invocation exits nonzero for supervision. The scheduler does not install itself or start with the browser demo.
+
+Each batch uses a new connection. SIGINT or SIGTERM requests shutdown after active work. Idle waits check at most every 250 ms because Windows delayed signal handling during long sleeps. The [Kafka drill](schedule-run.txt) compares all five serialized notification events against both live and replay inboxes after normalizing UTC timestamps. It verifies acknowledgment before dispatch, two local receipts and no additional delivery on replay. The replay consumer stores events only. The owner reads the authoritative state from Core.
+Both independent reviews passed after correcting Windows shutdown latency and expanding envelope comparison to include all metadata.

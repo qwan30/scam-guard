@@ -1,0 +1,40 @@
+WP03 WP10 G20 V42 scheduled notification regression
+services/core/target/wallet-1.0.0.jar SHA256 508E7D11A2134F24A4BB44A862C416B7A4A58D0247F5513FA27A3DD6B7C08D0F
+pipeline/stream/core_check.py SHA256 E3851800CC5D0490881473EE06BCBDF27D469B672FA5CFF1103F08313E8FD90D
+pipeline/notifications.py SHA256 0FE1A460746617006D0B6E8DE32AC3F36814761AC75841554DA55DE62395C56C
+pipeline/test_notifications.py SHA256 DE3CC1BD740D0E190D21551388F77AEBC4F4B42D9B9EBAACAE5FFC5AB7A2ED8E
+pipeline/stream/runtime.py SHA256 729077E4D755DF7840A2EF69A4CD532E567B5E7EBF3A8DAF1C65B3FE9496EFC9
+python -m pytest -q pipeline/test_notifications.py pipeline/test_stream_recovery.py pipeline/test_provider.py pipeline/test_reconcile.py
+24 passed
+python -u -X utf8 -m pipeline.stream.core_check
+Flyway validated postgres V42
+PASS scheduled bounded notification batches, idle cycle and independent owner acknowledgment
+PASS exact notification request and status envelopes in live and replay inboxes without redelivery
+PASS make reconcile live and Core {'accounts': 10, 'cutoff': '2026-12-26T15:22:11.777011+00:00', 'errors': {'balances': 0, 'extra_changes': 0, 'extra_events': 0, 'extra_inbox': 0, 'journals': 0, 'missing_changes': 0, 'missing_events': 0, 'missing_inbox': 0, 'payments': 0, 'projection_mismatch': 0, 'unpublished': 0}, 'live': {'expected': 6, 'observed': 6}, 'payments': 1, 'postings': 2, 'scope': 'core_and_live_projection', 'snapshot': '910:910:', 'tenant_id': '00000000-0000-4000-8000-000000000001', 'totals': [{'credit': 10005000, 'currency': 'VND', 'debit': 10005000, 'entries': 4}]}
+PASS fresh CLI recovers original observation and rejects changed signed statement
+PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict
+PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost
+PASS assigned investigation, exact evidence and digest, distinct approval, revoked replay, UNKNOWN remains unclosed, four audited events and no repost
+PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost
+PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events
+PASS stale observer snapshot and superseded provider proof denied across independent connections
+PASS escalation and settlement replay, stale watermark, wrong reference, UNKNOWN and missing approval denied, fresh balanced proof closes without repost
+PASS fresh balance closure, stale evidence and missing repair denied, idempotent terminal event
+PASS approved missing and corrupt balance rebuild, stale approval rejection, rollback, replay, exact reconciliation without repost
+PASS assigned recipient proposal and assigned payer approval denied through Core HTTP
+PASS changed recipient ownership blocks reversal to successor wallet
+PASS payer denied despite operator grants, separate staff execution and reassigned login receipt isolation
+PASS rejected payer observation remains escalated after independent staff compensation
+PASS separately approved confirmation closes only after original dispute, single compensation
+PASS recovery across login rotation, reference and key conflicts, fresh compensation closure
+PASS explicit operator compensation after approved signed failure, UNKNOWN denied, rollback, replay and revoked grant, exact reversal and live parity
+PASS reconciliation outbox to Kafka and both consumer inboxes 104 ('audit', 'intelligence-worker')
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS live recovery and quarantine serialize in both directions across independent connections
+PASS same-ID live recovery of missing wallet history and posted events, duplicate delivery, unchanged publication times and zero discrepancy
+PASS wrong partition quarantined, gap repair and financial redelivery blocked pending owner review
+PASS revoked owner regrant requires new approval and preserves previous decision
+PASS lost inbox after offset commit requires fresh owner approval, idempotent retry and predecessor fencing
+PASS scoped owner approval, wrong tenant and identity denied, owner scope withdrawal, rollback, duplicate Kafka delivery and exact inbox confirmation
+PASS payment quarantine remains open on unexpected movement until exact confirmation
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 14 ['account.ledger.changed.v1', 'notifications.requested.v1', 'notifications.status.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']

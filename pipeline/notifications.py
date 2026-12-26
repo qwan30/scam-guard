@@ -1,7 +1,10 @@
-"""Process one bounded batch of durable in-app deliveries."""
+"""Dispatch durable in-app deliveries once or on a fixed delay."""
 
 import argparse
 import os
+import signal
+import time
+from threading import Event
 from uuid import UUID
 
 import psycopg
@@ -23,15 +26,41 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tenant", type=UUID, required=True)
     parser.add_argument("--batch", type=int, default=100)
+    parser.add_argument(
+        "--interval", type=int, help="seconds between batches (1 to 3600)"
+    )
+    parser.add_argument(
+        "--cycles", type=int, help="stop after this many scheduled batches"
+    )
     args = parser.parse_args()
-    try:
-        processed = dispatch(os.environ["NOTIFICATION_DSN"], args.tenant, args.batch)
-    except (KeyError, ValueError, psycopg.Error):
-        parser.exit(
-            1,
-            "Notification dispatch failed. Check worker credentials, tenant and batch.\n",
-        )
-    print(f"processed={processed}")
+    if args.interval is not None and not 1 <= args.interval <= 3600:
+        parser.error("interval must be between 1 and 3600 seconds")
+    if args.cycles is not None and (args.cycles < 1 or args.interval is None):
+        parser.error("cycles requires an interval and a positive count")
+    stop = Event()
+    if args.interval:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(sig, lambda *_: stop.set())
+    remaining = args.cycles
+    while not stop.is_set():
+        try:
+            processed = dispatch(
+                os.environ["NOTIFICATION_DSN"], args.tenant, args.batch
+            )
+        except (KeyError, ValueError, psycopg.Error):
+            parser.exit(
+                1,
+                "Notification dispatch failed. Check worker credentials, tenant and batch.\n",
+            )
+        print(f"processed={processed}", flush=True)
+        if remaining is not None:
+            remaining -= 1
+        if not args.interval or remaining == 0:
+            break
+        deadline = time.monotonic() + args.interval
+        while (delay := deadline - time.monotonic()) > 0:
+            if stop.wait(min(delay, 0.25)):
+                break
 
 
 if __name__ == "__main__":
