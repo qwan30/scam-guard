@@ -85,7 +85,55 @@ class Wallet:
         page.raise_for_status()
         return page.json()
 
+    def submit_incident(self, data):
+        if not self.active or data.get("id") != self.active["id"]:
+            return {"error": "STATE_CONFLICT"}
+        current = self.status()
+        if current.json()["state"] != "POSTED":
+            return {"error": "STATE_CONFLICT"}
+        if current.headers["ETag"] != data.get("version"):
+            return {"error": "VERSION_CONFLICT"}
+        transfer = self.active["id"]
+        key = str(uuid5(UUID(transfer), "incident/SUSPECTED_SCAM"))
+        payload = {"transfer_ids": [transfer], "reason_code": "SUSPECTED_SCAM"}
+        self.active["incidentPending"] = True
+        response = self.core("/incidents", (key, None, payload))
+        result = response.json()
+        if response.status_code != 201:
+            if result["error_code"] in ("STATE_CONFLICT", "MALFORMED_REQUEST"):
+                self.active.pop("incidentPending")
+                return {"error": result["error_code"], "rejected": True}
+            return {"error": result["error_code"]}
+        self.active["incident"] = result["id"]
+        self.active.pop("incidentPending")
+        return result
+
+    def read_incident(self, data):
+        ref = data.get("incident")
+        cursor = data.get("cursor", "")
+        if (
+            not isinstance(ref, str)
+            or not isinstance(cursor, str)
+            or not re.fullmatch(r"[A-Za-z0-9_-]{0,128}", cursor)
+        ):
+            raise ValueError()
+        path = "/incidents/" + str(UUID(ref))
+        detail = self.core(path)
+        if detail.status_code != 200:
+            return {"error": detail.json()["error_code"]}
+        page = self.core(
+            path + "/timeline?limit=10" + ("&cursor=" + cursor if cursor else "")
+        )
+        page.raise_for_status()
+        if page.headers["ETag"] != detail.headers["ETag"]:
+            return {"error": "VERSION_CONFLICT"}
+        return {"incident": detail.json(), "timeline": page.json()}
+
     def perform(self, action, data):
+        if action == "incident-submit":
+            return self.submit_incident(data)
+        if action == "incident-read":
+            return self.read_incident(data)
         if action in ("notifications", "ack"):
             return self.notifications(data)
         if action == "open" and not self.active and not self.pending:
@@ -146,6 +194,14 @@ class Wallet:
         if state["state"] in TERMINAL:
             self.pending = None
             if action == "new" and data.get("id") == self.active["id"]:
+                if self.active.get("incidentPending") or self.active.get(
+                    "incident"
+                ) != data.get("incidentReceipt"):
+                    return {
+                        **self.active,
+                        "version": current.headers["ETag"],
+                        "transfer": state,
+                    }
                 self.active = self.completion = None
                 return self.perform("open", {})
         resume = bool(

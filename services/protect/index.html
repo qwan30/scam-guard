@@ -24,6 +24,13 @@
 <div id="detail" hidden>
 <strong class="money" id="value"></strong><p id="payee"></p>
 <p id="notice"></p><p id="expiry"></p><p id="receipt"></p>
+<details id="support" hidden>
+<summary>Nghi ngờ bị lừa sau khi chuyển tiền?</summary>
+<p>Dừng chuyển thêm tiền. Giữ lại tin nhắn, ảnh và biên nhận. Tự tìm kênh chính thức của ngân hàng để liên hệ ngay. Không gọi số hay mở liên kết trong tin nhắn đáng ngờ.</p>
+<p>Yêu cầu này chỉ áp dụng cho giao dịch trên. Việc gửi yêu cầu không tự động hoàn tiền và không bảo đảm thu hồi được tiền.</p>
+<button type="button" id="submit-incident">Gửi yêu cầu hỗ trợ giao dịch này</button>
+<p id="support-result" role="status"></p>
+</details>
 <form id="proof" hidden>
 <label for="code">Mã xác minh từ dịch vụ mô phỏng</label>
 <input id="code" required autocomplete="off" maxlength="128">
@@ -32,6 +39,17 @@
 </div>
 <div id="actions"></div>
 <p role="status" id="progress"></p>
+</section>
+<section id="tracking" aria-labelledby="tracking-title">
+<h2 id="tracking-title">Theo dõi yêu cầu hỗ trợ</h2>
+<form id="lookup">
+<label for="reference">Mã yêu cầu</label>
+<input id="reference" required maxlength="36" autocomplete="off" spellcheck="false">
+<button type="submit" class="secondary">Tra cứu yêu cầu</button>
+</form>
+<p role="status" id="incident-state"></p>
+<ol id="timeline"></ol>
+<button type="button" class="secondary" id="earlier" hidden>Xem lịch sử trước đó</button>
 </section>
 <section id="inbox" aria-labelledby="inbox-title">
 <h2 id="inbox-title">Thông báo</h2>

@@ -63,3 +63,11 @@ Candidate JAR SHA-256 8434FC12AF3FDF27A27AA0C512BAD8828317B7FBD4FB50BF963F22586B
 ## Held transfer follow-up (FR-36, FR-41)
 
 [Chrome and Core drill](../WP10/review-run.txt) uses separate assigned analyst and reviewer sessions via the case API. The payer refreshes and reloads after denial or release. Release still requires explicit confirmation. The gateway remembers a previously observed hold only for explanatory text during the active session. Core controls every available action. Staff roles are provisioned by the fixture. Reports, appeals and notifications remain open.
+
+## Incident support (V43, G18, WF-08, FR-36, FR-40)
+
+The [V43 drill](../WP10/incident-run.txt) exercises incident submission for multiple owned posted transfers, one receipt for concurrent retries, role revocation and a signed owner-specific timeline cursor. The browser submits the active payment and supports later lookup by incident ID. The in-memory gateway keeps a pending request until recovery and requires the matching receipt on a new transfer. The receipt ID must be saved before ending the disposable session.
+
+Analysts use the guarded database command incident_act for triage, investigation, action requests and outcomes. A tenant login named sg_incident_<tenant UUID> with sentinel_incident membership performs close and reopen through incident_service. History, audit, outbox and pending in-app notifications advance together. Each open revision sets a simulated 24-hour next-update target. There is no automated escalation yet. Only INCONCLUSIVE is supported because payment evidence alone cannot establish fraud or verified loss. Evidence supplements, verified determinations, appeals, staff UI, cross-session recovery and user evaluation remain open.
+
+Independent review found that account reassignment could let an original recipient triage their own complaint. The guard now checks the recorded decision dependency as well as current ownership. Review also reproduced loss of the incident reference after an interrupted response. Browser and gateway checks now preserve the reference, reject stale tabs and refuse to combine timeline pages from different revisions. Java/SQL, Python and JavaScript re-reviews passed.

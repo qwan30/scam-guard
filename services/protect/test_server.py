@@ -6,8 +6,8 @@ import pytest
 from services.protect.server import Wallet, RECIPIENTS
 
 
-def reply(status, **body):
-    response = Mock(status_code=status, headers={"ETag": '"2"'})
+def reply(http_status, **body):
+    response = Mock(status_code=http_status, headers={"ETag": '"2"'})
     response.json.return_value = body
     return response
 
@@ -52,3 +52,56 @@ def test_invalid_notification_id_never_calls_core(value):
     with pytest.raises(ValueError):
         wallet.perform("ack", {"action": "ack", "notification": value, "version": 1})
     wallet.core.assert_not_called()
+
+
+def test_incident_retry_uses_original_transfer_and_key():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    transfer, ref = str(uuid4()), str(uuid4())
+    wallet.active = {"id": transfer}
+    paid = reply(200, state="POSTED")
+    receipt = reply(201, id=ref, status="RECEIVED")
+    wallet.core = Mock(side_effect=[paid, TimeoutError(), paid, paid, receipt])
+    request = {"id": transfer, "version": '"2"', "transfer_ids": [str(uuid4())]}
+    with pytest.raises(TimeoutError):
+        wallet.perform("incident-submit", request)
+    assert wallet.perform("new", request)["incidentPending"]
+    assert wallet.perform("incident-submit", request) == receipt.json()
+    first, second = wallet.core.call_args_list[1::3]
+    assert first == second
+    assert first.args[0] == "/incidents"
+    assert first.args[1][2] == {
+        "transfer_ids": [transfer],
+        "reason_code": "SUSPECTED_SCAM",
+    }
+    assert wallet.active["incident"] == ref
+    assert wallet.pending is None
+
+
+@pytest.mark.parametrize("state", ["HELD", "DENIED", "ALLOW_READY"])
+def test_incident_requires_posted_transfer(state):
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    wallet.active = {"id": str(uuid4())}
+    wallet.core = Mock(return_value=reply(200, state=state))
+    data = {"id": wallet.active["id"], "version": '"2"'}
+    assert wallet.perform("incident-submit", data) == {"error": "STATE_CONFLICT"}
+    wallet.core.assert_called_once_with("/transfers/" + data["id"])
+
+
+def test_incident_lookup_rejects_path_injection():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    wallet.core = Mock()
+    with pytest.raises(ValueError):
+        wallet.perform("incident-read", {"incident": "../transfers"})
+    wallet.core.assert_not_called()
+
+
+def test_incident_history_refuses_mixed_revisions():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    ref = str(uuid4())
+    detail = reply(200, id=ref, version=2, status="TRIAGED")
+    timeline = reply(200, items=[{"status": "RECEIVED"}])
+    timeline.headers["ETag"] = '"1"'
+    wallet.core = Mock(side_effect=[detail, timeline])
+    assert wallet.perform("incident-read", {"incident": ref}) == {
+        "error": "VERSION_CONFLICT"
+    }

@@ -37,6 +37,9 @@ function button(text,action,secondary=false){
 }
 function render(data){
   el("actions").replaceChildren();
+  el("support").hidden=true;
+  el("support").open=false;
+  el("support-result").textContent="";
   el("draft").hidden=true;
   el("detail").hidden=true;
   el("proof").hidden=true;
@@ -62,6 +65,14 @@ function render(data){
     el("payee").textContent="Đến "+data.recipient;
     el("receipt").textContent=tx.state==="POSTED"?"Mã biên nhận "+tx.receipt_id+" · "+time(tx.posted_at):"";
     el("expiry").textContent=tx.expires_at?"Có hiệu lực đến "+time(tx.expires_at):"";
+    if(tx.state==="POSTED"){
+      el("support").hidden=false;
+      el("support").open=Boolean(data.incident || data.incidentPending);
+      el("submit-incident").hidden=Boolean(data.incident);
+      el("submit-incident").textContent=data.incidentPending?"Kiểm tra lại yêu cầu":"Gửi yêu cầu hỗ trợ giao dịch này";
+      if(data.incident) showReceipt(data.incident);
+      else if(data.incidentPending) el("support-result").textContent=unknownIncident;
+    }
     const actions=new Set(tx.allowed_actions || []);
     el("notice").textContent=tx.state==="RETRY_REQUIRED"?"Chưa thể kiểm tra giao dịch. Tiền chưa chuyển.":tx.user_notice?.title || "";
     if(tx.user_notice?.recommended_next_steps?.includes("VERIFY_INDEPENDENTLY")){
@@ -84,7 +95,8 @@ function render(data){
     if(actions.has("STEP_UP")) el("proof").hidden=false;
     if(actions.has("RETRY")) button("Đánh giá lại","reevaluate");
     if(actions.has("CANCEL")) button("Hủy giao dịch","cancel",true);
-    if(["POSTED","DENIED","CANCELLED","EXPIRED"].includes(tx.state)) button("Giao dịch mới","new");
+    if(data.incidentPending) el("actions").replaceChildren();
+    else if(["POSTED","DENIED","CANCELLED","EXPIRED"].includes(tx.state)) button("Giao dịch mới","new");
     else button("Cập nhật trạng thái","refresh",true);
   }
   el("title").focus();
@@ -128,7 +140,6 @@ el("proof").onsubmit=e=>{
   el("code").value="";
   run("step-up",{proof});
 };
-run("open");
 
 const templates=new Map([
   ["TRANSFER_HELD","Giao dịch đã được đưa vào hàng chờ xem xét."],
@@ -138,6 +149,15 @@ const templates=new Map([
   ["TRANSFER_EXPIRED","Một giao dịch đã hết hạn."],
   ["TRANSFER_CANCELLED","Một giao dịch đã bị hủy."]
 ]);
+const incidentStates=new Map([
+  ["RECEIVED","Đã tiếp nhận"],
+  ["TRIAGED","Đã phân loại"],
+  ["INVESTIGATING","Đang xem xét"],
+  ["ACTION_REQUIRED","Cần bổ sung thông tin"],
+  ["OUTCOME_READY","Đã có kết quả xem xét"],
+  ["CLOSED","Đã đóng"]
+]);
+for(const [state,label] of incidentStates) templates.set("INCIDENT_"+state,"Yêu cầu hỗ trợ · "+label);
 const delivery=new Map([["DELIVERED","Đã gửi"],["PENDING","Chờ gửi"],["FAILED","Gửi chưa thành công"]]);
 let loading=false;
 async function inbox(cursor="",item=null){
@@ -181,3 +201,82 @@ async function inbox(cursor="",item=null){
   }
 }
 el("latest").onclick=()=>inbox();
+
+const unknownIncident="Chưa xác định kết quả gửi. Hãy kiểm tra lại yêu cầu này trước khi tạo giao dịch mới.";
+const stateLabel=state=>incidentStates.get(state) || "Chưa xác định";
+let checking=false;
+function showReceipt(id){
+  context.incidentReceipt=id;
+  el("submit-incident").hidden=true;
+  el("support-result").textContent="Đã tiếp nhận. Mã yêu cầu "+id+". Lưu mã này để tra cứu. Dự kiến cập nhật trong 24 giờ kể từ lúc tiếp nhận (mô phỏng).";
+  if(!checking && !el("reference").value) el("reference").value=id;
+}
+el("submit-incident").onclick=async()=>{
+  if(busy) return;
+  busy=true;
+  const submit=el("submit-incident");
+  submit.disabled=true;
+  el("actions").replaceChildren();
+  const result=el("support-result");
+  result.textContent="Đang gửi yêu cầu…";
+  try{
+    const receipt=await post("/wallet",{action:"incident-submit",...context});
+    if(receipt.rejected){
+      result.textContent="Không thể tiếp nhận yêu cầu này. Hãy liên hệ bộ phận hỗ trợ qua kênh chính thức.";
+      button("Giao dịch mới","new");
+      return;
+    }
+    if(receipt.error || !receipt.id) throw Error();
+    showReceipt(receipt.id);
+    button("Giao dịch mới","new");
+  }catch{
+    result.textContent=unknownIncident;
+    submit.textContent="Kiểm tra lại yêu cầu";
+  }finally{
+    busy=false;
+    submit.disabled=false;
+  }
+};
+function resetHistory(){
+  el("timeline").replaceChildren();
+  el("earlier").hidden=true;
+  el("incident-state").textContent="";
+}
+el("reference").oninput=resetHistory;
+async function lookup(cursor=""){
+  if(checking) return;
+  const input=el("reference");
+  const id=input.value.trim();
+  checking=true;
+  input.readOnly=true;
+  resetHistory();
+  const state=el("incident-state");
+  state.textContent="Đang tra cứu…";
+  try{
+    const response=await post("/wallet",{action:"incident-read",incident:id,cursor});
+    if(response.error==="VERSION_CONFLICT"){
+      state.textContent="Yêu cầu vừa được cập nhật. Hãy tra cứu lại để xem lịch sử mới nhất.";
+      return;
+    }
+    if(response.error) throw Error();
+    const {incident,timeline}=response;
+    state.textContent="Trạng thái hiện tại · "+stateLabel(incident.status)+". Lịch sử từ mới đến cũ.";
+    for(const event of timeline.items){
+      const item=document.createElement("li");
+      item.textContent=stateLabel(event.status)+" · "+time(event.at);
+      el("timeline").append(item);
+    }
+    el("earlier").hidden=!timeline.has_more;
+    el("earlier").onclick=()=>lookup(timeline.next_cursor);
+  }catch{
+    state.textContent="Không thể tra cứu. Kiểm tra mã yêu cầu và phiên đăng nhập rồi thử lại.";
+  }finally{
+    checking=false;
+    input.readOnly=false;
+  }
+}
+el("lookup").onsubmit=e=>{
+  e.preventDefault();
+  lookup();
+};
+run("open");

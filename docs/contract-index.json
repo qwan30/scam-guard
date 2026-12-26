@@ -912,6 +912,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V42"
     },
+    "services/core/src/main/resources/db/migration/V43__incidents.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "211c3bf34b892aff46cc7cb1cf2a8eeeb2a01d5b3c48f67599df84558e566e79",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V43"
+    },
     "services/core/src/main/resources/db/migration/V4__ledger.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

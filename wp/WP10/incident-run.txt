@@ -1,0 +1,46 @@
+WP08 WP10 G18 WF-08 FR-36 FR-40 V43 sandbox
+services/core/target/wallet-1.0.0.jar SHA256 3B97EC8DBD7B810B73710F6CBCD0B1849B6C7E76034903B0B1B6C4FFC04C2327
+tests/wallet/run_protect.py SHA256 E17279DF5CB0ED7F5870843774AECE0A2029B860D57A4A7D92218BBD7E112F54
+tests/wallet/sandbox.py SHA256 FECB16E6B18434C0AF5B0B23FAF013A764BD2EBEF89E3D7F66ED12BB8DF60583
+tests/wallet/seed.sql SHA256 818EC5AB367C696E6B93B5E4AA874F64F7248887E604E828D064509D3DA82BFE
+services/core/src/main/java/sentinel/IncidentController.java SHA256 72152090C769138D865960E2CA48430D67DBF6C72F36C4C166C570E3E50488CE
+services/core/src/main/java/sentinel/WalletController.java SHA256 B496ABBB6750225370090EC7F0B343ECC899CB56CBDCEA24CFEEC32DCB38F485
+services/core/src/main/java/sentinel/WalletHash.java SHA256 8D5A27CF56B0EB364133F68735311BBD462310E9496184113421C160A87FA9CF
+services/core/src/main/resources/db/migration/V43__incidents.sql SHA256 211C3BF34B892AFF46CC7CB1CF2A8EEEB2A01D5B3C48F67599DF84558E566E79
+services/protect/app.js SHA256 C8FF67DCE151478550BEC424B1E8047123411C6F9C4F749D1E3311AC305C0C08
+services/protect/index.html SHA256 72AEE778955C59F2A5119D96093833506969E870A90986A94F2B62D6A603C729
+services/protect/server.py SHA256 C18DC23516C63496742BB5CA8E97EF0CC0729FC7DC85B7302824F354EFD8FEC3
+services/protect/style.css SHA256 A7E0F0E0854BC88640A581E160FE80208D3BD25ED715694E3C724F27F4372AF6
+services/protect/test_server.py SHA256 591F71E564EF552DA0289D247D86BD37D40A0B0BD128EC695F30A37DB6B81E85
+tests/wallet/run.py SHA256 478034F0E6F0E3E9C0C3CE9F882E9CDB2202A8C8823DC01AA69D71D3C9F3319C
+tests/wallet/run_incidents.py SHA256 36EAC7AC0AD0E1BE02A0F8E2427364450C155A97F7E36CAEF764AC85928AFC8F
+tests/wallet/run_protect_incident.py SHA256 D0BFD9C96A296F6C546E285ACB74FD3357395AFDD37E47089449A0A1EA855141
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
+python tests/db/run.py
+Flyway validated clean V43
+Flyway validated upgrade V1
+Flyway validated upgrade V43
+PASS PostgreSQL clean, upgrade and restore
+python tests/wallet/run_incidents.py
+Flyway validated postgres V43
+PASS incident multi-payment atomic receipt, concurrent retry, malformed requests and owner/tenant isolation
+PASS original recipient and successor excluded from incident triage after rotation
+PASS assigned investigation, stale version, unsupported fraud finding rejected, inconclusive outcome and scoped service close/reopen
+PASS original receipt replay, scoped timeline pagination, all revision notifications and revoked access
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+python tests/wallet/run_protect_incident.py
+Flyway validated postgres V43
+PASS incident submission from posted transfer, lost reply, same receipt after retry and reload
+PASS incident timeline, safe unknown ID, inbox and unchanged original posting
+python tests/wallet/run_protect.py
+Flyway validated postgres V43
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting

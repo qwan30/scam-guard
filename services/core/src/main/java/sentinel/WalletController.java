@@ -51,6 +51,7 @@ class WalletController {
                     Map.entry("upload", factory.getSchema(types.required("Upload"))),
                     Map.entry("complete", factory.getSchema(types.required("Digest"))),
                     Map.entry("consent", factory.getSchema(types.required("ConsentGrant"))),
+                    Map.entry("incident-submit", factory.getSchema(types.required("IncidentRequest"))),
                     Map.entry("create", factory.getSchema(types.required("Transfer"))),
                     Map.entry("proposals", factory.getSchema(types.required("Proposal"))),
                     Map.entry("approvals", factory.getSchema(types.required("Approval"))),
