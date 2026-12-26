@@ -182,3 +182,98 @@ def test_closed_appeal_shares_outcome_identity_and_rejects_stale_submission():
     assert wallet.perform("appeal-submit", data | {"version": 5})["rejected"]
     assert len(wallet.appeals) == 1
     assert wallet.core.call_args_list[1] == wallet.core.call_args_list[2]
+
+
+def request_wallet():
+    wallet = Wallet("https://127.0.0.1:9000/api/v1", "test")
+    rid = str(uuid4())
+    detail = reply(
+        200,
+        id=rid,
+        purpose="EVIDENCE_CHECK",
+        status="OPEN",
+        deadline="2030-01-01T00:00:00Z",
+        overdue=False,
+    )
+    return wallet, rid, detail
+
+
+def test_ambiguous_consent_cancellation_never_grants():
+    import requests
+
+    wallet, rid, detail = request_wallet()
+    wallet.core = Mock(
+        side_effect=[
+            detail,
+            requests.ConnectionError(),
+            detail,
+            reply(200, status="CANCELLED"),
+        ]
+    )
+    with pytest.raises(requests.ConnectionError):
+        wallet.supplement(
+            dict(
+                request=rid,
+                step="upload",
+                media="image/png",
+                content="iVBORw0KGgo=",
+                consent=True,
+            )
+        )
+    assert wallet.supplement(dict(request=rid, step="withdraw"))["state"] == "WITHDRAWN"
+    original = wallet.core.call_args_list[1].args[1][0]
+    assert wallet.core.call_args.args == (
+        "/internal/protect/cancel-evidence-grant",
+        (original, None, None),
+    )
+
+
+def test_upload_requires_explicit_consent_and_bound_tls_capability():
+    wallet, rid, detail = request_wallet()
+    wallet.core = Mock(
+        side_effect=[
+            detail,
+            detail,
+            reply(201, id=str(uuid4())),
+            reply(
+                201, id=str(uuid4()), upload_url="https://other.invalid/object-upload/x"
+            ),
+        ]
+    )
+    wallet.session.put = Mock()
+    for consent in (False, True):
+        with pytest.raises(ValueError):
+            wallet.supplement(
+                dict(
+                    request=rid,
+                    step="upload",
+                    media="image/png",
+                    content="iVBORw0KGgo=",
+                    consent=consent,
+                )
+            )
+    wallet.session.put.assert_not_called()
+    assert wallet.core.call_count == 4
+    with pytest.raises(ValueError):
+        Wallet(wallet.url, "test", verify=False)
+
+
+def test_reconcile_already_withdrawn_consent():
+    wallet, rid, detail = request_wallet()
+    wallet.supplements[rid] = dict(nonce=uuid4(), consent=str(uuid4()))
+    wallet.core = Mock(
+        side_effect=[
+            detail,
+            reply(412, error_code="VERSION_CONFLICT"),
+            reply(200, status="WITHDRAWN"),
+            detail,
+        ]
+    )
+    for step in ("withdraw", "status"):
+        state = wallet.supplement(dict(request=rid, step=step))
+        assert (
+            state["state"] == "WITHDRAWN"
+            and state["can_decline"]
+            and not state["can_withdraw"]
+        )
+    assert wallet.core.call_count == 4

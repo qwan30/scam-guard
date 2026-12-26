@@ -11,12 +11,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import static sentinel.WalletController.*;
 
 @RestController
-@RequestMapping("/api/v1")
 class EvidenceRequestController {
     private final WalletController inputs;
     private final WalletTx tx;
@@ -33,19 +32,42 @@ class EvidenceRequestController {
         this.json = json;
     }
 
-    @PostMapping("/cases/{id}/evidence-requests")
+    @GetMapping("/internal/protect/evidence-requests/{id}")
+    ResponseEntity<ObjectNode> detail(@AuthenticationPrincipal Actor a, @PathVariable String id,
+                                      HttpServletRequest request) throws IOException {
+        validate(request,false);
+        return response(request,tx.read(a,() -> {
+            var rows = db.query("""
+                    select id,version,purpose,deadline,state,deadline<=clock_timestamp() as overdue
+                    from wallet_evidence_requests where tenant_id=? and owner=? and id=?
+                    """,(row,n) -> {
+                var state = row.getString("state");
+                var item = json.createObjectNode().put("id",row.getString("id"))
+                        .put("purpose",row.getString("purpose"))
+                        .put("deadline",row.getTimestamp("deadline").toInstant().toString())
+                        .put("overdue",row.getBoolean("overdue"))
+                        .put("status",state).put("version",row.getLong("version"));
+                return new Reply(200,item,row.getLong("version"),null,false);
+            },a.tenant(),a.user(),target(id));
+            tx.checkTime();
+            if (rows.isEmpty()) throw new Fault("RESOURCE_NOT_FOUND");
+            return rows.getFirst();
+        }));
+    }
+
+    @PostMapping("/api/v1/cases/{id}/evidence-requests")
     ResponseEntity<ObjectNode> create(@AuthenticationPrincipal Actor a, @PathVariable String id,
                                       HttpServletRequest request) throws IOException {
         return act(a,id,request,"request");
     }
 
-    @PostMapping("/evidence-requests/{id}/responses")
+    @PostMapping("/api/v1/evidence-requests/{id}/responses")
     ResponseEntity<ObjectNode> fulfill(@AuthenticationPrincipal Actor a, @PathVariable String id,
                                        HttpServletRequest request) throws IOException {
         return act(a,id,request,"fulfill");
     }
 
-    @PostMapping("/evidence-requests/{id}/decline")
+    @PostMapping("/api/v1/evidence-requests/{id}/decline")
     ResponseEntity<ObjectNode> decline(@AuthenticationPrincipal Actor a, @PathVariable String id,
                                        HttpServletRequest request) throws IOException {
         return act(a,id,request,"decline");

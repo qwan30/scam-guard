@@ -1,5 +1,7 @@
 """Single-user loopback gateway for the disposable sandbox wallet."""
 
+import base64
+import hashlib
 import json
 import os
 import re
@@ -26,15 +28,19 @@ TERMINAL = {"POSTED", "CANCELLED", "EXPIRED", "DENIED"}
 
 
 class Wallet:
-    def __init__(self, url, token):
-        if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]{1,5}/api/v1", url):
+    def __init__(self, url, token, *, verify=True):
+        if not re.fullmatch(r"https?://127\.0\.0\.1:[0-9]{1,5}/api/v1", url):
             raise ValueError("Loopback Core required")
+        if verify is not True and not (isinstance(verify, str) and verify):
+            raise ValueError("TLS verification required")
+        self.supplements = {}
         self.url = url
         self.token = token
         self.lock = threading.Lock()
         self.appeals = {}
         self.session = requests.Session()
         self.session.trust_env = False
+        self.session.verify = verify
         self.active = None
         self.pending = None
         self.completion = None
@@ -52,7 +58,12 @@ class Wallet:
                 headers["If-Match"] = tag
         return self.session.request(
             "POST" if command else "GET",
-            self.url + path,
+            (
+                self.url.removesuffix("/api/v1")
+                if path.startswith("/internal/")
+                else self.url
+            )
+            + path,
             headers=headers,
             json=body,
             timeout=15,
@@ -85,6 +96,185 @@ class Wallet:
         page = self.core(route + "?limit=5" + ("&cursor=" + cursor if cursor else ""))
         page.raise_for_status()
         return page.json()
+
+    def upload_image(self, item, data):
+        media = data["media"]
+        if data.get("consent") is not True or media not in ("image/png", "image/jpeg"):
+            raise ValueError()
+        raw = base64.b64decode(data["content"], validate=True)
+        magic = bytes.fromhex("89504e470d0a1a0a" if media == "image/png" else "ffd8ff")
+        if not raw.startswith(magic) or len(raw) > 10_000_000:
+            raise ValueError()
+        digest = hashlib.sha256(raw).hexdigest()
+        if item.setdefault("digest", digest) != digest:
+            return {"error": "FILE_MISMATCH"}
+        nonce = item.setdefault("nonce", uuid4())
+        if "consent" not in item:
+            grant = self.core(
+                "/consents",
+                (str(nonce), None, dict(purpose="EVIDENCE_CHECK", policy_version="1")),
+            )
+            if grant.status_code != 201:
+                return {"error": grant.json()["error_code"]}
+            item["consent"] = str(UUID(grant.json()["id"]))
+        if not item.get("stored"):
+            body = dict(
+                media_type=media,
+                consent_id=item["consent"],
+                sha256=digest,
+                size_bytes=len(raw),
+            )
+            init = self.core(
+                "/evidence/uploads", (str(uuid5(nonce, "upload")), None, body)
+            )
+            if init.status_code != 201:
+                return {"error": init.json()["error_code"]}
+            cap = init.json()
+            eid = str(UUID(cap["id"]))
+            url = cap["upload_url"]
+            prefix = self.url.removesuffix("/api/v1") + f"/object-upload/{eid}/"
+            if not re.fullmatch(re.escape(prefix) + r"[A-Za-z0-9_-]{32,128}", url):
+                raise ValueError()
+            item["eid"] = eid
+            result = self.session.put(
+                url,
+                data=raw,
+                headers={
+                    "Content-Type": media,
+                    "Authorization": "Bearer " + self.token,
+                    "X-Request-ID": str(uuid4()),
+                },
+                timeout=15,
+                allow_redirects=False,
+            )
+            if result.status_code != 204 and result.status_code not in (403, 409):
+                return {"error": "UPLOAD_FAILED"}
+            item["stored"] = result.status_code == 204
+        complete = self.core(
+            "/evidence/" + item["eid"] + "/complete",
+            (str(uuid5(nonce, "complete")), '"1"', dict(sha256=digest)),
+        )
+        if complete.status_code != 202:
+            return {"error": complete.json()["error_code"]}
+        item["submitted"] = True
+
+    def supplement(self, data):
+        if not self.url.startswith("https://"):
+            return {"error": "TLS_REQUIRED"}
+        rid = str(UUID(str(data["request"])))
+        step = data["step"]
+        detail = self.core("/internal/protect/evidence-requests/" + rid)
+        if detail.status_code != 200:
+            return {"error": detail.json()["error_code"]}
+        request = detail.json()
+        if request["id"] != rid or request["purpose"] != "EVIDENCE_CHECK":
+            raise ValueError()
+        item = self.supplements.setdefault(rid, {})
+        opened = request["status"] == "OPEN" and not request["overdue"]
+        state = (
+            "EXPIRED"
+            if request["status"] == "OPEN" and not opened
+            else request["status"]
+        )
+        if step == "status" and item.get("pending"):
+            step = item["pending"]
+        if step == "withdraw" and item.get("nonce"):
+            item["pending"] = "withdraw"
+            if "consent" in item:
+                route = "/consents/" + item["consent"]
+                revoke = self.core(
+                    route + "/withdraw",
+                    (str(uuid5(item["nonce"], "withdraw")), '"1"', None),
+                )
+                if revoke.status_code in (409, 410, 412):
+                    current = self.core(route)
+                    if (
+                        current.status_code == 200
+                        and current.json()["status"] == "WITHDRAWN"
+                    ):
+                        revoke = current
+            else:
+                revoke = self.core(
+                    "/internal/protect/cancel-evidence-grant",
+                    (str(item["nonce"]), None, None),
+                )
+            if revoke.status_code != 200:
+                if 400 <= revoke.status_code < 500:
+                    item.pop("pending", None)
+                return {"error": revoke.json()["error_code"]}
+            item.clear()
+            item["withdrawn"] = True
+        elif opened and step == "upload" and not item.get("submitted"):
+            item.pop("withdrawn", None)
+            failure = self.upload_image(item, data)
+            if failure:
+                return failure
+        elif step not in ("status", "send", "decline", "withdraw", "upload"):
+            raise ValueError()
+        if opened:
+            state = "WITHDRAWN" if item.get("withdrawn") else "NEW"
+            if item.get("submitted") and step != "decline":
+                current = self.core("/evidence/" + item["eid"])
+                if current.status_code in (403, 404, 410):
+                    check = self.core("/consents/" + item["consent"])
+                    if (
+                        check.status_code == 200
+                        and check.json()["status"] == "WITHDRAWN"
+                    ):
+                        item.clear()
+                        item["withdrawn"] = True
+                        state = "WITHDRAWN"
+                    else:
+                        state = "REJECTED"
+                elif current.status_code != 200:
+                    return {"error": current.json()["error_code"]}
+                else:
+                    state = {
+                        "READY": "READY",
+                        "FAILED": "REJECTED",
+                        "REJECTED": "REJECTED",
+                    }.get(current.json()["status"], "PROCESSING")
+            elif item.get("digest"):
+                state = "RETRY"
+        if step == "send" and state in ("WITHDRAWN", "REJECTED"):
+            item.pop("pending", None)
+            step = "status"
+        if step in ("send", "decline") and (opened or item.get("pending") == step):
+            if step == "send":
+                if not item.get("submitted") or (opened and state != "READY"):
+                    return {"error": "STATE_CONFLICT"}
+                body = dict(consent_id=item["consent"], evidence_ids=[item["eid"]])
+                suffix = "responses"
+            else:
+                body = None
+                suffix = "decline"
+            item["pending"] = step
+            key = str(
+                uuid5(item["nonce"], "send/" + rid)
+                if step == "send"
+                else uuid5(UUID(rid), step)
+            )
+            response = self.core(
+                f"/evidence-requests/{rid}/{suffix}", (key, '"1"', body)
+            )
+            if response.status_code != 200:
+                if 400 <= response.status_code < 500:
+                    item.pop("pending", None)
+                return {"error": response.json()["error_code"]}
+            state = response.json()["status"]
+            item.pop("pending", None)
+            opened = False
+        if item.get("withdrawn") and state == "FULFILLED":
+            state = "WITHDRAWN"
+        if state == "CANCELLED":
+            state = "CLOSED"
+        return dict(
+            state=state,
+            deadline=request["deadline"],
+            can_withdraw=bool(item.get("nonce")),
+            can_decline=opened,
+            can_upload=opened and not item.get("submitted"),
+        )
 
     def submit_incident(self, data):
         if not self.active or data.get("id") != self.active["id"]:
@@ -195,6 +385,8 @@ class Wallet:
         return result
 
     def perform(self, action, data):
+        if action == "supplement":
+            return self.supplement(data)
         if action in ("appeal-submit", "appeal-read"):
             return self.appeal(action, data)
         if action == "incident-submit":
@@ -386,7 +578,19 @@ class Handler(BaseHTTPRequestHandler):
         self.connection.settimeout(5)
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 2048:
+            if (
+                self.headers.get("Transfer-Encoding")
+                or len(self.headers.get_all("Content-Length", [])) != 1
+            ):
+                return self.reply(400, {})
+            if size > 2048 and (
+                self.path != "/wallet"
+                or self.headers.get("Cookie") != "protect=" + self.server.cookie
+                or self.headers.get("Origin") != self.server.origin
+                or self.headers.get("Content-Type") != "application/json"
+            ):
+                return self.reply(403, {})
+            if not 0 < size <= 13_334_000:
                 return self.reply(400, {})
             raw = self.rfile.read(size)
             if (
@@ -395,7 +599,10 @@ class Handler(BaseHTTPRequestHandler):
             ):
                 return self.reply(403, {})
             data = json.loads(raw)
-            if not isinstance(data, dict):
+            if not isinstance(data, dict) or (
+                size > 2048
+                and (data.get("action") != "supplement" or data.get("step") != "upload")
+            ):
                 return self.reply(400, {})
             with self.server.wallet.lock:
                 if (
@@ -421,9 +628,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(503, {"error": "OUTCOME_UNKNOWN"})
 
 
-def gateway(url, token):
+def gateway(url, token, *, verify=True):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    server.wallet = Wallet(url, token)
+    server.wallet = Wallet(url, token, verify=verify)
     server.origin = f"http://127.0.0.1:{server.server_port}"
     server.cookie = secrets.token_urlsafe(32)
     server.start = secrets.token_urlsafe(32)
@@ -431,6 +638,10 @@ def gateway(url, token):
 
 
 if __name__ == "__main__":
-    with gateway(os.environ["PROTECT_CORE"], os.environ["PROTECT_TOKEN"]) as app:
+    with gateway(
+        os.environ["PROTECT_CORE"],
+        os.environ["PROTECT_TOKEN"],
+        verify=os.environ.get("PROTECT_CA", True),
+    ) as app:
         print(app.origin + "/#" + app.start, flush=True)
         app.serve_forever()

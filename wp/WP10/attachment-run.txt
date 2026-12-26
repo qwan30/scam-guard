@@ -1,0 +1,50 @@
+WP10 FR-40 G16 sandbox Chrome attachment and recovery, schema V45
+Source hashes use staged Git bytes. Binary hash uses the local Maven artifact.
+services/core/target/wallet-1.0.0.jar SHA256 0d0449759c413e4fb280cc6417a3403debe0650cf386eb1e627e786457c4780a
+docs/implementation-status.md SHA256 0b79337b4001dc651aa77e322552cf1e09ce31c8f68cb5eb1a3d2687241fd452
+services/core/src/main/java/sentinel/ConsentController.java SHA256 5e4be848b8e639e84b325b3a30b2515ded2cd9855aef0c53897004ce0cf94d33
+services/core/src/main/java/sentinel/EvidenceRequestController.java SHA256 b0f960ec4d7dec11848bf1510784a64ee53f3f24a68f7e79c87d68281b41bbe1
+services/protect/app.js SHA256 a77dc5aac4b5a17fb5505cf32458847f8474d0357ef714fb93953cc7d12cbfe2
+services/protect/index.html SHA256 cb97fee68bfaf9da81aea4ef441c13d055ec7b3c17f0b536ad2d6a8356e07cfd
+services/protect/server.py SHA256 132d09188fe28be93d3284d0f48445019cc32563219b586efbc9f9aeb1fbecd5
+services/protect/style.css SHA256 66e3908d9b22c90529e4d4f70a497976470860d14f4e5f681af3eb64807db3d2
+services/protect/test_server.py SHA256 e0b7f6e8e1addf34c5994cf633a011c7f512af1ce3b8f2c5c1f727d09e57c2a7
+tests/wallet/demo_protect.py SHA256 5dac7ae00ef4bbae2f8145e54eb02a35bd993fc65a2f4bd76c13ee34b47f75a4
+tests/wallet/run_protect_request.py SHA256 785025d53610e3d7f448a391243b0522bc674ecd2de80c03776c9f9e77499d5b
+wp/WP10/progress.md SHA256 7c9ba101fe2c70fec8e0439648ec8384a1d3746a5f79a9d9dbd86cc584b595c4
+tests/wallet/sandbox.py SHA256 fecb16e6b18434c0af5b0b23faf013a764bd2ebef89e3d7f66ed12bb8df60583
+tests/wallet/seed.sql SHA256 818ec5ab367c696e6b93b5e4aa874f64f7248887e604e828d064509d3da82bfe
+tests/wallet/run_protect.py SHA256 36cf2514c756cdf0572fb8bbc27d63b53c198d3700e5cb80e60f21b6f305e5e7
+tests/wallet/run_evidence_requests.py SHA256 96cabf39685567bd265cac58b1a72026f21f85fa96c9f0902138b3e8624ac456
+pipeline/evidence/worker.py SHA256 a463f063cc6ec8b98e07de04a388b3dc167fe7eb3654828cb0accd295180a2ee
+pipeline/stream/support_check.py SHA256 c8e2cb24b2ae1c928ffbf5d1dc07384f03b08c8eda1bc066c58f9abb15594744
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+python -m pytest -q services/protect/test_server.py
+24 passed in 0.51s
+python tests/wallet/run_protect_request.py
+Decoder sha256:45ae3d21eff44bc2ec3ad128f09e72de8ead0293193774ba54992c4794e55531 fixtures sha256:501d151c83201627c77298d65ac67117870d22cce8aca5fb5d1648f758ff399d
+Flyway validated postgres V45
+PASS cancellation fences delayed grants and withdraws committed grants without creating a new consent
+PASS Chrome owner inbox deadline, explicit consent, TLS upload, real OCR and QR, separate confirmation and same receipt after Core response loss
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS Chrome withdrawal hides references, separate decline, unchanged hold, review and ledger
+python tests/wallet/run_protect.py
+Flyway validated postgres V45
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting
+python -m pipeline.stream.support_check --requests
+Flyway validated postgres V45
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS G16 assigned request, upload, owner response, replay fencing, decline, cancellation, expiry and unchanged hold/ledger
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 45 ['account.ledger.changed.v1', 'cases.status.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.requests.status.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'reviews.status.v1', 'risk.decision.v1']
+PASS independent Java, Python and JS review after consent cancellation and external withdrawal fixes.
+Real TLS upload, isolated decoder, Chrome and PostgreSQL. Synthetic inputs. No gate verdict.

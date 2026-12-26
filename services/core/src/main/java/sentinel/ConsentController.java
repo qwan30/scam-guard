@@ -11,12 +11,10 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import static sentinel.WalletController.*;
 
 @RestController
-@RequestMapping("/api/v1/consents")
 class ConsentController {
     private final WalletController inputs;
     private final WalletTx tx;
@@ -32,7 +30,7 @@ class ConsentController {
         this.json = json;
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/api/v1/consents/{id}")
     ResponseEntity<ObjectNode> get(@AuthenticationPrincipal Actor a, HttpServletRequest request,
                                    @PathVariable String id) throws IOException {
         validate(request,false);
@@ -44,7 +42,7 @@ class ConsentController {
         return response(request,claims.reply(result));
     }
 
-    @PostMapping({"","/{id}/withdraw"})
+    @PostMapping({"/api/v1/consents","/api/v1/consents/{id}/withdraw"})
     ResponseEntity<ObjectNode> change(@AuthenticationPrincipal Actor a, HttpServletRequest request,
                                       @PathVariable(required=false) String id) throws IOException {
         String trace = validate(request,false);
@@ -67,6 +65,36 @@ class ConsentController {
             return claims.complete(a,claim.key(),execute(claim.key().target(),cmd));
         }));
         return response(request,claims.reply(result));
+    }
+
+    @PostMapping("/internal/protect/cancel-evidence-grant")
+    ResponseEntity<ObjectNode> cancelGrant(@AuthenticationPrincipal Actor a, HttpServletRequest request)
+            throws IOException {
+        String trace = validate(request,false);
+        String key = Problems.header(request,"Idempotency-Key");
+        if (key == null || !key.matches("[!-~]{16,128}")) throw new Fault("IDEMPOTENCY_KEY_REQUIRED");
+        inputs.body(request,"withdraw");
+        var body = json.createObjectNode().put("purpose","EVIDENCE_CHECK").put("policy_version","1");
+        var grant = new Command("consent",null,body,key,null,trace);
+        return response(request, WalletTx.retry(() -> tx.transact(a,status -> {
+            // Serialize with the original grant, including a delayed POST that has not arrived yet.
+            var claim = claims.begin(a,grant);
+            var prior = claim.replay();
+            if (prior == null) {
+                claims.complete(a,claim.key(),Claims.Result.error(null,"STATE_CONFLICT"));
+            } else if (prior.body()!=null) {
+                UUID id = target(prior.body().required("id").asText());
+                var current = execute(id,null);
+                if ("ACTIVE".equals(current.body().required("status").asText())) {
+                    var revoked = execute(id,new Command("withdraw",id,json.createObjectNode(),key,1L,trace));
+                    if (revoked.error()!=null) throw new Fault(revoked.error());
+                }
+            } else if (!"STATE_CONFLICT".equals(prior.error())) {
+                throw new Fault(prior.error());
+            }
+            tx.checkTime();
+            return new Reply(200,json.createObjectNode().put("status","CANCELLED"),1,null,false);
+        })));
     }
 
     private Claims.Result execute(UUID cid, Command cmd) {

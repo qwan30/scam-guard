@@ -157,6 +157,119 @@ const templates=new Map([
   ["TRANSFER_EXPIRED","Một giao dịch đã hết hạn."],
   ["TRANSFER_CANCELLED","Một giao dịch đã bị hủy."]
 ]);
+const evidenceLabels=new Map([
+  ["OPEN","Chuyên viên đề nghị bạn bổ sung ảnh."],
+  ["FULFILLED","Đã nhận bằng chứng bổ sung."],
+  ["DECLINED","Bạn đã từ chối bổ sung ảnh."],
+  ["CANCELLED","Chuyên viên đã hủy yêu cầu bổ sung ảnh."],
+  ["EXPIRED","Yêu cầu bổ sung ảnh đã hết hạn."]
+]);
+for(const [key,label] of evidenceLabels) templates.set("EVIDENCE_REQUEST_"+key,label);
+
+const supplementText=new Map([
+  ["NEW","Chọn ảnh để kiểm tra trước khi gửi."],
+  ["PROCESSING","Đang kiểm tra ảnh. Vui lòng kiểm tra lại trạng thái sau ít phút."],
+  ["READY","Ảnh đã qua bước kiểm tra. Bạn có muốn gửi ảnh này cho chuyên viên phụ trách không?"],
+  ["REJECTED","Ảnh không đạt yêu cầu. Hãy rút lại sự đồng ý trước khi chọn ảnh khác."],
+  ["FULFILLED","Đã gửi bằng chứng cho chuyên viên phụ trách."],
+  ["DECLINED","Bạn đã từ chối yêu cầu."],
+  ["WITHDRAWN","Bạn đã rút lại sự đồng ý kiểm tra ảnh."],
+  ["EXPIRED","Đã hết hạn phản hồi."],
+  ["CLOSED","Yêu cầu đã đóng."],
+  ["RETRY","Quá trình tải lên bị gián đoạn. Hãy chọn lại đúng ảnh vừa tải."],
+  ["UNKNOWN","Chưa xác định được kết quả. Kiểm tra lại trạng thái trước khi tiếp tục."]
+]);
+const supplement=id=>el("supplement-"+id);
+const panel=el("supplement");
+const uploadFile=supplement("file");
+const consent=supplement("consent");
+let requestId;
+let responding=false;
+
+function resetPicker(){
+  uploadFile.value="";
+  consent.checked=false;
+  supplement("warning").textContent="";
+  supplement("upload").disabled=true;
+}
+function validateFile(){
+  const file=uploadFile.files[0];
+  const valid=file && ["image/png","image/jpeg"].includes(file.type) && file.size>0 && file.size<=10000000;
+  supplement("warning").textContent=file && !valid?"Chọn một ảnh PNG hoặc JPEG không rỗng, tối đa 10 MB.":"";
+  supplement("upload").disabled=!valid || !consent.checked || responding;
+  return valid && consent.checked;
+}
+uploadFile.onchange=()=>{
+  consent.checked=false;
+  validateFile();
+};
+consent.onchange=validateFile;
+
+function showSupplement(data){
+  const state=supplementText.has(data?.state) && !data.error ? data.state : "UNKNOWN";
+  const status=supplement("status");
+  status.dataset.state=state;
+  status.textContent=data?.error==="AUTHENTICATION_REQUIRED" ? errors.AUTHENTICATION_REQUIRED : supplementText.get(state);
+  if(data?.deadline && Number.isFinite(Date.parse(data.deadline))){
+    supplement("deadline").textContent="Hạn phản hồi · "+time(data.deadline);
+  }
+  const known=state!=="UNKNOWN";
+  supplement("picker").hidden=!(["NEW","RETRY","WITHDRAWN"].includes(state) && data.can_upload===true);
+  supplement("send").hidden=state!=="READY";
+  supplement("withdraw").hidden=!known || data.can_withdraw!==true;
+  supplement("decline").hidden=!known || data.can_decline!==true;
+  supplement("refresh").hidden=!["PROCESSING","UNKNOWN"].includes(state);
+  status.focus();
+}
+
+function readUpload(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result.split(",")[1]);
+    reader.onerror=reader.onabort=()=>reject(Error());
+    reader.readAsDataURL(file);
+  });
+}
+
+async function respond(step){
+  if(responding || !panel.open || (step==="upload" && !validateFile())) return;
+  responding=true;
+  const status=supplement("status");
+  status.dataset.state="PENDING";
+  status.textContent=step==="upload"?"Đang tải ảnh lên…":"Đang kiểm tra yêu cầu…";
+  const command={action:"supplement",request:requestId,step};
+  const file=uploadFile.files[0];
+  resetPicker();
+  supplement("picker").hidden=true;
+  for(const name of ["send","withdraw","decline","refresh"]) supplement(name).hidden=true;
+  supplement("close").disabled=true;
+  try{
+    if(step==="upload"){
+      command.content=await readUpload(file);
+      command.media=file.type;
+      command.consent=true;
+    }
+    showSupplement(await post("/wallet",command));
+  }catch{
+    showSupplement({});
+  }finally{
+    responding=false;
+    supplement("close").disabled=false;
+  }
+}
+function openSupplement(id){
+  requestId=id;
+  supplement("ref").textContent="Mã yêu cầu · "+id;
+  supplement("deadline").textContent="";
+  panel.showModal();
+  respond("status");
+}
+for(const step of ["upload","send","decline","withdraw"]) supplement(step).onclick=()=>respond(step);
+supplement("refresh").onclick=()=>respond("status");
+supplement("close").onclick=()=>panel.close();
+panel.oncancel=event=>{if(responding) event.preventDefault();};
+panel.onclose=resetPicker;
+
 const incidentStates=new Map([
   ["RECEIVED","Đã tiếp nhận"],
   ["TRIAGED","Đã phân loại"],
@@ -186,6 +299,14 @@ async function inbox(cursor="",item=null){
       const detail=document.createElement("small");
       detail.textContent=delivery.get(message.status) || "Chưa rõ trạng thái gửi";
       row.append(detail);
+      if(message.template_key==="EVIDENCE_REQUEST_OPEN"){
+        const open=document.createElement("button");
+        open.type="button";
+        open.textContent="Xem yêu cầu bổ sung ảnh";
+        open.dataset.supplementOpen=message.id;
+        open.onclick=()=>openSupplement(message.id);
+        row.append(open);
+      }
       if(message.acknowledged_at){
         detail.textContent+=" · Đã đọc lúc "+time(message.acknowledged_at);
       }else{

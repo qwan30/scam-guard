@@ -37,3 +37,16 @@ summary{cursor:pointer;font-weight:650}
 
 #appeal-receipts{padding:0;list-style:none;overflow-wrap:anywhere}
 #appeal-receipts li{margin:.8rem 0;padding-top:.8rem;border-top:1px solid #ccded9}
+
+#supplement{width:min(31rem,92%);max-width:100%;padding:clamp(1rem,5vw,2rem);border:0;border-radius:1.4rem;color:inherit;overscroll-behavior:contain}
+#supplement::backdrop{background:#102c30a8}
+#supplement-title{margin:0;font-size:1.3rem}
+#supplement-ref{overflow-wrap:anywhere}
+#supplement-deadline{font-weight:650;font-variant-numeric:tabular-nums}
+#supplement-status{padding:.8rem;background:#e5f0ed;border-radius:.7rem}
+#supplement-status[data-state=UNKNOWN],#supplement-status[data-state=RETRY]{background:#fff4d7;color:#603e07}
+#supplement-warning{color:#8d281b}
+#supplement .permission{display:flex;gap:.7rem;align-items:flex-start;font-weight:500;cursor:pointer}
+#supplement-consent{flex:none;accent-color:#056353;width:1.35rem;height:1.35rem;margin:.1rem 0}
+#supplement-file{padding:.55rem;min-height:3rem}
+#supplement-upload:disabled{cursor:not-allowed}

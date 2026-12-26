@@ -26,7 +26,10 @@ def issue(wallet, app):
 
 
 if __name__ == "__main__":
-    with sandbox() as wallet, gateway(wallet.url, wallet.token()) as app:
+    with (
+        sandbox(tls=True) as wallet,
+        gateway(wallet.url, wallet.token(), verify=wallet.verify) as app,
+    ):
         Thread(target=app.serve_forever, daemon=True).start()
         try:
             print(

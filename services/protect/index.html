@@ -80,6 +80,26 @@
 <ol id="messages"></ol>
 <button type="button" class="secondary" id="older" hidden>Xem thông báo cũ hơn</button>
 </section>
+<dialog id="supplement" aria-labelledby="supplement-title">
+<h2 id="supplement-title" tabindex="-1" autofocus>Bổ sung bằng chứng</h2>
+<small id="supplement-ref"></small>
+<p id="supplement-deadline"></p>
+<p>Chuyên viên đề nghị kiểm tra ảnh. Bạn có thể từ chối. Phản hồi không gia hạn thời gian chờ và không chuyển tiền.</p>
+<p id="supplement-status" tabindex="-1" role="status"></p>
+<div id="supplement-picker" hidden>
+<label for="supplement-file">Chọn ảnh mô phỏng</label>
+<small id="supplement-hint">Một ảnh PNG hoặc JPEG tối đa 10 MB. Không dùng thông tin thật, mật khẩu hoặc mã OTP.</small>
+<input id="supplement-file" type="file" accept="image/png,image/jpeg" aria-describedby="supplement-hint supplement-warning">
+<p id="supplement-warning" role="alert"></p>
+<label class="permission"><input type="checkbox" id="supplement-consent">Tôi đồng ý cho ScamGuard đọc và xử lý ảnh này để kiểm tra bằng chứng. Chỉ gửi cho chuyên viên phụ trách khi tôi xác nhận ở bước sau.</label>
+<button type="button" id="supplement-upload" disabled>Tải ảnh lên để kiểm tra</button>
+</div>
+<button type="button" id="supplement-send" hidden>Xác nhận gửi ảnh cho chuyên viên</button>
+<button type="button" id="supplement-refresh" hidden>Kiểm tra lại trạng thái</button>
+<button type="button" id="supplement-withdraw" class="secondary" hidden>Rút lại sự đồng ý</button>
+<button type="button" id="supplement-decline" class="secondary" hidden>Từ chối yêu cầu</button>
+<button type="button" id="supplement-close" class="secondary">Đóng</button>
+</dialog>
 <footer>Chỉ dùng dữ liệu mô phỏng. Không có tiền thật được chuyển.</footer>
 </main>
 </body></html>
