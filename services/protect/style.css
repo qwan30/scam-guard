@@ -50,3 +50,6 @@ summary{cursor:pointer;font-weight:650}
 #supplement-consent{flex:none;accent-color:#056353;width:1.35rem;height:1.35rem;margin:.1rem 0}
 #supplement-file{padding:.55rem;min-height:3rem}
 #supplement-upload:disabled{cursor:not-allowed}
+
+#report-history{padding:0;list-style:none}
+#report-history button{overflow-wrap:anywhere}

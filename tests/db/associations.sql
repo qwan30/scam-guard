@@ -1,4 +1,15 @@
 BEGIN;
+DO $$
+DECLARE
+    relation text;
+BEGIN
+    FOREACH relation IN ARRAY ARRAY['reports','case_reports','risk_tags'] LOOP
+        ASSERT NOT has_table_privilege('sentinel_core',relation,'INSERT,UPDATE');
+    END LOOP;
+END $$;
+-- Fixture-only writes under existing tenant RLS. ROLLBACK also undoes these grants.
+GRANT INSERT ON reports TO sentinel_core;
+GRANT INSERT,UPDATE ON case_reports TO sentinel_core;
 SET LOCAL ROLE sentinel_core;
 SET LOCAL app.tenant_id='00000000-0000-7000-8000-000000000001';
 DO $$

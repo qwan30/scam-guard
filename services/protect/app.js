@@ -36,6 +36,7 @@ function button(text,action,secondary=false){
   el("actions").append(b);
 }
 function render(data){
+  reportChoices(data);
   el("actions").replaceChildren();
   el("dispute").hidden=true;
   el("dispute").open=false;
@@ -279,6 +280,91 @@ const incidentStates=new Map([
   ["CLOSED","Đã đóng"]
 ]);
 for(const [state,label] of incidentStates) templates.set("INCIDENT_"+state,"Yêu cầu hỗ trợ · "+label);
+const reportStates=new Map([
+  ["RECEIVED","Đã nhận báo cáo"],["TRIAGED","Đang xác minh"],["VERIFIED","Đã xác minh"],
+  ["REJECTED","Báo cáo bị bác bỏ"],["INCONCLUSIVE","Chưa đủ cơ sở kết luận"],["REVOKED","Đã thu hồi"]
+]);
+for(const [state,label] of reportStates) templates.set("REPORT_"+state,"Báo cáo · "+label);
+let reporting=false;
+let recipients={};
+const reportEntries=new Map();
+function reportChoices(data){
+  if(data.reportChoices) recipients=data.reportChoices;
+  const select=el("report-subject");
+  const old=select.value;
+  select.replaceChildren(new Option("Chọn đối tượng",""));
+  if(data.transfer && data.id) select.add(new Option("Giao dịch hiện tại · "+data.id,data.id));
+  for(const [id,name] of Object.entries(recipients)) select.add(new Option(name,id));
+  if([...select.options].some(option=>option.value===old)) select.value=old;
+  for(const entry of data.reports || []) rememberReport(entry);
+}
+function rememberReport(entry){
+  const key=entry.subject+"/"+entry.reason;
+  const row=reportEntries.get(key) || document.createElement("li");
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="secondary";
+  const reason=[...el("report-reason").options].find(o=>o.value===entry.reason)?.text;
+  button.textContent=entry.receipt ? "Xem báo cáo · "+entry.receipt :
+    "Thử gửi lại · "+reason+" · "+(recipients[entry.subject] || entry.subject);
+  button.onclick=()=>reportCommand(entry.receipt ? {action:"report-read",report:entry.receipt} :
+    {action:"report-submit",subject:entry.subject,reason:entry.reason});
+  row.replaceChildren(button);
+  reportEntries.set(key,row);
+  el("report-history").append(row);
+}
+async function reportCommand(command){
+  if(reporting) return;
+  reporting=true;
+  const panel=el("report-panel");
+  const result=el("report-result");
+  const submit=command.action==="report-submit";
+  if(submit && !reportEntries.has(command.subject+"/"+command.reason)) rememberReport(command);
+  panel.querySelectorAll("button,input,select").forEach(node=>node.disabled=true);
+  result.textContent="Đang kiểm tra báo cáo…";
+  try{
+    const data=await post("/wallet",command);
+    if(data.rejected && submit){
+      const key=command.subject+"/"+command.reason;
+      reportEntries.get(key)?.remove();
+      reportEntries.delete(key);
+      result.textContent=data.error==="STATE_CONFLICT"
+        ? "Không thể thay đổi bằng chứng bằng cách gửi lại. Hãy tra cứu báo cáo trước bằng mã biên nhận."
+        : "Không thể gửi báo cáo này. Hãy kiểm tra lại đối tượng và dấu hiệu đã chọn.";
+      return;
+    }
+    if(data.error==="AUTHENTICATION_REQUIRED"){
+      result.textContent=errors.AUTHENTICATION_REQUIRED;
+      return;
+    }
+    if(data.error==="QUOTA_EXCEEDED"){
+      result.textContent="Đã đạt giới hạn gửi báo cáo. Hãy thử lại sau một giờ.";
+      return;
+    }
+    if(data.error==="RESOURCE_NOT_FOUND"){
+      result.textContent="Không tìm thấy báo cáo hoặc đối tượng trong ví của bạn.";
+      return;
+    }
+    if(!reportStates.has(data.status)) throw Error();
+    if(submit) rememberReport({...command,receipt:data.id});
+    el("report-id").value=data.id;
+    result.textContent=reportStates.get(data.status)+" · Mã báo cáo "+data.id+". Hãy lưu mã này để tra cứu.";
+  }catch{
+    result.textContent=submit?"Chưa xác định kết quả. Thử gửi lại cùng báo cáo để nhận biên nhận.":"Chưa thể tra cứu. Hãy kiểm tra lại mã báo cáo.";
+  }finally{
+    reporting=false;
+    panel.querySelectorAll("button,input,select").forEach(node=>node.disabled=false);
+  }
+}
+el("report-form").onsubmit=event=>{
+  event.preventDefault();
+  reportCommand({action:"report-submit",subject:el("report-subject").value,reason:el("report-reason").value});
+};
+el("report-lookup").onsubmit=event=>{
+  event.preventDefault();
+  reportCommand({action:"report-read",report:el("report-id").value.trim()});
+};
+
 const delivery=new Map([["DELIVERED","Đã gửi"],["PENDING","Chờ gửi"],["FAILED","Gửi chưa thành công"]]);
 let loading=false;
 async function inbox(cursor="",item=null){

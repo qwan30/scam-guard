@@ -38,6 +38,7 @@ class Wallet:
         self.token = token
         self.lock = threading.Lock()
         self.appeals = {}
+        self.reports = {}
         self.session = requests.Session()
         self.session.trust_env = False
         self.session.verify = verify
@@ -276,6 +277,41 @@ class Wallet:
             can_upload=opened and not item.get("submitted"),
         )
 
+    def report(self, action, data):
+        if action == "report-read":
+            rid = str(UUID(str(data["report"])))
+            response = self.core("/reports/" + rid)
+            if response.status_code != 200:
+                return {"error": response.json()["error_code"]}
+            return response.json()
+        subject = str(UUID(str(data["subject"])))
+        reason = data["reason"]
+        if reason not in ("SUSPECTED_SCAM", "IMPERSONATION", "URGENT_PAYMENT"):
+            raise ValueError()
+        identity = (subject, reason)
+        if (
+            identity not in self.reports
+            and subject not in RECIPIENTS
+            and (not self.active or subject != self.active["id"])
+        ):
+            raise ValueError()
+        entry = self.reports.setdefault(identity, dict(key=str(uuid4())))
+        if "receipt" in entry:
+            return self.report("report-read", dict(report=entry["receipt"]))
+        response = self.core(
+            "/reports",
+            (entry["key"], None, dict(subject_ref=subject, reason_code=reason)),
+        )
+        if response.status_code != 201:
+            code = response.json()["error_code"]
+            if code in ("STATE_CONFLICT", "MALFORMED_REQUEST", "RESOURCE_NOT_FOUND"):
+                self.reports.pop(identity, None)
+                return {"error": code, "rejected": True}
+            return {"error": code}
+        result = response.json()
+        entry["receipt"] = str(UUID(result["id"]))
+        return result
+
     def submit_incident(self, data):
         if not self.active or data.get("id") != self.active["id"]:
             return {"error": "STATE_CONFLICT"}
@@ -385,6 +421,8 @@ class Wallet:
         return result
 
     def perform(self, action, data):
+        if action in ("report-read", "report-submit"):
+            return self.report(action, data)
         if action == "supplement":
             return self.supplement(data)
         if action in ("appeal-submit", "appeal-read"):
@@ -619,6 +657,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(403, {"error": "AUTHENTICATION_REQUIRED"})
                 result = self.server.wallet.perform(data["action"], data)
                 if data["action"] == "open" and "error" not in result:
+                    result["reportChoices"] = RECIPIENTS
+                    result["reports"] = [
+                        dict(subject=k[0], reason=k[1], receipt=v.get("receipt"))
+                        for k, v in self.server.wallet.reports.items()
+                    ]
                     result["appeals"] = [
                         {k: v for k, v in item.items() if k != "reason"}
                         for item in self.server.wallet.appeals.values()

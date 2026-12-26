@@ -98,6 +98,10 @@ class Problems {
             response.setHeader("Retry-After", "1");
             body.put("retry_after_seconds", 1);
         }
+        if (code.equals("QUOTA_EXCEEDED")) {
+            response.setHeader("Retry-After", "3600");
+            body.put("retry_after_seconds", 3600);
+        }
         if (status == 401) response.setHeader("WWW-Authenticate", "Bearer");
         if (fault.replayed()) response.setHeader("Idempotency-Replayed", "true");
         response.setStatus(status);

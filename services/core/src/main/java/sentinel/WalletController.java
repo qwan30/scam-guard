@@ -53,6 +53,7 @@ class WalletController {
                     Map.entry("consent", factory.getSchema(types.required("ConsentGrant"))),
                     Map.entry("evidence-request-create", factory.getSchema(types.required("RequestEvidence"))),
                     Map.entry("evidence-request-fulfill", factory.getSchema(types.required("SupplyEvidence"))),
+                    Map.entry("report-submit", factory.getSchema(types.required("SubmitReport"))),
                     Map.entry("appeal-submit", factory.getSchema(types.required("AppealRequest"))),
                     Map.entry("appeal-review", factory.getSchema(types.required("Reason"))),
                     Map.entry("incident-submit", factory.getSchema(types.required("IncidentRequest"))),

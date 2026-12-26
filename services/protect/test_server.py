@@ -277,3 +277,50 @@ def test_reconcile_already_withdrawn_consent():
             and not state["can_withdraw"]
         )
     assert wallet.core.call_count == 4
+
+
+def test_report_retries_same_identity_after_lost_core_response():
+    import requests
+
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    subject = str(uuid4())
+    wallet.active = {"id": subject}
+    rid = str(uuid4())
+    wallet.core = Mock(
+        side_effect=[
+            requests.ConnectionError(),
+            reply(201, id=rid, status="RECEIVED", version=1),
+            reply(200, id=rid, status="TRIAGED", version=2),
+        ]
+    )
+    data = dict(subject=subject, reason="IMPERSONATION")
+    with pytest.raises(requests.ConnectionError):
+        wallet.perform("report-submit", data)
+    wallet.active = None
+    assert wallet.perform("report-submit", data)["id"] == rid
+    assert wallet.core.call_args_list[0] == wallet.core.call_args_list[1]
+    assert wallet.perform("report-submit", data)["status"] == "TRIAGED"
+    wallet.core.assert_called_with("/reports/" + rid)
+
+
+def test_report_rejects_unrelated_transfer_and_free_text():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    wallet.core = Mock()
+    for subject, reason in [
+        (str(uuid4()), "SUSPECTED_SCAM"),
+        (next(iter(RECIPIENTS)), "free text"),
+    ]:
+        with pytest.raises(ValueError):
+            wallet.perform("report-submit", dict(subject=subject, reason=reason))
+    wallet.core.assert_not_called()
+
+
+def test_report_conflict_removes_pending_retry():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    wallet.core = Mock(return_value=reply(409, error_code="STATE_CONFLICT"))
+    data = dict(subject=next(iter(RECIPIENTS)), reason="IMPERSONATION")
+    assert wallet.perform("report-submit", data) == {
+        "error": "STATE_CONFLICT",
+        "rejected": True,
+    }
+    assert not wallet.reports

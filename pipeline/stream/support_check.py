@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import ExitStack
+from collections import Counter
 
 from .core_check import REPLAY, T, kafka, provision, sandbox
 from .runtime import consume, publisher, reader, relay
@@ -11,6 +12,18 @@ from run_appeals import run, payments
 def snapshot(w):
     return (
         payments(w),
+        w.sql(
+            f"select id,status,version,revoked_at from risk_tags where tenant_id='{T}' order by id"
+        ),
+        w.sql(
+            f"select resource_type,resource_id,epoch from authority_epochs where tenant_id='{T}' and resource_type in ('REPORT','TAG_SET') order by 1,2"
+        ),
+        w.sql(
+            f"select id,status,version from reports where tenant_id='{T}' order by id"
+        ),
+        w.sql(
+            f"select case_id,report_id,revision,valid_to from case_reports where tenant_id='{T}' order by id"
+        ),
         w.sql(
             f"select id,state,version from evidence_requests where tenant_id='{T}' order by id"
         ),
@@ -27,8 +40,12 @@ def snapshot(w):
     )
 
 
-def verify(stack, w, requests=False):
-    if requests:
+def verify(stack, w, requests=False, reports=False):
+    if reports:
+        from run_reports import exercise
+
+        exercise(w)
+    elif requests:
         from run_evidence_requests import exercise
 
         exercise(w)
@@ -50,9 +67,21 @@ def verify(stack, w, requests=False):
         for field in ("occurred_at", "available_at"):
             body[field] = body[field].replace("+00:00", "Z")
     topics = sorted({body["event_type"] for _, body in events})
-    if requests:
-        from collections import Counter
-
+    if reports:
+        assert Counter(
+            body["payload"]["status"]
+            for _, body in events
+            if body["event_type"] == "reports.status.v1"
+        ) == Counter(
+            RECEIVED=5, TRIAGED=3, VERIFIED=1, REJECTED=1, INCONCLUSIVE=1, REVOKED=2
+        )
+        assert {"cases.status.v1", "notifications.requested.v1"} <= set(topics)
+        assert [
+            body["payload"]["status"]
+            for _, body in events
+            if body["event_type"] == "risk.tag.changed.v1"
+        ] == ["REVOKED"]
+    elif requests:
         assert Counter(
             body["payload"]["status"]
             for _, body in events
@@ -107,7 +136,14 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--requests", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--requests", action="store_true")
+    mode.add_argument("--reports", action="store_true")
     args = parser.parse_args()
     with ExitStack() as stack:
-        verify(stack, stack.enter_context(sandbox(tls=args.requests)), args.requests)
+        verify(
+            stack,
+            stack.enter_context(sandbox(tls=args.requests or args.reports)),
+            args.requests,
+            args.reports,
+        )

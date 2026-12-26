@@ -936,6 +936,22 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V45"
     },
+    "services/core/src/main/resources/db/migration/V46__report_submission.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "03a53c9a1a9610c0b15edb6caeb8cbef7ba13a607b322f5dab86948849cd836c",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V46"
+    },
+    "services/core/src/main/resources/db/migration/V47__report_review.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "4f76d0031e63c1c3f85306e6f2f0c38d326af95f9889adde76706454d92f6f19",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V47"
+    },
     "services/core/src/main/resources/db/migration/V4__ledger.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

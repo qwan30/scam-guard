@@ -45,6 +45,32 @@
 <div id="actions"></div>
 <p role="status" id="progress"></p>
 </section>
+<section aria-labelledby="report-title">
+<h2 id="report-title">Báo cáo dấu hiệu lừa đảo</h2>
+<details id="report-panel">
+<summary>Gửi báo cáo hoặc tra cứu kết quả</summary>
+<p>Chọn người nhận nếu bạn chưa chuyển tiền. Báo cáo không hủy giao dịch, khóa tài khoản hay tự động hoàn tiền.</p>
+<form id="report-form">
+<label for="report-subject">Đối tượng báo cáo</label>
+<select id="report-subject" required></select>
+<label for="report-reason">Dấu hiệu bạn nhận thấy</label>
+<select id="report-reason" required>
+<option value="">Chọn dấu hiệu</option>
+<option value="IMPERSONATION">Mạo danh</option>
+<option value="URGENT_PAYMENT">Thúc ép chuyển tiền</option>
+<option value="SUSPECTED_SCAM">Dấu hiệu lừa đảo khác</option>
+</select>
+<button>Gửi báo cáo</button>
+</form>
+<ul id="report-history"></ul>
+<form id="report-lookup">
+<label for="report-id">Mã báo cáo</label>
+<input id="report-id" maxlength="36" required autocomplete="off" spellcheck="false">
+<button class="secondary">Tra cứu báo cáo</button>
+</form>
+<p role="status" id="report-result"></p>
+</details>
+</section>
 <section id="tracking" aria-labelledby="tracking-title">
 <h2 id="tracking-title">Theo dõi yêu cầu hỗ trợ</h2>
 <form id="lookup">

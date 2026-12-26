@@ -37,7 +37,7 @@ def check(response, status):
     assert response.status_code == status, (response.status_code, response.text[:530])
     route = urlsplit(response.url).path.removeprefix("/api/v1")
     route = re.sub(
-        r"/(transfers|cases|risk/decisions|review-requests|consents|me/notifications|incidents|appeals|evidence-requests)/[0-9a-f-]{36}",
+        r"/(transfers|cases|risk/decisions|review-requests|consents|me/notifications|incidents|appeals|reports|evidence-requests)/[0-9a-f-]{36}",
         r"/\1/{id}",
         route,
     )
@@ -373,6 +373,7 @@ def boundaries(w):
 def check_journal(w):
     w.sql(Path(__file__).with_name("invariants.sql").read_text())
     events = w.sql("select row_to_json(o) from outbox o")
+    topics = json.loads(Path("contracts/events/topics.json").read_bytes())
     for line in events.splitlines():
         row = json.loads(line)
         schema = json.loads(
@@ -385,10 +386,8 @@ def check_journal(w):
             )
         Draft202012Validator(schema, format_checker=FormatChecker()).validate(event)
         assert json.loads(row["partition_key"]) == [
-            event["tenant_id"],
-            event["payload"]["payer_account_id"]
-            if event["event_type"] == "payments.intent.v1"
-            else event["aggregate_id"],
+            event[k] if k in event else event["payload"][k]
+            for k in topics[event["event_type"]]["key"]
         ]
     print(
         "PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas"

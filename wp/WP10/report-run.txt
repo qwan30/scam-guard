@@ -1,0 +1,50 @@
+G12 FR-08 FR-21 WP08 WP10 sandbox V47
+Staged source and packaged runtime SHA256
+services/core/target/wallet-1.0.0.jar 1e6dc28a4ef1f83071c475f848d9cd5e3c3ff221b5ca3c56207fd7f2356fffc5
+JAR matches all 47 working migrations. V46 and V47 match Git exactly. Historical CRLF vs Git LF only in V11, V12, V13, V15, V18, V19, V20, V21, V22, V23, V24, V25, V27, V28, V29, V30, V31, V32, V33, V34, V35, V36, V37, V39, V40, V41, V42, V43, V44
+pipeline/stream/support_check.py 05aa3edf2ed31d0c9c0407899d0effdaa602ea45b513b71d3161342488405ee0
+services/core/src/main/java/sentinel/Problems.java 3573f5438470135af99e5e5e9871b9be900a281552adb2d6f6d7f912d6b318ae
+services/core/src/main/java/sentinel/ReportController.java f06eb433ab95467ece240fbae07a01e021dca0e9b99339ba5d3ea62f8828fb4c
+services/core/src/main/java/sentinel/WalletController.java 96c460766f549959dff9c05bdcb82bc366ab2a138d9aece3ddb3e5553a4f2705
+services/core/src/main/java/sentinel/WalletHash.java d86e8def4dbe5ef242ec138b03e827135ee45daf59a4c241b189f82f7f35a3f9
+services/core/src/main/resources/db/migration/V46__report_submission.sql 03a53c9a1a9610c0b15edb6caeb8cbef7ba13a607b322f5dab86948849cd836c
+services/core/src/main/resources/db/migration/V47__report_review.sql 4f76d0031e63c1c3f85306e6f2f0c38d326af95f9889adde76706454d92f6f19
+services/protect/app.js 3daf446f958314e60ce9c996fa0dba595ba460ce6484bfe8e70796a8084dcd0d
+services/protect/index.html b24c61f274f069c7674e7ea00e7dbfee1ac4d49863b8dbff354c681c5453a0fc
+services/protect/server.py 87090e754fbb6ddc307f49a5388c9867c2e45c9d5c20ace9ecb7270293b59fa8
+services/protect/style.css c18614f6009a4e433f2b5854e0f746b542f1913d0e41d71fd163fdac636711f2
+services/protect/test_server.py 17e5770f0ebd93cf21fdf437f89efa62fd8a0856807ed64724c4d6cb3d30c003
+tests/db/associations.sql 342c2c6277a66032492a804b1012b9f9aee6161d0102a742c83532153dc49adb
+tests/wallet/run.py 81e6ab5f57f53654e43dfdce3f5034541540302ff7168bef64ac121a51abf3ca
+tests/wallet/run_protect_report.py c9687b1ce9e9529574860255a047702d9203df22c7f16019ca16b09ab7cc44d9
+tests/wallet/run_reports.py 4d2738388c80ca26b62fae34153398ad7ffe19ec169ba66bf970ec88f39df751
+tests/wallet/sandbox.py fecb16e6b18434c0af5b0b23faf013a764bd2ebef89e3d7f66ed12bb8df60583
+tests/wallet/seed.sql 818ec5ab367c696e6b93b5e4aa874f64f7248887e604e828d064509d3da82bfe
+pipeline/stream/runtime.py c3fed4bf68ac842c05dd4b8108669dfa06aebca96b69d124279176c25d9f6633
+contracts/events/topics.json cf5ab8e78be8d08b6ec3f43fa072e748f68aba02b4311af7c57f8c4ea3e65008
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+python -m pytest -q services/protect/test_server.py
+27 passed in 1.43s
+python tests/wallet/run_protect_report.py
+Flyway validated postgres V47
+PASS Chrome pre-payment report, lost receipt recovery, reload and safe unknown ID
+PASS Chrome transaction report, owner quota, mobile width and unchanged receipt
+python tests/db/run.py
+Flyway validated clean V47
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+Flyway validated upgrade V1
+Flyway validated upgrade V47
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore
+python -m pipeline.stream.support_check --reports
+Flyway validated postgres V47
+PASS report races, owner isolation, cross-key dedup and concurrent quota with retry guidance
+PASS concurrent tag insertion forces rollback before revocation and fresh lock plan
+PASS revoked report invalidates seeded verified tag and advances tag authority
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS G12 assigned case list, source checks, independent review, withdrawal, terminal revocation, original replay and unchanged payments
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 64 ['account.ledger.changed.v1', 'cases.status.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'reports.status.v1', 'risk.decision.v1', 'risk.tag.changed.v1']
+Independent review passed after fixes to lock order, dependency drift, conflict recovery, topic-key validation and rollback-only fixture permissions.
+Synthetic evidence processing and pre-seeded tag. Chrome conflict branch mocked. Live report journeys use disposable Core and PostgreSQL. No release gate verdict.

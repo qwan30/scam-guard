@@ -89,3 +89,13 @@ The owner's EVIDENCE_REQUEST_OPEN inbox ID doubles as request ID so the existing
 Run python -m pipeline.notifications --expire-requests --tenant <uuid> --batch 100 --interval 5 with REQUEST_DSN for a dedicated sg_request_<uuid> login in sentinel_request. The deadline applies even between sweeps. A completed decline can replay after the deadline. The worker uses a transaction per batch and skips locked rows. Schedule notification dispatch separately.
 
 The integration uses real TLS Core, storage and database transitions with synthetic scan and extraction results. The customer attachment UI, deadline display, non-hold case types, staff workbench and release evidence remain open. FR-40 stays IN_PROGRESS.
+
+## Suspicious interaction and transfer reports (V46–47, G12, FR-08, FR-21)
+
+[Report checks](../WP10/report-run.txt) cover owner receipts and status, assignment, reviewer separation and terminal revocation. Core accepts a saved recipient or owned transfer. Only three bounded reasons are accepted. For this sandbox the same reporter, subject and reason identify a report. Matching evidence revisions deduplicate across keys. A changed set conflicts. Five new reports per rolling hour is a local quota with a conservative one-hour retry hint. Each new report opens an independent priority-2 case with a 24-hour deadline. These settings have not been calibrated on production data.
+
+In Protect, choose Báo cáo dấu hiệu lừa đảo. Keep the receipt ID for lookup across gateway sessions. API clients can also include evidence IDs with live consent. The browser report form currently submits without attachments. The assigned analyst lists the linked report and triages through report_act. Verification requires a different reviewer who cites the same current source revision and records corroboration. The test exercises authorization and provenance using synthetic processing results. It does not establish the factual accuracy of a reviewer judgment.
+
+A report by itself does not label fraud, issue a tag, freeze an account or refund a payment. Revocation invalidates dependent tags and advances authority epochs. The test inserts a verified tag as a fixture. Tag issuance, automatic expiry, analyst workbench and user evaluation remain open. The transaction caller must roll back and retry SQLSTATE 40001 after dependency drift.
+
+Independent review identified lock inversion, a partition assertion hardcoded to the aggregate ID and retry guidance for definitive conflicts. The revised flow claims the idempotency key first, locks authority resources before cases and tags, checks the dependency set again, derives Kafka keys from topics.json and clears rejected retries.
