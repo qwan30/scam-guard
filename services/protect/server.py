@@ -1,0 +1,280 @@
+"""Single-user loopback gateway for the disposable sandbox wallet."""
+
+import json
+import os
+import re
+import secrets
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from uuid import uuid4
+
+import requests
+
+ROOT = Path(__file__).parent
+ASSETS = {
+    "/": ("index.html", "text/html"),
+    "/app.js": ("app.js", "text/javascript"),
+    "/style.css": ("style.css", "text/css"),
+}
+NAMES = ["An", "Bình", "Chi", "Dũng", "Giang", "Hà", "Lan", "Minh"]
+RECIPIENTS = {
+    f"40000000-0000-4000-8000-{n:012d}": f"{name} · •••• {n:04d}"
+    for n, name in enumerate(NAMES, 1)
+}
+TERMINAL = {"POSTED", "CANCELLED", "EXPIRED", "DENIED"}
+
+
+class Wallet:
+    def __init__(self, url, token):
+        if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]{1,5}/api/v1", url):
+            raise ValueError("Loopback Core required")
+        self.url = url
+        self.token = token
+        self.lock = threading.Lock()
+        self.session = requests.Session()
+        self.session.trust_env = False
+        self.active = None
+        self.pending = None
+        self.completion = None
+
+    def core(self, path, command=None):
+        headers = {
+            "Authorization": "Bearer " + self.token,
+            "X-Request-ID": str(uuid4()),
+        }
+        body = None
+        if command:
+            key, tag, body = command
+            headers["Idempotency-Key"] = key
+            if tag:
+                headers["If-Match"] = tag
+        return self.session.request(
+            "POST" if command else "GET",
+            self.url + path,
+            headers=headers,
+            json=body,
+            timeout=15,
+            allow_redirects=False,
+        )
+
+    def status(self):
+        response = self.core("/transfers/" + self.active["id"])
+        response.raise_for_status()
+        return response
+
+    def perform(self, action, data):
+        if action == "open" and not self.active and not self.pending:
+            accounts = self.core("/wallet/accounts")
+            accounts.raise_for_status()
+            account = accounts.json()["items"][0]
+            return {"balance": account["balance_minor"], "recipients": RECIPIENTS}
+        if action == "create" and not self.active and not self.pending:
+            amount = data["amount"]
+            recipient = data["recipient"]
+            if (
+                type(amount) is not int
+                or not 0 < amount <= 9007199254740991
+                or recipient not in RECIPIENTS
+            ):
+                return {"error": "INVALID_AMOUNT"}
+            accounts = self.core("/wallet/accounts")
+            accounts.raise_for_status()
+            body = dict(
+                payer_account_id=accounts.json()["items"][0]["account_id"],
+                recipient_id=recipient,
+                amount_minor=amount,
+                currency="VND",
+                client_reference=str(uuid4()),
+            )
+            self.pending = ("create", (str(uuid4()), None, body))
+        if not self.active:
+            if not self.pending or action not in ("create", "open", "refresh"):
+                return {"error": "STATE_CONFLICT"}
+            _, cmd = self.pending
+            response = self.core("/transfers", cmd)
+            result = response.json()
+            if response.status_code == 201:
+                target = result["transfer_id"]
+            elif result.get("error_code") in (
+                "RESOURCE_EXPIRED",
+                "REEVALUATION_REQUIRED",
+            ) and result.get("operation_ref"):
+                target = result["operation_ref"]
+            else:
+                if (
+                    response.status_code < 500
+                    and result.get("error_code") != "OPERATION_IN_PROGRESS"
+                    and response.status_code != 429
+                ):
+                    self.pending = None
+                return {"error": result["error_code"]}
+            body = cmd[2]
+            self.active = dict(
+                id=target,
+                amount=body["amount_minor"],
+                recipient=RECIPIENTS[body["recipient_id"]],
+            )
+            self.pending = None
+            action = "refresh"
+        current = self.status()
+        state = current.json()
+        if state["state"] in TERMINAL:
+            self.pending = None
+            if action == "new" and data.get("id") == self.active["id"]:
+                self.active = self.completion = None
+                return self.perform("open", {})
+        resume = bool(
+            self.pending
+            and self.pending[0] == "reevaluate"
+            and state["state"] == "EVALUATING"
+        )
+        if (
+            self.pending
+            and not resume
+            and self.pending[1][1] != current.headers["ETag"]
+        ):
+            if self.pending[0] not in (
+                "warning-acknowledgements",
+                "step-up",
+            ) or "CONFIRM" not in state.get("allowed_actions", []):
+                self.pending = None
+        if (
+            self.pending
+            and (resume or self.pending[0] in ("warning-acknowledgements", "step-up"))
+            and action in ("refresh", "open")
+        ):
+            action = self.pending[0]
+            data = {"id": self.active["id"], "version": current.headers["ETag"]}
+        if action not in ("open", "refresh"):
+            if (
+                data.get("id") != self.active["id"]
+                or data.get("version") != current.headers["ETag"]
+            ):
+                return {"error": "VERSION_CONFLICT"}
+            allowed = {
+                "confirm": "CONFIRM",
+                "cancel": "CANCEL",
+                "reevaluate": "RETRY",
+                "warning-acknowledgements": "CONFIRM_WARNING",
+                "step-up": "STEP_UP",
+            }
+            if self.pending and self.pending[0] == action:
+                cmd = self.pending[1]
+            else:
+                if action not in allowed or allowed[action] not in state.get(
+                    "allowed_actions", []
+                ):
+                    return {"error": "STATE_CONFLICT"}
+                body = None
+                if action not in ("cancel", "reevaluate"):
+                    body = dict(
+                        decision_id=state["decision_id"],
+                        intent_version=state["intent_version"],
+                        nonce=current.headers["X-Control-Nonce"],
+                    )
+                    if action == "warning-acknowledgements":
+                        body["acknowledged"] = True
+                    if action == "step-up":
+                        body.update(
+                            challenge_id=state["decision_id"],
+                            response_ref=data["proof"],
+                        )
+                    if (
+                        action == "confirm"
+                        and self.completion
+                        and self.completion[0] == state["decision_id"]
+                    ):
+                        body["completion_ids"] = [self.completion[1]]
+                cmd = (str(uuid4()), current.headers["ETag"], body)
+                self.pending = (action, cmd)
+            response = self.core("/transfers/" + self.active["id"] + "/" + action, cmd)
+            if response.status_code not in (200, 202):
+                code = response.json()["error_code"]
+                if response.status_code < 500 and code != "OPERATION_IN_PROGRESS":
+                    self.pending = None
+                return {"error": code}
+            if action in ("warning-acknowledgements", "step-up"):
+                result = response.json()
+                self.completion = (result["decision_id"], result["completion_id"])
+            self.pending = None
+            current = self.status()
+            state = current.json()
+        return {**self.active, "version": current.headers["ETag"], "transfer": state}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def reply(self, status, data, media="application/json", cookie=False):
+        payload = data if isinstance(data, bytes) else json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", media + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        )
+        if cookie:
+            self.send_header(
+                "Set-Cookie",
+                f"protect={self.server.cookie}; HttpOnly; SameSite=Strict; Path=/",
+            )
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_GET(self):
+        if self.path not in ASSETS:
+            return self.reply(404, {})
+        file, media = ASSETS[self.path]
+        self.reply(200, (ROOT / file).read_bytes(), media)
+
+    def do_POST(self):
+        if (
+            self.headers.get("Origin") != self.server.origin
+            or self.headers.get("Content-Type") != "application/json"
+        ):
+            return self.reply(403, {})
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 2048:
+                return self.reply(400, {})
+            data = json.loads(self.rfile.read(size))
+            if not isinstance(data, dict):
+                return self.reply(400, {})
+            with self.server.wallet.lock:
+                if (
+                    self.path == "/start"
+                    and self.server.start
+                    and data.get("code") == self.server.start
+                ):
+                    self.server.start = None
+                    return self.reply(200, {}, cookie=True)
+                if (
+                    self.path != "/wallet"
+                    or self.headers.get("Cookie") != "protect=" + self.server.cookie
+                ):
+                    return self.reply(403, {"error": "AUTHENTICATION_REQUIRED"})
+                result = self.server.wallet.perform(data["action"], data)
+                return self.reply(200, result)
+        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+            return self.reply(503, {"error": "OUTCOME_UNKNOWN"})
+
+
+def gateway(url, token):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.wallet = Wallet(url, token)
+    server.origin = f"http://127.0.0.1:{server.server_port}"
+    server.cookie = secrets.token_urlsafe(32)
+    server.start = secrets.token_urlsafe(32)
+    return server
+
+
+if __name__ == "__main__":
+    with gateway(os.environ["PROTECT_CORE"], os.environ["PROTECT_TOKEN"]) as app:
+        print(app.origin + "/#" + app.start, flush=True)
+        app.serve_forever()

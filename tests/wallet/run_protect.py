@@ -1,0 +1,179 @@
+"""Exercise the Vietnamese transfer surface against an isolated Core and database."""
+
+import sys
+import time
+from pathlib import Path
+from threading import Thread
+
+import requests
+from playwright.sync_api import sync_playwright, expect
+from sandbox import T, sandbox
+from demo_protect import issue
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from services.protect.server import gateway  # noqa: E402
+
+
+def verify(w, app, browser):
+    page = browser.new_page(viewport={"width": 375, "height": 812}, locale="vi-VN")
+    page.set_default_timeout(9000)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+
+    def click(text):
+        page.get_by_role("button", name=text, exact=True).click()
+
+    def title(text):
+        expect(page.locator("#title")).to_have_text(text, timeout=10000)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+
+    def draft(n):
+        title("Tạo giao dịch")
+        page.locator("#recipient").select_option(index=n)
+        page.locator("#amount").fill("5000")
+        click("Kiểm tra giao dịch")
+
+    assert (
+        requests.post(
+            app.origin + "/wallet", json={"action": "open"}, timeout=5
+        ).status_code
+        == 403
+    )
+    code = app.start
+    page.goto(app.origin + "/#" + code)
+    title("Tạo giao dịch")
+    assert page.url == app.origin + "/" and not page.evaluate("document.cookie")
+    assert (
+        requests.post(
+            app.origin + "/start",
+            headers={"Origin": app.origin},
+            json={"code": code},
+            timeout=5,
+        ).status_code
+        == 403
+    )
+    print("PASS loopback session, one-time bootstrap and missing origin rejection")
+    draft(1)
+    title("Xác nhận chuyển tiền")
+
+    def lose_reply(route):
+        assert route.request.post_data_json["action"] == "confirm"
+        response = route.fetch()
+        assert response.json()["transfer"]["state"] == "POSTED"
+        route.abort()
+
+    page.route("**/wallet", lose_reply, times=1)
+    click("Xác nhận chuyển tiền")
+    title("Cần kiểm tra trạng thái")
+    page.reload()
+    title("Đã chuyển tiền")
+    receipt = page.locator("#receipt").inner_text()
+    posting = w.sql(
+        f"SELECT id FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='PAYMENT'"
+    )
+    assert posting and posting in receipt
+    page.reload()
+    title("Đã chuyển tiền")
+    assert page.locator("#receipt").inner_text() == receipt
+    print("PASS ALLOW lost confirmation response, reload and stable receipt")
+    click("Giao dịch mới")
+    for n in [2, 7, 3]:
+        draft(n)
+        if n == 3:
+            title("Xác minh danh tính")
+            proof = issue(w, app)
+            assert proof
+            page.locator("#code").fill(proof)
+            click("Xác minh danh tính")
+        else:
+            title("Kiểm tra người nhận")
+            expect(
+                page.get_by_role("button", name="Xác nhận chuyển tiền")
+            ).to_have_count(0)
+            if n == 7:
+                expect(page.locator("#notice")).to_contain_text("Thông tin còn thiếu")
+            expect(page.locator("#notice")).to_contain_text("số bạn đã biết")
+            page.get_by_role("button", name="Tôi đã kiểm tra người nhận").dblclick(
+                delay=145
+            )
+        expect(page.get_by_role("button", name="Xác nhận chuyển tiền")).to_be_visible()
+        expect(page.get_by_role("button", name="Xác nhận chuyển tiền")).to_be_enabled()
+        assert (
+            w.sql(
+                f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND transfer_id='{app.wallet.active['id']}'"
+            )
+            == "0"
+        )
+        page.reload()
+        if n == 3:
+            expect(page.locator("#notice")).to_contain_text("Đã xác minh danh tính")
+        else:
+            title("Đã ghi nhận xác nhận cảnh báo")
+        click("Xác nhận chuyển tiền")
+        title("Đã chuyển tiền")
+        click("Giao dịch mới")
+    print(
+        "PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm"
+    )
+    for n in [4, 5, 6, 8]:
+        draft(n)
+        title(
+            {4: "Đang chờ xem xét", 5: "Giao dịch bị từ chối"}.get(
+                n, "Cần kiểm tra lại"
+            )
+        )
+        expect(page.get_by_role("button", name="Xác nhận chuyển tiền")).to_have_count(0)
+        if n == 6:
+            w.sql("""CREATE FUNCTION reject_decision() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'fixture persistence outage' USING ERRCODE='08006'; END $$;
+                CREATE TRIGGER persistence_outage BEFORE INSERT ON risk_decisions
+                FOR EACH ROW EXECUTE FUNCTION reject_decision()""")
+            try:
+                click("Đánh giá lại")
+                title("Cần kiểm tra trạng thái")
+            finally:
+                w.sql("DROP TRIGGER persistence_outage ON risk_decisions")
+            old = app.wallet.pending
+            assert old[0] == "reevaluate"
+            page.reload()
+            expect(page.locator("#error")).to_contain_text("đang được xử lý")
+            assert app.wallet.pending == old
+            time.sleep(31)
+            click("Kiểm tra trạng thái")
+            title("Cần kiểm tra lại")
+            assert app.wallet.pending is None
+            print(
+                "PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write"
+            )
+        if n != 5:
+            click("Hủy giao dịch")
+            title("Đã hủy giao dịch")
+        click("Giao dịch mới")
+    title("Tạo giao dịch")
+    assert (
+        w.sql(
+            f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND posting_type='PAYMENT'"
+        )
+        == "4"
+    )
+    assert not errors, errors
+    print(
+        "PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents"
+    )
+    page.close()
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Assertions required")
+    with (
+        sandbox() as wallet,
+        gateway(wallet.url, wallet.token()) as server,
+        sync_playwright() as pw,
+    ):
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with pw.chromium.launch(channel="chrome", headless=True) as chrome:
+                verify(wallet, server, chrome)
+        finally:
+            server.shutdown()

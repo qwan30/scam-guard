@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyển tiền · ScamGuard</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header><div><strong>ScamGuard</strong> <span>Ví mô phỏng</span></div></header>
+<main>
+<p class="eyebrow">CHUYỂN TIỀN</p>
+<section aria-labelledby="title">
+<h1 id="title" tabindex="-1">Đang kiểm tra trạng thái…</h1>
+<p role="alert" id="error"></p>
+<form id="draft" hidden>
+<p>Số dư khả dụng</p><strong class="money" id="balance"></strong>
+<label for="recipient">Người nhận mô phỏng</label>
+<select id="recipient" required></select>
+<label for="amount">Số tiền (VND)</label>
+<input id="amount" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" required aria-describedby="hint">
+<small id="hint">Nhập số nguyên, không dùng dấu phân cách.</small>
+<button>Kiểm tra giao dịch</button>
+</form>
+<div id="detail" hidden>
+<strong class="money" id="value"></strong><p id="payee"></p>
+<p id="notice"></p><p id="expiry"></p><p id="receipt"></p>
+<form id="proof" hidden>
+<label for="code">Mã xác minh từ dịch vụ mô phỏng</label>
+<input id="code" required autocomplete="off" maxlength="128">
+<button>Xác minh danh tính</button>
+</form>
+</div>
+<div id="actions"></div>
+<p role="status" id="progress"></p>
+</section>
+<footer>Chỉ dùng dữ liệu mô phỏng. Không có tiền thật được chuyển.</footer>
+</main>
+</body></html>

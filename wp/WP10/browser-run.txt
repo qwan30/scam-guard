@@ -1,0 +1,18 @@
+WP10 FR-04 WF-02 NFR-12 Chrome headless 375 x 812 vi-VN
+services/core/target/wallet-1.0.0.jar SHA256 5E33462DF543C820168D370414913120179346EF8F604153ECFAFAE14D791561
+services/protect/index.html SHA256 119CBBE349CB0B454DB5120A9ED059D34141894DDB516BCFC3E09A28F6B740CC
+services/protect/style.css SHA256 59357B8F3B46F9726D9649A4DCA60D70B117EAC895A42D76D63885FEAC48463A
+services/protect/app.js SHA256 24245D370E3AF0FD02D4E95588D6EE5F5E68EF468FBF7554CAA2511B6AF3394B
+services/protect/server.py SHA256 FA371245A89B9D72E054BF2C7E229EBB322461E8B76D52D888151CBCE600FC4B
+tests/wallet/demo_protect.py SHA256 C1BDC615B71B9AA508970B1D1DC022244DB38451DEDEE0FE07D1A311A5D991DD
+tests/wallet/run_protect.py SHA256 D876610931467E6D60B3DBB228234B88ADE4E3CF717447C447DE1B4AFCE582DB
+services/protect/test_server.py SHA256 48AA75A0200DBD59F9A8D76660329DD97FC6D79919F4F97A848C68F4F8E8D3E6
+python -m pytest -q services/protect/test_server.py
+2 passed
+python -u -X utf8 tests/wallet/run_protect.py
+Flyway validated postgres V40
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
