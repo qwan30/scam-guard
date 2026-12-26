@@ -26,7 +26,16 @@ from confluent_kafka.admin import (
 )
 from .check import launch
 from . import reconciliation_check
-from .runtime import relay, reader, publisher, consume, channel, repair, redeliver
+from .runtime import (
+    redrive,
+    relay,
+    reader,
+    publisher,
+    consume,
+    channel,
+    repair,
+    redeliver,
+)
 
 sys.path.insert(0, str(Path("tests/wallet").resolve()))
 from run import create, send, check, sandbox, T, PAYER  # noqa: E402
@@ -1215,6 +1224,8 @@ def verify(stack, w):
         "SELECT to_jsonb(o)-ARRAY['partition_key','aggregate_type','published_at','created_at'] FROM outbox o WHERE aggregate_id=%s AND event_type='account.ledger.changed.v1' AND aggregate_version=2",
         (PAYER,),
     ).fetchone()[0]
+    for stamp in ("occurred_at", "available_at"):
+        event[stamp] = event[stamp].replace("+00:00", "Z")
     producer.produce(
         event["event_type"], key=b"wrong", value=json.dumps(event).encode()
     )
@@ -1237,6 +1248,114 @@ def verify(stack, w):
     assert report(1)["errors"]["missing_inbox"] == 1
     print(
         "PASS wrong partition quarantined, gap repair and financial redelivery blocked pending owner review"
+    )
+    secret = secrets.token_hex(32)
+    w.sql(f"""CREATE ROLE data_owner LOGIN PASSWORD '{secret}';
+        GRANT USAGE ON SCHEMA stream TO data_owner;
+        GRANT EXECUTE ON FUNCTION stream.approve_redrive TO data_owner;
+        INSERT INTO stream.redrive_owners(login,tenant,team) VALUES('data_owner','{T}','data-engineering')""")
+    ref = viewer.execute("SELECT ref FROM stream.dlq").fetchone()[0]
+    cmd = uuid4()
+    with psycopg.connect(
+        env["RECONCILE_URL"], user="data_owner", password=secret, autocommit=True
+    ) as owner:
+
+        def approve(e, tenant=T):
+            return owner.execute(
+                "SELECT stream.approve_redrive(%s,'viewer',%s,%s,%s,%s)",
+                (tenant, ref, event["producer_source"], e, cmd),
+            ).fetchone()[0]
+
+        assert approve(uuid4(), uuid4()) == "FORBIDDEN"
+        assert approve(uuid4()) == "EVIDENCE_MISMATCH"
+        for _ in range(2):
+            assert approve(event["event_id"]) == "APPROVED"
+        assert approve(uuid4()) == "CONFLICT"
+
+    def confirm():
+        return viewer.execute("SELECT stream.confirm_redrive(%s)", (cmd,)).fetchone()[0]
+
+    assert confirm() == "PENDING"
+    w.sql("DELETE FROM stream.redrive_owners WHERE login='data_owner'")
+    try:
+        redrive(sender, producer, cmd)
+    except psycopg.errors.InsufficientPrivilege:
+        pass
+    else:
+        raise AssertionError("revoked owner")
+    w.sql(
+        f"INSERT INTO stream.redrive_owners(login,tenant,team) VALUES('data_owner','{T}','data-engineering')"
+    )
+    previous = cmd
+    with psycopg.connect(
+        env["RECONCILE_URL"], user="data_owner", password=secret, autocommit=True
+    ) as owner:
+        assert approve(event["event_id"]) == "CONFLICT"
+        cmd = uuid4()
+        assert approve(event["event_id"]) == "APPROVED"
+    assert (
+        w.sql(
+            f"SELECT count(*) FROM stream.redrives WHERE id='{previous}' AND superseded_at IS NOT NULL AND dispatched_at IS NULL"
+        )
+        == "1"
+    )
+    print(
+        "PASS revoked owner regrant requires new approval and preserves previous decision"
+    )
+    with sender.transaction():
+        assert redrive(sender, producer, cmd) == 1
+        raise psycopg.Rollback()
+    assert redrive(sender, producer, cmd) == 1
+    assert redrive(sender, producer, cmd) == 0
+    assert confirm() == "PENDING"
+    c = reader(configs["viewer"], topics)
+    try:
+        for _ in range(2):
+            assert consume(viewer, c)
+    finally:
+        c.close()
+    assert confirm() == confirm() == "CONFIRMED"
+    assert viewer.execute(
+        "SELECT count(*) FROM stream.dlq WHERE resolved_at IS NOT NULL"
+    ).fetchone() == (1,)
+    assert redeliver(sender, producer) == 0
+    assert report(0)["live"] == {"expected": 9, "observed": 9}
+    print(
+        "PASS scoped owner approval, wrong tenant and identity denied, owner scope withdrawal, rollback, duplicate Kafka delivery and exact inbox confirmation"
+    )
+    event = sender.execute(
+        "SELECT to_jsonb(o)-ARRAY['partition_key','aggregate_type','published_at','created_at'] FROM outbox o WHERE event_type='payments.posted.v1' LIMIT 1"
+    ).fetchone()[0]
+    for stamp in ("occurred_at", "available_at"):
+        event[stamp] = event[stamp].replace("+00:00", "Z")
+    payment_where = f"tenant='{T}' AND scope='live' AND consumer_name='projection' AND event_id='{event['event_id']}'"
+    w.sql(f"DELETE FROM stream.inbox WHERE {payment_where}")
+    producer.produce(
+        event["event_type"], key=b"wrong", value=json.dumps(event).encode()
+    )
+    assert producer.flush(15) == 0
+    c = reader(configs["viewer"], topics)
+    try:
+        assert consume(viewer, c)
+        ref = viewer.execute(
+            "SELECT ref FROM stream.dlq WHERE resolved_at IS NULL"
+        ).fetchone()[0]
+        cmd = uuid4()
+        with psycopg.connect(
+            env["RECONCILE_URL"], user="data_owner", password=secret, autocommit=True
+        ) as owner:
+            assert approve(event["event_id"]) == "APPROVED"
+        assert redrive(sender, producer, cmd) == 1
+        assert consume(viewer, c)
+    finally:
+        c.close()
+    w.sql(f"UPDATE stream.inbox SET delta=1 WHERE {payment_where}")
+    assert confirm() == "PENDING"
+    w.sql(f"UPDATE stream.inbox SET delta=NULL WHERE {payment_where}")
+    assert confirm() == "CONFIRMED"
+    assert report(0)["live"] == {"expected": 9, "observed": 9}
+    print(
+        "PASS payment quarantine remains open on unexpected movement until exact confirmation"
     )
     foreign = "00000000-0000-4000-8000-000000000002"
     assert int(w.sql(f"SELECT count(*) FROM outbox WHERE tenant_id='{foreign}'")) > 0

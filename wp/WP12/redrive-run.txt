@@ -1,0 +1,42 @@
+WP03 / WP12 FR-45 NFR-19 scoped DLQ redrive
+services/core/target/wallet-1.0.0.jar SHA256 86E86ADADB8B563ECD77A50E9B393FE19208F084A3234EC8081D98C7776C9B0E
+pipeline/stream/install.sql SHA256 0C7DAFB40E450F1A752AEE4E3ABCA0D318B343FBE4C470A58E87D8F588482C39
+pipeline/stream/security.sql SHA256 003E3211F4E3305B11660AE6B485D25D39E4EBDBC303B870467F20B0AFA6FA39
+pipeline/stream/core_check.py SHA256 1D3487E6D9CB3D4EB41D3ED62CFC2E2682430C2A678100D1C8E03735809BD649
+pipeline/stream/runtime.py SHA256 729077E4D755DF7840A2EF69A4CD532E567B5E7EBF3A8DAF1C65B3FE9496EFC9
+pipeline/stream/__main__.py SHA256 391BC79777ADFADD3E55F176E5D845D3370DD663E9B4C04059C708D1C5F174EB
+pipeline/test_stream_recovery.py SHA256 5D40018A53A5B801F79C5AA84DBCBB5E1010E282F033F7FC3EF9E1CEE8ED0477
+pipeline/stream/check.py SHA256 162D8898C58243D0337EF198C1DDCF85FDACDACF64DDF8700C2F91BB4C53D0F9
+python -m pytest -q pipeline/test_stream_recovery.py pipeline/test_provider.py pipeline/test_reconcile.py
+17 passed
+python -u -X utf8 -m pipeline.stream.check
+PASS relay rollback after ack, pre-checkpoint interruption, restart, duplicate, ambiguous JSON quarantine, replay cutoff, gap park/backfill, redacted DLQ, replay denial and isolated projection
+python -u -X utf8 -m pipeline.stream.core_check
+Flyway validated postgres V40
+PASS make reconcile live and Core {'accounts': 10, 'cutoff': '2026-12-26T10:53:19.445958+00:00', 'errors': {'balances': 0, 'extra_changes': 0, 'extra_events': 0, 'extra_inbox': 0, 'journals': 0, 'missing_changes': 0, 'missing_events': 0, 'missing_inbox': 0, 'payments': 0, 'projection_mismatch': 0, 'unpublished': 0}, 'live': {'expected': 6, 'observed': 6}, 'payments': 1, 'postings': 2, 'scope': 'core_and_live_projection', 'snapshot': '876:876:', 'tenant_id': '00000000-0000-4000-8000-000000000001', 'totals': [{'credit': 10005000, 'currency': 'VND', 'debit': 10005000, 'entries': 4}]}
+PASS fresh CLI recovers original observation and rejects changed signed statement
+PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict
+PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost
+PASS assigned investigation, exact evidence and digest, distinct approval, revoked replay, UNKNOWN remains unclosed, four audited events and no repost
+PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost
+PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events
+PASS stale observer snapshot and superseded provider proof denied across independent connections
+PASS escalation and settlement replay, stale watermark, wrong reference, UNKNOWN and missing approval denied, fresh balanced proof closes without repost
+PASS fresh balance closure, stale evidence and missing repair denied, idempotent terminal event
+PASS approved missing and corrupt balance rebuild, stale approval rejection, rollback, replay, exact reconciliation without repost
+PASS assigned recipient proposal and assigned payer approval denied through Core HTTP
+PASS changed recipient ownership blocks reversal to successor wallet
+PASS payer denied despite operator grants, separate staff execution and reassigned login receipt isolation
+PASS rejected payer observation remains escalated after independent staff compensation
+PASS separately approved confirmation closes only after original dispute, single compensation
+PASS recovery across login rotation, reference and key conflicts, fresh compensation closure
+PASS explicit operator compensation after approved signed failure, UNKNOWN denied, rollback, replay and revoked grant, exact reversal and live parity
+PASS reconciliation outbox to Kafka and both consumer inboxes 104 ('audit', 'intelligence-worker')
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS live recovery and quarantine serialize in both directions across independent connections
+PASS same-ID live recovery of missing wallet history and posted events, duplicate delivery, unchanged publication times and zero discrepancy
+PASS wrong partition quarantined, gap repair and financial redelivery blocked pending owner review
+PASS revoked owner regrant requires new approval and preserves previous decision
+PASS scoped owner approval, wrong tenant and identity denied, owner scope withdrawal, rollback, duplicate Kafka delivery and exact inbox confirmation
+PASS payment quarantine remains open on unexpected movement until exact confirmation
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 9 ['account.ledger.changed.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']

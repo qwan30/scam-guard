@@ -129,3 +129,10 @@ FR-45 and NFR-19 remain in progress. The [recovery drill](redelivery-run.txt) re
 
 Review found ignored topic filters, possible unapproved quarantine replay and a race with concurrent quarantine insertion. The command rejects unsupported arguments before connecting. A shared tenant transaction lock serializes recovery and quarantine. See the [operator procedure](../../pipeline/stream/README.md#recover-missing-financial-events). Owner-approved DLQ release and broader recovery remain open.
 Independent SQL and Python re-review passed. The evidence reviewer verified eight file hashes, Flyway V40 and 25 PASS lines from both integration logs. The 12 unit tests were run separately.
+
+## Financial DLQ redrive — FR-45 and NFR-19
+
+A dedicated owner login approves the published envelope against the captured hash. The relay rechecks the grant and sends the canonical outbox event. The original projection worker verifies the inbox before resolving the quarantine. The [integration run](redrive-run.txt) exercised both financial topics and reconciled nine expected financial events after recovery. The earlier missing-event drill remains the historical pre-approval result.
+
+Independent review found that an obsolete grant could strand an undispatched approval and that payment projection fields were insufficiently checked. A fresh grant now requires a new command UUID. Supersession preserves the old record. Payment confirmation rejects non-null movement or posting fields. SQL and Python re-review passed. The [runbook](../../pipeline/stream/README.md#owner-approved-financial-redrive) documents remaining limitations including committed dispatch without subsequent consumption. Broader incident recovery and release gates remain open.
+The independent reviewer matched eight file hashes, Flyway validation and 28 PASS lines against both integration logs. The 17 pytest cases ran separately.

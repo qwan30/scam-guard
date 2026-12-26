@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import time
+from uuid import UUID
 
 import psycopg
 
@@ -15,17 +16,24 @@ from .runtime import (
     relay,
     repair,
     redeliver,
+    redrive,
 )
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "mode", choices=["install", "relay", "consume", "repair", "redeliver"]
+        "mode",
+        choices=["install", "relay", "consume", "repair", "redeliver", "redrive"],
     )
     parser.add_argument("--scope", default="live")
     parser.add_argument("--topic", action="append", choices=TOPICS)
+    parser.add_argument("--approval", type=UUID)
     args = parser.parse_args()
+    if (args.mode == "redrive") != bool(args.approval):
+        parser.error("--approval is required exclusively for redrive")
+    if args.mode == "redrive" and (args.topic or args.scope != "live"):
+        parser.error("redrive requires live scope and does not accept --topic")
     if args.mode == "redeliver" and (args.topic or args.scope != "live"):
         parser.error("redeliver requires live scope and does not accept --topic")
     with psycopg.connect(os.environ["STREAM_DSN"], autocommit=True) as db:
@@ -47,6 +55,13 @@ def main():
         broker = json.loads(os.getenv("STREAM_KAFKA_AUTH", "{}")) | {
             "bootstrap.servers": os.environ["STREAM_KAFKA"]
         }
+        if args.mode == "redrive":
+            print(
+                json.dumps(
+                    {"acknowledged": redrive(db, publisher(broker), args.approval)}
+                )
+            )
+            return
         if args.mode == "redeliver":
             print(json.dumps({"acknowledged": redeliver(db, publisher(broker))}))
             return

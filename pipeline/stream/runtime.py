@@ -191,12 +191,19 @@ def consume(db, c, scope=LIVE, name="projection", timeout=15):
         raise ConnectionError(str(msg.error()))
     with db.transaction():
         tenant = allowed(db, scope)
+        body_hash = None
         try:
             with db.transaction():
                 e = json.loads(
                     (msg.value() or b"").decode("utf-8"),
                     object_pairs_hook=unique_fields,
                 )
+                if (
+                    isinstance(e, dict)
+                    and e.get("event_type") == msg.topic()
+                    and scope == LIVE
+                ):
+                    body_hash = event_hash(e)
                 validate(e, msg.key())
                 if channel(e["event_type"], scope) != msg.topic() or (
                     tenant and str(tenant) != e["tenant_id"]
@@ -214,8 +221,8 @@ def consume(db, c, scope=LIVE, name="projection", timeout=15):
                 f"{msg.topic()}:{msg.partition()}:{msg.offset()}".encode()
             ).hexdigest()
             db.execute(
-                "INSERT INTO stream.dlq(scope,consumer_name,ref,reason) VALUES(%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-                (scope, name, ref, type(exc).__name__),
+                "INSERT INTO stream.dlq(scope,consumer_name,ref,reason,body_hash) VALUES(%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                (scope, name, ref, type(exc).__name__, body_hash),
             )
     committed = c.commit(message=msg, asynchronous=False)
     if not committed or any(part.error for part in committed):
@@ -268,3 +275,33 @@ def redeliver(db, producer, limit=128):
         if producer.flush(15) or errors:
             raise ConnectionError("recovery delivery not confirmed")
         return len(rows)
+
+
+def event_hash(event):
+    return hashlib.sha256(
+        json.dumps(event, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def redrive(db, producer, approval):
+    with db.transaction():
+        db.execute("SET LOCAL TIME ZONE 'UTC'")
+        row = db.execute(
+            "SELECT * FROM stream.claim_redrive(%s)", (approval,)
+        ).fetchone()
+        if not row:
+            return 0
+        event, key, pin = row
+        payload = wire(event, key)
+        if event_hash(event) != pin:
+            raise ValueError("quarantined envelope differs from published event")
+        errors = []
+        producer.produce(
+            event["event_type"],
+            value=payload,
+            key=key,
+            on_delivery=lambda err, msg: errors.append(err) if err else None,
+        )
+        if producer.flush(15) or errors:
+            raise ConnectionError("redrive delivery not confirmed")
+        return 1

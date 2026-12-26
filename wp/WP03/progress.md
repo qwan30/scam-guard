@@ -81,3 +81,7 @@ print(snapshot,digest(snapshot/"manifest.json"))
 ## Financial projection recovery
 
 The [WP12 recovery drill](../WP12/redelivery-run.txt) exercises live same-ID delivery after lost history, duplicate sends and quarantine exclusion. The live relay selects missing published financial events. The projection consumer retains responsibility for inbox writes. Isolated replay cannot repair the live inbox. See the [procedure and limitations](../../pipeline/stream/README.md#recover-missing-financial-events).
+
+## Scoped live quarantine release
+
+The [financial redrive drill](../WP12/redrive-run.txt) exercises approved Kafka delivery with the original event identity, rollback before dispatch commit, consumer deduplication and confirmation. The [operator procedure](../../pipeline/stream/README.md#owner-approved-financial-redrive) covers the two live financial topics. Malformed or unidentified records remain quarantined.

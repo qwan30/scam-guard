@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS stream.replays (
 
 ALTER TABLE stream.dlq ADD COLUMN IF NOT EXISTS tenant_at_capture uuid;
 
+ALTER TABLE stream.dlq ADD COLUMN IF NOT EXISTS body_hash text;
+ALTER TABLE stream.dlq ADD COLUMN IF NOT EXISTS resolved_at timestamptz;
+REVOKE INSERT ON stream.dlq FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION stream.recovery_clear(t uuid) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
@@ -35,7 +39,7 @@ BEGIN
     END IF;
     PERFORM pg_advisory_xact_lock(hashtextextended('stream-recovery/'||t::text,0));
     RETURN NOT EXISTS (SELECT FROM stream.dlq
-        WHERE scope='live' AND consumer_name='projection'
+        WHERE scope='live' AND consumer_name='projection' AND resolved_at IS NULL
           AND (tenant_at_capture IS NULL OR tenant_at_capture=t));
 END $$;
 REVOKE ALL ON FUNCTION stream.recovery_clear(uuid) FROM PUBLIC;
