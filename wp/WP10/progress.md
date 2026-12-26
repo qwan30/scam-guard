@@ -26,3 +26,18 @@ Independent gateway, Python and JavaScript re-reviews passed. Evidence review ma
 
 [Chrome and Core drill](../WP10/review-run.txt) uses separate assigned analyst and reviewer sessions via the case API. The payer refreshes and reloads after denial or release. Release still requires explicit confirmation. The gateway remembers a previously observed hold only for explanatory text during the active session. Core controls every available action. Staff roles are provisioned by the fixture. Reports, appeals and notifications remain open.
 Independent Python, JavaScript and integration reviews passed for this drill. Evidence review matched 11 hashes and seven PASS lines. Two gateway unit tests also passed separately.
+
+## Payment inbox (FR-40, G20, V41)
+
+The [notification drill](notifications-run.txt) runs against an isolated PostgreSQL database. Run the build above, then run `python tests/wallet/run_notifications.py` and `python tests/wallet/run_protect.py`. The latter checks in-app reads before delivery. The demo has no background dispatcher.
+
+Payment transitions to HELD, ALLOW_READY, POSTED, DENIED, EXPIRED and CANCELLED enqueue in the payment transaction. The owner can read pending and failed notifications. Acknowledgment changes the version and timestamp independently of delivery. A signed cursor scopes each page to the consumer and tenant. The UI maps allowlisted template keys to fixed Vietnamese copy. It does not render evidence or external links.
+
+For a sandbox worker provision a dedicated login named `sg_notify_<tenant UUID>` with only membership in `sentinel_notification`. Supply its PostgreSQL connection string through `NOTIFICATION_DSN` and run `python -m pipeline.notifications --tenant <tenant UUID> --batch 100` for each batch. A nonzero exit means the invocation failed. An exit of zero reports processed rows including recorded delivery failures. Inspect delivery status and attempt count in the tenant's operational database. Run subsequent batches for remaining and due retries.
+
+The sandbox uses a local in-app receipt so delivery, audit and outbox writes commit together. Workers skip locked rows. A failed delivery retries after 30 then 60 seconds with a maximum of three attempts and a 24-hour deadline. These are sandbox choices to bound retry traffic. No automatic scheduler, external delivery provider or incident and appeal templates are included.
+
+Review found malformed notification IDs could disconnect the gateway and late inbox responses could interrupt amount entry. Validation now rejects invalid IDs before Core access. The live region announces results without moving focus. Independent Python and JavaScript re-reviews passed, as did review of the Java, SQL and worker integration.
+
+The final regression uses V42. The browser fixture reuses one eligible reviewer distinct from the analyst so workload routing cannot assign the second proposal to a different reviewer. The gateway consumes the size-limited request body before rejecting a missing origin to avoid a socket reset observed on Windows. The wallet SQL regression checks the exact event counts for posting, both account updates and notification enqueue.
+Independent V42 evidence review matched 17 SHA-256 hashes and 20 log lines. The gateway tests passed separately (eight cases).

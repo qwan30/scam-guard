@@ -69,6 +69,12 @@ class WalletController {
         return response(request, reads.profile(actor));
     }
 
+    @GetMapping("/me/notifications")
+    ResponseEntity<ObjectNode> notifications(@AuthenticationPrincipal Actor actor, HttpServletRequest request)
+            throws IOException {
+        return wallet(actor, "notifications", request);
+    }
+
     @GetMapping("/wallet/{collection:accounts|transactions}")
     ResponseEntity<ObjectNode> wallet(@AuthenticationPrincipal Actor actor, @PathVariable String collection,
                                       HttpServletRequest request) throws IOException {

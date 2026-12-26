@@ -42,6 +42,12 @@ final class WalletReads {
             order by e.created_at desc,e.id desc limit ?
             """;
 
+    private static final String NOTIFICATIONS = """
+            select * from wallet_notifications
+            where tenant_id=? and owner=? and (created_at,id) < (?,?)
+            order by created_at desc,id desc limit ?
+            """;
+
     private final WalletTx tx;
     private final JdbcTemplate db;
     private final ObjectMapper json;
@@ -64,13 +70,22 @@ final class WalletReads {
 
     Reply list(Actor actor, String collection, String cursor, int limit) {
         return tx.read(actor, () -> {
-            boolean accounts = collection.equals("accounts");
+            String query = switch (collection) {
+                case "accounts" -> ACCOUNTS;
+                case "transactions" -> TRANSACTIONS;
+                case "notifications" -> NOTIFICATIONS;
+                default -> throw new IllegalArgumentException();
+            };
             String scope = "cursor/" + actor.tenant() + "/" + actor.user() + "/" + collection + "/";
             var asOf = db.queryForObject("select clock_timestamp()", Timestamp.class);
             var before = cursor == null ? new Position(asOf, new UUID(-1, -1)) : decode(scope, cursor);
-            var rows = db.query(accounts ? ACCOUNTS : TRANSACTIONS, (row, index) ->
+            var rows = db.query(query, (row, index) ->
                             new Item(new Position(row.getTimestamp("created_at"), row.getObject("id", UUID.class)),
-                                    accounts ? account(row) : transaction(row)),
+                                    switch (collection) {
+                                        case "accounts" -> account(row);
+                                        case "notifications" -> notification(row);
+                                        default -> transaction(row);
+                                    }),
                     actor.tenant(), actor.user(), before.created(), before.id(), limit + 1);
             var page = json.createObjectNode().put("as_of", asOf.toInstant().toString());
             var items = page.putArray("items");
@@ -78,8 +93,18 @@ final class WalletReads {
             boolean more = rows.size() > limit;
             page.put("has_more", more);
             page.put("next_cursor", more ? encode(scope, rows.get(limit - 1).position()) : null);
+            tx.checkTime();
             return representation(page);
         });
+    }
+
+    ObjectNode notification(ResultSet row) throws SQLException {
+        var item = json.createObjectNode().put("id", row.getString("id"))
+                .put("version", row.getLong("version")).put("status", row.getString("status"))
+                .put("template_key", row.getString("template_key"));
+        var ack = row.getTimestamp("acknowledged_at");
+        if (ack != null) item.put("acknowledged_at", ack.toInstant().toString());
+        return item;
     }
 
     private ObjectNode account(ResultSet row) throws SQLException {

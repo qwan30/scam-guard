@@ -98,7 +98,7 @@ async function post(url,body){
 async function run(action,fields={}){
   if(busy) return;
   busy=true;
-  document.querySelectorAll("button").forEach(b=>b.disabled=true);
+  document.querySelectorAll("section[aria-labelledby=title] button").forEach(b=>b.disabled=true);
   el("progress").textContent="Đang kiểm tra…";
   try{
     const code=location.hash.slice(1);
@@ -112,7 +112,7 @@ async function run(action,fields={}){
   }finally{
     busy=false;
     el("progress").textContent="";
-    document.querySelectorAll("button").forEach(b=>b.disabled=Boolean(b.dataset.waiting));
+    document.querySelectorAll("section[aria-labelledby=title] button").forEach(b=>b.disabled=Boolean(b.dataset.waiting));
   }
 }
 document.addEventListener("keydown",e=>{
@@ -129,3 +129,55 @@ el("proof").onsubmit=e=>{
   run("step-up",{proof});
 };
 run("open");
+
+const templates=new Map([
+  ["TRANSFER_HELD","Giao dịch đã được đưa vào hàng chờ xem xét."],
+  ["TRANSFER_READY","Giao dịch đã đến bước xác nhận."],
+  ["TRANSFER_DENIED","Một giao dịch đã bị từ chối."],
+  ["TRANSFER_POSTED","Một giao dịch đã được ghi sổ."],
+  ["TRANSFER_EXPIRED","Một giao dịch đã hết hạn."],
+  ["TRANSFER_CANCELLED","Một giao dịch đã bị hủy."]
+]);
+const delivery=new Map([["DELIVERED","Đã gửi"],["PENDING","Chờ gửi"],["FAILED","Gửi chưa thành công"]]);
+let loading=false;
+async function inbox(cursor="",item=null){
+  if(loading) return;
+  loading=true;
+  const status=el("inbox-status");
+  status.textContent="Đang tải thông báo…";
+  el("messages").replaceChildren();
+  el("older").hidden=true;
+  el("latest").disabled=true;
+  try{
+    const command=item?{action:"ack",notification:item.id,version:item.version}:{action:"notifications"};
+    const page=await post("/wallet",{...command,cursor});
+    if(page.error) throw Error();
+    for(const message of page.items){
+      const row=document.createElement("li");
+      row.textContent=templates.get(message.template_key) || "Có cập nhật mới trong ví.";
+      const detail=document.createElement("small");
+      detail.textContent=delivery.get(message.status) || "Chưa rõ trạng thái gửi";
+      row.append(detail);
+      if(message.acknowledged_at){
+        detail.textContent+=" · Đã đọc lúc "+time(message.acknowledged_at);
+      }else{
+        const ack=document.createElement("button");
+        ack.type="button";
+        ack.className="secondary";
+        ack.textContent="Đánh dấu đã đọc";
+        ack.onclick=()=>inbox(cursor,message);
+        row.append(ack);
+      }
+      el("messages").append(row);
+    }
+    el("older").hidden=!page.has_more;
+    el("older").onclick=()=>inbox(page.next_cursor);
+    status.textContent=page.items.length?"Hiển thị "+page.items.length+" thông báo.":"Chưa có thông báo.";
+  }catch{
+    status.textContent="Chưa cập nhật được hộp thư. Hãy xem lại thông báo mới nhất.";
+  }finally{
+    loading=false;
+    el("latest").disabled=false;
+  }
+}
+el("latest").onclick=()=>inbox();

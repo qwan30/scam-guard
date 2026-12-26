@@ -7,7 +7,7 @@ import secrets
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4, uuid5
 
 import requests
 
@@ -63,7 +63,31 @@ class Wallet:
         response.raise_for_status()
         return response
 
+    def notifications(self, data):
+        route = "/me/notifications"
+        cursor = data.get("cursor", "")
+        if not isinstance(cursor, str) or not re.fullmatch(
+            r"[A-Za-z0-9_-]{0,128}", cursor
+        ):
+            raise ValueError()
+        if data["action"] == "ack":
+            if not isinstance(data.get("notification"), str):
+                raise ValueError()
+            item = UUID(data["notification"])
+            version = data["version"]
+            if type(version) is not int or not 1 <= version <= 9007199254740991:
+                raise ValueError()
+            command = (str(uuid5(item, f"ack/{version}")), f'"{version}"', None)
+            response = self.core(f"{route}/{item}/ack", command)
+            if response.status_code != 200:
+                return {"error": response.json()["error_code"]}
+        page = self.core(route + "?limit=5" + ("&cursor=" + cursor if cursor else ""))
+        page.raise_for_status()
+        return page.json()
+
     def perform(self, action, data):
+        if action in ("notifications", "ack"):
+            return self.notifications(data)
         if action == "open" and not self.active and not self.pending:
             accounts = self.core("/wallet/accounts")
             accounts.raise_for_status()
@@ -236,16 +260,18 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, (ROOT / file).read_bytes(), media)
 
     def do_POST(self):
-        if (
-            self.headers.get("Origin") != self.server.origin
-            or self.headers.get("Content-Type") != "application/json"
-        ):
-            return self.reply(403, {})
+        self.connection.settimeout(5)
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= 2048:
                 return self.reply(400, {})
-            data = json.loads(self.rfile.read(size))
+            raw = self.rfile.read(size)
+            if (
+                self.headers.get("Origin") != self.server.origin
+                or self.headers.get("Content-Type") != "application/json"
+            ):
+                return self.reply(403, {})
+            data = json.loads(raw)
             if not isinstance(data, dict):
                 return self.reply(400, {})
             with self.server.wallet.lock:

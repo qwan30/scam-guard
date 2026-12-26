@@ -43,3 +43,12 @@ def test_stored_create_error_reads_original_without_repeat(status, code, state):
         "/transfers/" + target,
         "/transfers/" + target,
     ]
+
+
+@pytest.mark.parametrize("value", [123, True, None, {}, [], "bad-id"])
+def test_invalid_notification_id_never_calls_core(value):
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    wallet.core = Mock()
+    with pytest.raises(ValueError):
+        wallet.perform("ack", {"action": "ack", "notification": value, "version": 1})
+    wallet.core.assert_not_called()

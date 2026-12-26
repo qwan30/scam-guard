@@ -24,3 +24,8 @@ footer{margin:1rem .5rem;text-align:center}
 #error{color:#8d281b}
 #notice:not(:empty){padding:.9rem;background:#fff4d7;color:#603e07;border-radius:.6rem}
 #receipt{font-variant-numeric:tabular-nums}
+
+#inbox{margin-top:1.25rem}
+#inbox h2{margin:0;font-size:1.25rem}
+#messages{list-style:none;margin:0;padding:0}
+#messages li{margin-top:1rem;padding-top:1rem;border-top:1px solid #ccded9}

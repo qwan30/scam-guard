@@ -140,3 +140,7 @@ The independent reviewer matched eight file hashes, Flyway validation and 28 PAS
 ## Missing inbox after dispatch — FR-45 and NFR-19
 
 The [offset drill](offset-run.txt) commits Kafka offsets without storing two copies locally, then obtains a new owner approval linked to the prior dispatch. The old approval cannot dispatch or confirm. The new one remains idempotent. A present inbox blocks another approval. Independent review caught insufficient partition error checking. The revised drill verifies each commit and reads the stored next offset with a fresh consumer before consuming. SQL, Python and evidence re-review passed with five hashes and 28 integration PASS lines verified. Offset loss and owner rotation were tested separately. See the [procedure](../../pipeline/stream/README.md#missing-inbox-after-committed-dispatch).
+
+## Compensation operator key (V42)
+
+The clean-install invariant check found that the V39 operator primary key started with login. V42 installs a unique login index before replacing the primary key with (tenant_id, login). The index preserves exclusive assignment of a database login across tenants, including concurrent provisioning. Existing tenant and user references and authorization checks remain unchanged. [Database regression evidence](../WP10/notifications-run.txt) covers clean install, upgrade and restore. The V42 drill does not repeat the full compensation exercise.

@@ -18,11 +18,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cases"))
 from run_cases import analyst, check, uid  # noqa: E402
 
 
-def decide(w, intent, disposition):
+def provision_staff(w):
     author, token = analyst(w)
     reviewer, peer = analyst(w)
     w.sql(f"""insert into role_grants(tenant_id,id,user_id,role,scope,granted_at)
               values('{T}',gen_random_uuid(),'{reviewer}','REVIEWER','CASE_QUEUE',now())""")
+    return author, token, peer
+
+
+def decide(w, intent, disposition, staff):
+    author, token, peer = staff
     cid = w.sql(
         f"select case_id from review_requests where tenant_id='{T}' and intent_id='{intent}'"
     )
@@ -99,6 +104,18 @@ def verify(w, app, browser):
         == 403
     )
     print("PASS loopback session, one-time bootstrap and missing origin rejection")
+
+    def while_typing(route):
+        response = route.fetch()
+        page.locator("#amount").fill("500")
+        route.fulfill(response=response)
+
+    page.route("**/wallet", while_typing, times=1)
+    click("Xem thông báo mới nhất")
+    expect(page.locator("#inbox-status")).to_have_text("Chưa có thông báo.")
+    page.keyboard.type("00")
+    expect(page.locator("#amount")).to_have_value("50000")
+    print("PASS delayed inbox response preserves amount input focus and digits")
     draft(1)
     title("Xác nhận chuyển tiền")
 
@@ -206,6 +223,7 @@ def verify(w, app, browser):
     print(
         "PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents"
     )
+    staff = provision_staff(w)
     for outcome in ("DENY", "RELEASE"):
         draft(4)
         title("Đang chờ xem xét")
@@ -216,7 +234,7 @@ def verify(w, app, browser):
                 f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND transfer_id='{intent}'"
             )
 
-        decide(w, intent, outcome)
+        decide(w, intent, outcome, staff)
         assert payments() == "0"
         click("Cập nhật trạng thái")
         expected = (
@@ -244,6 +262,31 @@ def verify(w, app, browser):
             f"PASS HELD {outcome} via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release"
         )
     assert not errors, errors
+    click("Xem thông báo mới nhất")
+    rows = page.locator("#messages li")
+    expect(rows).to_have_count(5)
+    expect(rows.first).to_contain_text("đã được ghi sổ")
+    first = w.sql(
+        f"select id from customer_notifications where tenant_id='{T}' order by created_at desc,id desc limit 1"
+    )
+    rows.first.get_by_role("button", name="Đánh dấu đã đọc").click()
+    expect(rows.first).to_contain_text("Đã đọc lúc")
+    assert (
+        w.sql(
+            f"select delivery_status from customer_notifications where id='{first}' and acknowledged_at is not null"
+        )
+        == "PENDING"
+    )
+    click("Xem thông báo cũ hơn")
+    expect(page.locator("#messages li").first).not_to_contain_text("Đã đọc lúc")
+    page.reload()
+    title("Đã chuyển tiền")
+    click("Xem thông báo mới nhất")
+    expect(rows.first).to_contain_text("Đã đọc lúc")
+    assert payments() == "1" and not errors
+    print(
+        "PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting"
+    )
     page.close()
 
 

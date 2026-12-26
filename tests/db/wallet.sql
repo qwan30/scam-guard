@@ -119,6 +119,10 @@ BEGIN
     ASSERT (SELECT materialized_balance_minor=58 FROM account_balance_snapshots WHERE account_id=debit);
     ASSERT (SELECT materialized_balance_minor=42 FROM account_balance_snapshots WHERE account_id=credit);
     RESET ROLE;
-    ASSERT (SELECT count(*)=3 FROM outbox WHERE tenant_id=t AND correlation_id=transfer);
+    ASSERT (SELECT count(*)=4
+        AND count(*) FILTER (WHERE event_type='payments.posted.v1')=1
+        AND count(*) FILTER (WHERE event_type='account.ledger.changed.v1')=2
+        AND count(*) FILTER (WHERE event_type='notifications.requested.v1')=1
+        FROM outbox WHERE tenant_id=t AND correlation_id=transfer);
 END $$;
 ROLLBACK;
