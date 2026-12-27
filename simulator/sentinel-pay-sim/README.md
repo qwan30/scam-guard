@@ -9,7 +9,7 @@ python -m pip install -r requirements.txt
 python generate.py --profile benchmark --seed 42 --output build/benchmark --font C:/Windows/Fonts/arial.ttf
 ```
 
-Mount only `runtime/` for ingestion. Keep the root inaccessible to model and analyst accounts. The operator must enforce this via mount and ACL configuration. The generator separates directories but cannot grant or attest infrastructure isolation. The evidence service alone consumes `evidence/` under its own consent checks. The evaluator alone uses `offline/` for the oracle, challenge scripts, generation settings and checksums. Do not expose future partitions to training. A runtime file contains synthetic history across all 90 days and requires time and availability filtering before use.
+Mount only `runtime/` for ingestion. Keep the root inaccessible to model and analyst accounts. The operator must enforce this via mount and ACL configuration. The generator separates directories but cannot grant or attest infrastructure isolation. The evidence service alone consumes `evidence/` under its own consent checks. The evaluator alone uses `offline/` for the oracle, challenge scripts, generation settings and checksums. Do not expose future partitions to training. A runtime file contains the entire synthetic timeline and requires time and availability filtering before use.
 
 ## Data card
 
@@ -22,6 +22,8 @@ Missingness is sampled before outcome assignment. A few scripted evidence challe
 ## Development training export
 
 Use `--maturity-gaps` with the dev profile only. This inserts 30 idle days before each new split so every confirmed label in a preceding split has matured before the next evaluation. It changes recency features and calendar coverage. Do not substitute it for the 90-day benchmark. Only mount the resulting development directory for fitting. It includes 16,000 pre-final attempts and their minimal outcomes. The generator seed stays in offline metadata. The reproducible dev world cannot serve as a blinded final test.
+
+For a separate million-attempt development world, use `--profile development-1m`. This automatically inserts the same idle periods and exports 600,000 training, 100,000 validation and 100,000 calibration attempts under `development-gaps-1m-v1`. The remaining 200,000 attempts are absent from this export. Use the [development audit and pinned example](../../wp/validation/data.md) to check eligibility. Keep the small development trainer's profile and size checks intact unless it explicitly supports the larger cohort.
 
 ## Paced lab playback
 

@@ -12,6 +12,7 @@ START = datetime(2025, 1, 1)
 DAY = 86400
 PROFILES = {
     "dev": (20000, 1000),
+    "development-1m": (1000000, 50000),
     "benchmark": (1000000, 50000),
     "stress": (5000000, 50000),
 }
@@ -275,7 +276,11 @@ def generate(root, args):
                 out,
                 tenant_id=tenant,
                 generator=digest(Path(__file__)),
-                profile="development-gaps-v1",
+                profile=(
+                    "development-gaps-1m-v1"
+                    if args.profile == "development-1m"
+                    else "development-gaps-v1"
+                ),
                 cutoff=stamp(162 * DAY),
                 sha256={
                     f: digest(development / f)
@@ -320,7 +325,9 @@ def main():
         or args.merchants < 1
     ):
         parser.error("invalid probability or merchant count")
-    if args.maturity_gaps and args.profile != "dev":
+    if args.profile == "development-1m":
+        args.maturity_gaps = True
+    elif args.maturity_gaps and args.profile != "dev":
         parser.error("maturity gaps require the development profile")
     if args.output.exists():
         parser.error("output already exists")
