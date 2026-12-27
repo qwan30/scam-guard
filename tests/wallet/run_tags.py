@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 import psycopg
 from psycopg.conninfo import make_conninfo
 
+from sandbox import CORE
 from run import check, check_journal, control, create, path, problem, send
 from run_protect import decide
 from run_reports import (
@@ -107,6 +108,20 @@ def reviewed_warning(w, author, token, reviewer):
     return current, dict(control(current), completion_ids=[ack["completion_id"]])
 
 
+def action(w, token, *args, expected="OK"):
+    result = subprocess.run(
+        ["java", "-jar", CORE / "target/wallet-1.0.0.jar", "report-action", *args],
+        input=token,
+        text=True,
+        capture_output=True,
+        env=w.env,
+        timeout=45,
+    )
+    assert token not in result.stdout + result.stderr
+    assert result.returncode == int(expected != "OK")
+    assert result.stdout.strip() == expected, result.stdout[-100:]
+
+
 def exercise(w):
     check(send(w, create(w)), 200)
     before = payments(w)
@@ -154,8 +169,21 @@ def exercise(w):
 
         assert propose(1) == "STATE_CONFLICT"
         assign(w, rid, actor, token, peer)
-        act(w, actor, rid, "triage", 1, "SOURCE_CHECKED", eid)
-        act(w, verifier, rid, "verify", 2, "CORROBORATED", eid)
+        if n == 1:
+            args = ("triage", rid, "1", "SOURCE_CHECKED", eid)
+            action(w, "invalid.token.value", *args, expected="AUTHENTICATION_REQUIRED")
+            action(
+                w,
+                w.token(user=actor, ttl=-60),
+                *args,
+                expected="AUTHENTICATION_REQUIRED",
+            )
+            action(w, token, *args)
+            action(w, token, *args)
+            action(w, peer, "verify", rid, "2", "CORROBORATED", eid)
+        else:
+            act(w, actor, rid, "triage", 1, "SOURCE_CHECKED", eid)
+            act(w, verifier, rid, "verify", 2, "CORROBORATED", eid)
         receipt(w, rid, "VERIFIED", 3)
         if n in (1, 2):
             replacement = uid()
@@ -218,7 +246,9 @@ def exercise(w):
     assert verify(direct, actor) == "FORBIDDEN"
     assert verify(direct, verifier) == "FORBIDDEN"
     assert verify(direct, version=9) == "VERSION_CONFLICT"
-    assert verify(direct) == "OK"
+    args = ("verify-tag", direct, "1", "CORROBORATED")
+    action(w, peer, *args, expected="FORBIDDEN")
+    action(w, other, *args)
     assert verify(direct) == "OK"
     assert live(direct)
     problem(send(w, clear), 409, "REEVALUATION_REQUIRED")
@@ -261,7 +291,10 @@ def exercise(w):
 
     cascade, rid = stage(2)
     assert verify(cascade) == "OK" and live(cascade)
-    act(w, verifier, rid, "revoke", 3, "SOURCE_REVOKED")
+    action(w, peer, "revoke", rid, "3", "SOURCE_REVOKED")
+    print(
+        "PASS report-action authenticated triage, replay, verification, reviewer separation and revocation"
+    )
     assert not live(cascade)
     assert (
         w.sql(f"select status from risk_tags where tenant_id='{T}' and id='{cascade}'")

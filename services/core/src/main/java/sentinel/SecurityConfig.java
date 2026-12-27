@@ -65,11 +65,14 @@ class SecurityConfig {
                             return resolver.resolve(request);
                         })
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(token -> {
-                            var actor = new Actor(id(token, "tenant_id"), id(token, "sub"), id(token, "sid"),
-                                    token.getExpiresAt());
+                            var actor = actor(token);
                             return UsernamePasswordAuthenticationToken.authenticated(actor, null, List.of());
                         })))
                 .build();
+    }
+
+    static Actor actor(Jwt token) {
+        return new Actor(id(token, "tenant_id"), id(token, "sub"), id(token, "sid"), token.getExpiresAt());
     }
 
     private static UUID id(Jwt jwt, String claim) {

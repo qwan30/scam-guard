@@ -109,3 +109,24 @@ Run `python -m pipeline.tags --tenant <uuid> expire --batch 50 --interval 60` wi
 The independent review found that resolving a HOLD could skip an existing warning. The grant now covers only the original review reason. A separate warning requires acknowledgement. The database checks both scopes before accepting a released decision. This sandbox rule does not validate report accuracy or establish a fraud label.
 
 [FR-21 run and SHA256 values](tag-run.txt) cover 41 Java tests, PostgreSQL upgrade and restore, the Chrome Protect regression and 100 Kafka envelopes. Independent Java/SQL and Python reviewers both returned PASS on the corrected scope and recorded execution. They inspected the run without repeating it. The tag test uses synthetic evidence processing and SQL staff commands. It verifies rejection after consent withdrawal. The independently reviewed follow-up passed on the same JAR with 120 Kafka envelopes. Explicit confirmation consumed the grant and posted once. Replaying the same key returned the original response. A second release lost authorization after consent withdrawal. FR-21 remains IN_PROGRESS pending broader correction and investigation evidence. Gate A is unchanged and B through E remain open.
+
+## Staff commands for WF-05
+
+G12 reserves report revocation for a reviewer. Route a withdrawal request to an independent reviewer. The receipt owner cannot change the report status. A consumer request intake flow is still open.
+
+Run the internal command on a trusted Core host using the same wallet database and JWT configuration as the sandbox service. Keep those credentials on the host. Supply one staff bearer token without the Bearer prefix over standard input and close the stream. Never place it in arguments or a shell history. This entry point starts no HTTP listener.
+
+`java -jar services/core/target/wallet-1.0.0.jar report-action VERB UUID VERSION REASON [EVIDENCE_UUID]`
+
+| Verb | Resource | Reason | Evidence |
+|---|---|---|---|
+| triage | Report | SOURCE_CHECKED or NO_EVIDENCE | Supply only for SOURCE_CHECKED |
+| verify | Report | CORROBORATED | Same live evidence used for triage |
+| reject | Report | CONTRADICTED | Omit |
+| inconclusive | Report | INSUFFICIENT | Omit |
+| revoke | Report | SOURCE_REVOKED | Omit |
+| verify-tag | Candidate tag | CORROBORATED | Inherited from the verified source |
+
+Use the current resource version. Exit zero means OK. Reauthenticate on AUTHENTICATION_REQUIRED. Refresh and inspect the source on conflicts. After an uncertain result, repeat the identical command under the same principal and version. The database checks the assignment, live role, session and source revision, and records the actor in the audit history. Report verification and tag verification require separate reviewers.
+
+[Staff CLI results](action-run.txt) include expired and malformed credentials, replay and separation of duties. Independent review passed after preserving AUTHENTICATION_REQUIRED on transaction expiry. The expired token test runs at entry. Mid-transaction expiry was inspected statically only.

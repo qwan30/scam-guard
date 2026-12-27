@@ -1,0 +1,18 @@
+WF-05 G12 FR-21 staff CLI SHA256
+services/core/target/wallet-1.0.0.jar 3ff915ba25d7912b5058434db80cb73d98ebde85f0fb9cdc1a4e7071355bbecf
+services/core/src/main/java/sentinel/ReportAction.java c0506fbe42ff949914f4b33eee3a92d85c7b17f62fdafd422e96c9a1c32d9eb2
+services/core/src/main/java/sentinel/SecurityConfig.java 2bb661403872fec2c63d873293260ccb9c122c165817db1f47e10b76a0db4978
+services/core/src/main/java/sentinel/WalletApplication.java 70c59fa076da530d3d2b48cf1c278e3b49a28eb575ebe9a20576f84cb8c69a07
+tests/wallet/run_tags.py 2898f663c32eac70dc42fc361c173252284c0f5e1510836dc3bcc48d0b104bb6
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+python -m pipeline.stream.support_check --tags
+PASS remapped recipient cannot inherit earlier report
+PASS tenant-bound tag issuance, reviewer separation, replay, version checks and stale ALLOW/WARN confirmation fences
+PASS remapped recipient cannot inherit earlier report
+PASS report-action authenticated triage, replay, verification, reviewer separation and revocation
+PASS scoped grant and warning acknowledgement post exactly once across replay
+PASS scoped HOLD release retains mandatory tag warning and consent withdrawal invalidates completed warning
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS report cascade, expiry cut-off before worker, consent withdrawal, audit counts and unchanged postings
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 120 ['account.ledger.changed.v1', 'cases.status.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'reports.status.v1', 'reviews.status.v1', 'risk.decision.v1', 'risk.tag.changed.v1']

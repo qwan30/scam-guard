@@ -10,6 +10,10 @@ public class WalletApplication {
             ShadowScoring.run(System.getenv());
             return;
         }
+        if (args.length > 0 && args[0].equals("report-action")) {
+            System.exit(ReportAction.run(args));
+            return;
+        }
         SpringApplication.run(WalletApplication.class, args);
     }
 }
