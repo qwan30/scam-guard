@@ -1,0 +1,323 @@
+{
+  "capacity_assumptions": [
+    {
+      "alerts_hour": 388.764,
+      "backlog_growth_hour": 6.876400000000004,
+      "max_routing": 0.08231214824417898,
+      "minimum_staff": 5,
+      "minutes": 6,
+      "reviews_hour": 38.876400000000004,
+      "rps": 100
+    },
+    {
+      "alerts_hour": 777.528,
+      "backlog_growth_hour": 45.75280000000001,
+      "max_routing": 0.04115607412208949,
+      "minimum_staff": 10,
+      "minutes": 6,
+      "reviews_hour": 77.75280000000001,
+      "rps": 200
+    },
+    {
+      "alerts_hour": 1555.056,
+      "backlog_growth_hour": 123.50560000000002,
+      "max_routing": 0.020578037061044746,
+      "minimum_staff": 20,
+      "minutes": 6,
+      "reviews_hour": 155.50560000000002,
+      "rps": 400
+    },
+    {
+      "alerts_hour": 777.528,
+      "backlog_growth_hour": 61.75280000000001,
+      "max_routing": 0.020578037061044746,
+      "minimum_staff": 20,
+      "minutes": 12,
+      "reviews_hour": 77.75280000000001,
+      "rps": 200
+    }
+  ],
+  "completion_assumptions": [
+    {
+      "assigned_legitimate": 10000,
+      "baseline_completed": 9500,
+      "candidate_completed": 9490,
+      "change_pp": -0.1,
+      "margin_breached": false
+    },
+    {
+      "assigned_legitimate": 10000,
+      "baseline_completed": 9500,
+      "candidate_completed": 9400,
+      "change_pp": -1.0,
+      "margin_breached": true
+    },
+    {
+      "assigned_legitimate": 10000,
+      "baseline_completed": 9500,
+      "candidate_completed": 9300,
+      "change_pp": -2.0,
+      "margin_breached": true
+    }
+  ],
+  "measured": {
+    "cost_vnd": null,
+    "human_completion": null,
+    "ledger_rows": 0
+  },
+  "monthly_assumptions": {
+    "base": {
+      "attempt_pools_vnd": {
+        "failed": 300000,
+        "successful": 2700000
+      },
+      "avoided": 6.0,
+      "break_even_coverage": 0.22666666666666666,
+      "break_even_extra_hours": 50.666666666666664,
+      "break_even_share": 0.4533333333333333,
+      "buyer_vnd": 6000000.0,
+      "detected": 15.0,
+      "gross_vnd": 30000000.0,
+      "inputs": {
+        "compute": 1,
+        "correct": 240,
+        "coverage": 0.1,
+        "fraud": 500,
+        "loss_m": 5,
+        "recall_given_context": 0.6,
+        "retry": 0.2,
+        "reviews": 300,
+        "share": 0.2,
+        "stop": 0.5
+      },
+      "net_vnd": -7600000.0,
+      "other_vnd": {
+        "friction": 900000,
+        "integration_maintenance": 4000000,
+        "review": 4500000,
+        "support": 1200000
+      },
+      "per_1k_vnd": 13600.0,
+      "per_correct_vnd": 56666.666666666664,
+      "per_review_vnd": 45333.333333333336,
+      "total_vnd": 13600000
+    },
+    "double_compute": {
+      "attempt_pools_vnd": {
+        "failed": 600000,
+        "successful": 5400000
+      },
+      "avoided": 6.0,
+      "break_even_coverage": 0.27666666666666667,
+      "break_even_extra_hours": 70.66666666666667,
+      "break_even_share": 0.5533333333333333,
+      "buyer_vnd": 6000000.0,
+      "detected": 15.0,
+      "gross_vnd": 30000000.0,
+      "inputs": {
+        "compute": 2,
+        "correct": 240,
+        "coverage": 0.1,
+        "fraud": 500,
+        "loss_m": 5,
+        "recall_given_context": 0.6,
+        "retry": 0.2,
+        "reviews": 300,
+        "share": 0.2,
+        "stop": 0.5
+      },
+      "net_vnd": -10600000.0,
+      "other_vnd": {
+        "friction": 900000,
+        "integration_maintenance": 4000000,
+        "review": 4500000,
+        "support": 1200000
+      },
+      "per_1k_vnd": 16600.0,
+      "per_correct_vnd": 69166.66666666667,
+      "per_review_vnd": 55333.333333333336,
+      "total_vnd": 16600000
+    },
+    "double_reviews": {
+      "attempt_pools_vnd": {
+        "failed": 300000,
+        "successful": 2700000
+      },
+      "avoided": 6.0,
+      "break_even_coverage": 0.3016666666666667,
+      "break_even_extra_hours": 80.66666666666667,
+      "break_even_share": 0.6033333333333334,
+      "buyer_vnd": 6000000.0,
+      "detected": 15.0,
+      "gross_vnd": 30000000.0,
+      "inputs": {
+        "compute": 1,
+        "correct": 480,
+        "coverage": 0.1,
+        "fraud": 500,
+        "loss_m": 5,
+        "recall_given_context": 0.6,
+        "retry": 0.2,
+        "reviews": 600,
+        "share": 0.2,
+        "stop": 0.5
+      },
+      "net_vnd": -12100000.0,
+      "other_vnd": {
+        "friction": 900000,
+        "integration_maintenance": 4000000,
+        "review": 9000000,
+        "support": 1200000
+      },
+      "per_1k_vnd": 18100.0,
+      "per_correct_vnd": 37708.333333333336,
+      "per_review_vnd": 30166.666666666668,
+      "total_vnd": 18100000
+    },
+    "half_compute": {
+      "attempt_pools_vnd": {
+        "failed": 150000.0,
+        "successful": 1350000.0
+      },
+      "avoided": 6.0,
+      "break_even_coverage": 0.20166666666666666,
+      "break_even_extra_hours": 40.666666666666664,
+      "break_even_share": 0.4033333333333333,
+      "buyer_vnd": 6000000.0,
+      "detected": 15.0,
+      "gross_vnd": 30000000.0,
+      "inputs": {
+        "compute": 0.5,
+        "correct": 240,
+        "coverage": 0.1,
+        "fraud": 500,
+        "loss_m": 5,
+        "recall_given_context": 0.6,
+        "retry": 0.2,
+        "reviews": 300,
+        "share": 0.2,
+        "stop": 0.5
+      },
+      "net_vnd": -6100000.0,
+      "other_vnd": {
+        "friction": 900000,
+        "integration_maintenance": 4000000,
+        "review": 4500000,
+        "support": 1200000
+      },
+      "per_1k_vnd": 12100.0,
+      "per_correct_vnd": 50416.666666666664,
+      "per_review_vnd": 40333.333333333336,
+      "total_vnd": 12100000.0
+    },
+    "half_reviews": {
+      "attempt_pools_vnd": {
+        "failed": 300000,
+        "successful": 2700000
+      },
+      "avoided": 6.0,
+      "break_even_coverage": 0.18916666666666668,
+      "break_even_extra_hours": 35.666666666666664,
+      "break_even_share": 0.37833333333333335,
+      "buyer_vnd": 6000000.0,
+      "detected": 15.0,
+      "gross_vnd": 30000000.0,
+      "inputs": {
+        "compute": 1,
+        "correct": 120,
+        "coverage": 0.1,
+        "fraud": 500,
+        "loss_m": 5,
+        "recall_given_context": 0.6,
+        "retry": 0.2,
+        "reviews": 150,
+        "share": 0.2,
+        "stop": 0.5
+      },
+      "net_vnd": -5350000.0,
+      "other_vnd": {
+        "friction": 900000,
+        "integration_maintenance": 4000000,
+        "review": 2250000,
+        "support": 1200000
+      },
+      "per_1k_vnd": 11350.0,
+      "per_correct_vnd": 94583.33333333333,
+      "per_review_vnd": 75666.66666666667,
+      "total_vnd": 11350000
+    },
+    "high": {
+      "attempt_pools_vnd": {
+        "failed": 300000,
+        "successful": 2700000
+      },
+      "avoided": 32.4,
+      "break_even_coverage": 0.03497942386831276,
+      "break_even_extra_hours": 0.0,
+      "break_even_share": 0.05246913580246913,
+      "buyer_vnd": 77760000.0,
+      "detected": 60.0,
+      "gross_vnd": 259200000.0,
+      "inputs": {
+        "compute": 1,
+        "correct": 240,
+        "coverage": 0.2,
+        "fraud": 1000,
+        "loss_m": 8,
+        "recall_given_context": 0.6,
+        "retry": 0.1,
+        "reviews": 300,
+        "share": 0.3,
+        "stop": 0.6
+      },
+      "net_vnd": 64160000.0,
+      "other_vnd": {
+        "friction": 900000,
+        "integration_maintenance": 4000000,
+        "review": 4500000,
+        "support": 1200000
+      },
+      "per_1k_vnd": 13600.0,
+      "per_correct_vnd": 56666.666666666664,
+      "per_review_vnd": 45333.333333333336,
+      "total_vnd": 13600000
+    },
+    "low": {
+      "attempt_pools_vnd": {
+        "failed": 300000,
+        "successful": 2700000
+      },
+      "avoided": 0.2,
+      "break_even_coverage": 11.33333333333333,
+      "break_even_extra_hours": 90.26666666666667,
+      "break_even_share": 22.66666666666666,
+      "buyer_vnd": 60000.000000000015,
+      "detected": 1.0,
+      "gross_vnd": 600000.0000000001,
+      "inputs": {
+        "compute": 1,
+        "correct": 240,
+        "coverage": 0.05,
+        "fraud": 100,
+        "loss_m": 3,
+        "recall_given_context": 0.4,
+        "retry": 0.2,
+        "reviews": 300,
+        "share": 0.1,
+        "stop": 0.25
+      },
+      "net_vnd": -13540000.0,
+      "other_vnd": {
+        "friction": 900000,
+        "integration_maintenance": 4000000,
+        "review": 4500000,
+        "support": 1200000
+      },
+      "per_1k_vnd": 13600.0,
+      "per_correct_vnd": 56666.666666666664,
+      "per_review_vnd": 45333.333333333336,
+      "total_vnd": 13600000
+    }
+  },
+  "status": "PROXY_ONLY"
+}
