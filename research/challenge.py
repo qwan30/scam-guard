@@ -130,17 +130,8 @@ def freeze(args):
         raise ValueError("unpaired")
     args.output.mkdir()
     (args.output / "workload.json").write_bytes(encoded(records).encode())
-    results = {}
     start = time.monotonic()
-    for name in MODELS:
-        model = decode(pinned(args.models / (name + ".json"), meta["sha256"][name]))
-        if model["name"] != name or model["seed"] != 137:
-            raise ValueError("model identity")
-        scores = predict(model, matrix)
-        results[name] = dict(
-            thresholds=model["thresholds"],
-            scores=dict(zip(ids, scores.tolist(), strict=True)),
-        )
+    results = score(args.models, meta, ids, matrix)
     elapsed = time.monotonic() - start
     if elapsed > 60:
         raise TimeoutError("incomplete challenge")
@@ -149,6 +140,20 @@ def freeze(args):
     ).encode()
     (args.output / "freeze.json").write_bytes(payload)
     print(digest(payload))
+
+
+def score(models, meta, ids, matrix):
+    results = {}
+    for name in MODELS:
+        model = decode(pinned(models / (name + ".json"), meta["sha256"][name]))
+        if model["name"] != name or model["seed"] != 137:
+            raise ValueError("model identity")
+        scores = predict(model, matrix)
+        results[name] = dict(
+            thresholds=model["thresholds"],
+            scores=dict(zip(ids, scores.tolist(), strict=True)),
+        )
+    return results
 
 
 if __name__ == "__main__":

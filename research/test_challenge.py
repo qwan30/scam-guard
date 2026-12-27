@@ -29,7 +29,8 @@ def test_projection_and_threshold():
         c.vector(case)
     h["available_at"] = h["event_time"]
     assert c.vector(case)[4:] == [1, 0, 0, 0, 0, 1, 0]
-    s = a.summary(np.array([True, False]), np.array([0.25, 0.25]), 0.25)
+    s = a.summary(np.array([True, False]), np.array([0.25, 0.25]), 0.25, 0.001)
+    assert s["fpr_over_budget"] and not s["recall_below_target"]
     assert s["tp"] == s["fp"] == 1
     pair = a.paired(np.array([False, True, False]), np.array([True, False, True]))
     assert (
@@ -39,15 +40,19 @@ def test_projection_and_threshold():
     )
 
 
-def test_synthetic_custody(tmp_path):
+def test_synthetic_custody(tmp_path, monkeypatch):
     key = tmp_path / "key"
     key.write_bytes(b"t" * 32)
     directory = tmp_path / "test"
     pack.publish(directory, key.read_bytes())
     raw = (directory / "cases.jsonl").read_bytes()
     cases = [json.loads(row) for row in raw.splitlines()]
+    meta = encoded(
+        dict(profile="development-gaps-1m-v1", seed=137, source_sha256="d" * 64)
+    ).encode()
+    (tmp_path / "manifest.json").write_bytes(meta)
     args = Namespace(
-        models_pin="c" * 64,
+        models_pin=c.digest(meta),
         pack_pin=c.digest((directory / "manifest.json").read_bytes()),
         cases_pin=c.digest(raw),
     )
@@ -65,10 +70,13 @@ def test_synthetic_custody(tmp_path):
     path = tmp_path / "freeze"
     out = tmp_path / "report"
 
-    def run():
+    provenance = (tmp_path, args.models_pin, "d" * 64, shared["commit"])
+    monkeypatch.setattr(a, "score", lambda *args: {m: pred for m in c.MODELS})
+
+    def run(dest=out):
         data = encoded(frozen).encode()
         path.write_bytes(data)
-        a.evaluate(directory, key, path, c.digest(data), out)
+        a.evaluate(directory, key, path, c.digest(data), dest, *provenance)
 
     records["B0"]["cpu"] = "changed"
     with pytest.raises(ValueError, match="unpaired"):
@@ -79,7 +87,18 @@ def test_synthetic_custody(tmp_path):
         run()
     frozen["predictions"]["B1"] = pred
     with pytest.raises(ValueError, match="digest mismatch"):
-        a.evaluate(directory, key, path, "0" * 64, out)
+        a.evaluate(directory, key, path, "0" * 64, out, *provenance)
+    records["B0"]["commit"] = "old"
+    with pytest.raises(ValueError, match="unpaired"):
+        run()
+    records["B0"]["commit"] = shared["commit"]
+    frozen["predictions"]["B2"]["scores"][cases[0]["case_id"]] = 0.4
+    with pytest.raises(ValueError, match="predictions differ"):
+        run()
+    frozen["predictions"]["B2"] = pred
+    with pytest.raises(FileExistsError):
+        run(key)
+    assert not (directory / ".opened").exists()
     run()
     report = json.loads(out.read_bytes())
     assert report["unknown"] == 480 and report["paired"]["n"] == 480
@@ -87,4 +106,4 @@ def test_synthetic_custody(tmp_path):
     assert report["reports"]["B0"]["results"]["completed"] == 1440
     assert report["cost_vnd"] is None
     with pytest.raises(FileExistsError):
-        run()
+        run(tmp_path / "second")

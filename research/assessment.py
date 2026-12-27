@@ -13,7 +13,7 @@ from alpha import encoded
 from alpha.lab import check_results, compare_key
 from pipeline.batch.publish import decode, stamp
 from pipeline.risk.development import pinned
-from research.challenge import MODELS, PLAN, digest, vector
+from research.challenge import MODELS, PLAN, digest, vector, score
 from research.heldout import pack
 
 
@@ -35,7 +35,7 @@ def paired(a, b):
     )
 
 
-def summary(y, p, threshold):
+def summary(y, p, threshold, budget):
     predicted = p >= threshold
     pos, neg = int(sum(y)), int(sum(~y))
     tp, fp = int(sum(predicted & y)), int(sum(predicted & ~y))
@@ -46,6 +46,8 @@ def summary(y, p, threshold):
         fp=fp,
         recall=tp / pos,
         fpr=fp / neg,
+        recall_below_target=tp / pos < 0.30,
+        fpr_over_budget=fp / neg > budget,
         recall_ci=interval(tp, pos),
         fpr_ci=interval(fp, neg),
     )
@@ -62,7 +64,7 @@ def quality(y, p, cold, thresholds):
         ece=ece,
         points={
             rate: {
-                label: summary(y[use], p[use], threshold)
+                label: summary(y[use], p[use], threshold, float(rate))
                 for label, use in (
                     ("all", np.ones(len(y), dtype=bool)),
                     ("cold", cold),
@@ -156,23 +158,45 @@ def assess(frozen, cases, labels, cold):
     )
 
 
-def evaluate(directory, key, freeze, pin, output):
+def evaluate(
+    directory, key, freeze, pin, output, models, models_pin, source_pin, commit
+):
     frozen = decode(pinned(freeze, pin))
     raw = (directory / "cases.jsonl").read_bytes()
     cases = [decode(line) for line in raw.splitlines()]
     pack_pin = digest((directory / "manifest.json").read_bytes())
     cold = validate(frozen, cases, pack_pin, digest(raw))
-    with (directory / ".opened").open("x", encoding="ascii") as ledger:
-        ledger.write(pin)
-    labels = pack.answers(directory, key.read_bytes())
-    report = assess(frozen, cases, labels, cold)
+    meta = decode(pinned(models / "manifest.json", models_pin))
+    record = frozen["records"]["B0"]
+    if (
+        record["model"] != models_pin
+        or record["commit"] != commit
+        or record["dataset_hash"] != source_pin
+        or meta["source_sha256"] != source_pin
+        or meta["profile"] != "development-gaps-1m-v1"
+        or meta["seed"] != 137
+    ):
+        raise ValueError("provenance mismatch")
+    expected = score(
+        models, meta, [c["case_id"] for c in cases], [vector(c) for c in cases]
+    )
+    if expected != frozen["predictions"]:
+        raise ValueError("predictions differ")
+    secret = key.read_bytes()
+    if len(secret) != 32:
+        raise ValueError("invalid key length")
     with output.open("xb") as stream:
+        with (directory / ".opened").open("x", encoding="ascii") as ledger:
+            ledger.write(pin)
+        labels = pack.answers(directory, secret)
+        report = assess(frozen, cases, labels, cold)
         stream.write(encoded(dict(freeze_sha256=pin, **report)).encode())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ("directory", "key", "freeze", "output"):
+    for arg in ("directory", "key", "freeze", "output", "models"):
         parser.add_argument(arg, type=Path)
-    parser.add_argument("pin")
+    for arg in ("pin", "models_pin", "source_pin", "commit"):
+        parser.add_argument(arg)
     evaluate(**vars(parser.parse_args()))
