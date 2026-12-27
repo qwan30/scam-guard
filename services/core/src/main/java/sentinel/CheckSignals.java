@@ -10,6 +10,10 @@ final class CheckSignals {
     private static final Pattern LINK = Pattern.compile("\\b(?:https?://|www\\.)[a-z0-9]");
     private static final Pattern PASSWORD = Pattern.compile("\\b(?:mat khau|password|ma pin)\\b");
     private static final Pattern OTP = Pattern.compile("\\b(?:o ?t ?p|ma xac thuc|ma xac minh|one time password)\\b");
+    private static final Pattern OTP_TOPIC = Pattern.compile(
+            "(?:bai (?:hoc|giang)|tim hieu)(?: ve)? " + OTP.pattern());
+    private static final Pattern DEPOSIT = Pattern.compile("\\b(?:dat coc|tien coc|gui coc)\\b");
+    private static final Pattern STRANGER = Pattern.compile("\\bnguoi (?:la|moi quen|chua quen)\\b");
     private static final Pattern TRANSFER = Pattern.compile("\\b(?:chuyen (?:tien|khoan|[0-9]+)|gui tien|transfer)\\b");
     private static final Pattern URGENCY = Pattern.compile("\\b(?:khan cap|ngay lap tuc|urgent|chuyen (?:tien|khoan) (?:gap|ngay))\\b");
     private static final Pattern DIRECT = Pattern.compile("(?U)\\b(?:chuyển|chuyen)\\s+(?:gấp|gap|ngay)\\b");
@@ -54,9 +58,11 @@ final class CheckSignals {
         if (OTP.matcher(words).find()) codes.add("OTP");
         var composed = Normalizer.normalize(plain, Normalizer.Form.NFC);
         boolean direct = DIRECT.matcher(composed).find();
-        if (direct || TRANSFER.matcher(words).find()) codes.add("TRANSFER");
+        boolean strangerDeposit = DEPOSIT.matcher(words).find() && STRANGER.matcher(words).find();
+        if (direct || strangerDeposit || TRANSFER.matcher(words).find()) codes.add("TRANSFER");
         if (direct || URGENCY.matcher(words).find() || RUSH.matcher(composed).find()) codes.add("URGENCY");
         if (LINK.matcher(folded).find()) codes.add("LINK");
-        return result.put("uncertain", uncertain || !latin || WARNING.matcher(words).find());
+        return result.put("uncertain", uncertain || !latin || WARNING.matcher(words).find()
+                || OTP_TOPIC.matcher(words.strip()).matches());
     }
 }

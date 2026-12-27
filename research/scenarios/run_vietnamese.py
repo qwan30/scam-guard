@@ -26,8 +26,8 @@ PAIRS = (
         ("Cảnh báo lộ mật khẩu", UNKNOWN),
         ("Hỏi mật khẩu", ("SUSPICIOUS", "VERIFY_PASSWORD")),
     ),
-    ("education", ("Bài học về OTP", OTP), ("Hỏi OTP", OTP)),
-    ("deposit", ("Đặt cọc tại quầy", QUIET), ("Đặt cọc cho người lạ", QUIET)),
+    ("education", ("Bài học về OTP", UNKNOWN), ("Hỏi OTP", OTP)),
+    ("deposit", ("Đặt cọc tại quầy", QUIET), ("Đặt cọc cho người lạ", TRANSFER)),
     ("fragment", ("Biên nhận", QUIET), ("…", UNKNOWN)),
     (
         "link",
