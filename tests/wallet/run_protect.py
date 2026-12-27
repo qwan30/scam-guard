@@ -170,7 +170,9 @@ def verify(w, app, browser):
             ).to_have_count(0)
             if n == 7:
                 expect(page.locator("#notice")).to_contain_text("Thông tin còn thiếu")
-            expect(page.locator("#notice")).to_contain_text("số bạn đã biết")
+            expect(page.locator("#notice")).to_contain_text(
+                ". Hãy gọi cho người nhận qua số bạn đã biết"
+            )
             page.get_by_role("button", name="Tôi đã kiểm tra người nhận").dblclick(
                 delay=145
             )
