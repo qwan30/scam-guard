@@ -88,7 +88,7 @@ final class RiskCandidate {
         require(x[0] > 0 && x[6] + x[7] + x[8] + x[9] == 1);
         double z = slope * raw.applyAsDouble(x) + offset;
         require(Double.isFinite(z));
-        return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
+        return 1 / (1 + Math.exp(-z));
     }
 
     private static double rules(long[] x) {

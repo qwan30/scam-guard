@@ -50,6 +50,18 @@ class RiskCandidateTest {
     }
 
     @Test
+    void excludesValidationTiesAtBothInclusiveThresholds() {
+        var model = load(BASE.replace("\"slope\":1,\"offset\":0",
+            "\"slope\":0.2887705056072821,\"offset\":-4.5486748218971895")
+            .replace("0.9", "0.032496306697319816").replace("0.6", "0.032496306697319816"));
+        long[] x = {5000000,0,0,0,0,0,0,0,0,1,0};
+        assertEquals(Math.nextDown(model.threshold("0.001")), model.predict(x));
+        assertTrue(model.predict(x) < model.threshold("0.01"));
+        x[0] = 20000000;
+        assertTrue(model.predict(x) >= model.threshold("0.001"));
+    }
+
+    @Test
     void rejectsMalformedArtifacts() {
         assertThrows(IllegalArgumentException.class, () ->
             RiskCandidate.load(BASE.getBytes(StandardCharsets.UTF_8), "0".repeat(64)));
