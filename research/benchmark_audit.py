@@ -10,7 +10,16 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-from pipeline.batch.publish import decode, digest, require, stamp
+from pipeline.batch.publish import (
+    decode,
+    digest,
+    identifier,
+    require,
+    schema,
+    scope,
+    stamp,
+    Grant,
+)
 
 
 def verified_bytes(path, pin):
@@ -27,6 +36,81 @@ def checked_rows(stream, pin):
     require(hasher.hexdigest() == pin, "record_digest")
 
 
+GENERATOR = (
+    Path(__file__).resolve().parents[1] / "simulator/sentinel-pay-sim/generate.py"
+)
+WP03_GENERATOR = "e86d9441747ba722064f9c98ef825e9b561abccc80207b1d1f2eed335856387e"
+
+
+def audit_development(root, pin):
+    files = {"attempts.jsonl", "outcomes.jsonl"}
+    require({p.name for p in root.iterdir()} == files | {"manifest.json"}, "inventory")
+    meta = decode(verified_bytes(root / "manifest.json", pin))
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+    require(
+        set(meta) == {"generator", "tenant_id", "profile", "cutoff", "sha256"}
+        and meta["generator"] == digest(GENERATOR)
+        and meta["profile"] == "development-gaps-1m-v1"
+        and stamp(meta["cutoff"]) == start + timedelta(days=162)
+        and set(meta["sha256"]) == files,
+        "development_manifest",
+    )
+    grant = Grant(identifier(meta["tenant_id"]), meta["profile"], pin)
+    fields = (set(schema.names) - {"day", "source_line"}) | {"schema_version"}
+    splits = ("train", "validation", "calibration")
+    stats = {s: Counter() for s in splits}
+    seen = set()
+    with (
+        (root / "attempts.jsonl").open("rb") as attempts,
+        (root / "outcomes.jsonl").open("rb") as outcomes,
+    ):
+        events = checked_rows(attempts, meta["sha256"]["attempts.jsonl"])
+        labels = checked_rows(outcomes, meta["sha256"]["outcomes.jsonl"])
+        for i, (tx, outcome) in enumerate(zip(events, labels, strict=True)):
+            require(i < 800000, "development_size")
+            scope(tx, grant)
+            require(set(tx) == fields, "attempt_fields")
+            intent = identifier(tx["intent_id"])
+            require(intent not in seen and outcome["intent_id"] == intent, "identity")
+            seen.add(intent)
+            phase = (i >= 600000) + (i >= 700000)
+            split = splits[phase]
+            require(
+                set(outcome) == {"intent_id", "label", "known_at", "split"}
+                and outcome["split"] == split,
+                "development_split",
+            )
+            at = stamp(tx["event_time"])
+            cutoff = start + timedelta(days=(84, 123, 162)[phase])
+            available = stamp(tx["available_at"])
+            require(
+                at
+                == start + timedelta(days=30 * phase, seconds=i * 90 * 86400 // 1000000)
+                and at <= available < cutoff,
+                "timeline",
+            )
+            label = outcome["label"]
+            require(label in {"unknown", "revoked", "negative", "positive"}, "label")
+            if label == "unknown":
+                require(outcome["known_at"] is None, "unknown")
+            else:
+                known = stamp(outcome["known_at"])
+                require(known == at + timedelta(days=30) and known < cutoff, "maturity")
+            counts = stats[split]
+            counts["attempts"] += 1
+            counts[label] += 1
+            counts["late"] += available > at
+            counts["missing_evidence"] += tx["evidence_id"] is None
+    require(len(seen) == 800000, "development_size")
+    return dict(
+        development_sha256=pin,
+        counts=stats,
+        eligible_before_next_split={
+            s: c["positive"] + c["negative"] for s, c in stats.items()
+        },
+    )
+
+
 def audit(root, pin, snapshot, release):
     private = root / "offline" / "manifest.json"
     public = snapshot / "manifest.json"
@@ -38,11 +122,7 @@ def audit(root, pin, snapshot, release):
         "profile",
     )
     require(
-        meta["generator"]
-        == digest(
-            Path(__file__).resolve().parents[1]
-            / "simulator/sentinel-pay-sim/generate.py"
-        ),
+        meta["generator"] in {digest(GENERATOR), WP03_GENERATOR},
         "generator",
     )
     for base, inventory, excluded in [
@@ -158,7 +238,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("pin")
-    parser.add_argument("snapshot", type=Path)
-    parser.add_argument("release")
+    parser.add_argument("snapshot", type=Path, nargs="?")
+    parser.add_argument("release", nargs="?")
+    parser.add_argument("--development", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(audit(**vars(args)), indent=2))
+    if args.development:
+        if args.snapshot or args.release:
+            parser.error(
+                "development audit requires only the development directory and pin"
+            )
+        result = audit_development(args.root, args.pin)
+    else:
+        if not args.snapshot or not args.release:
+            parser.error("benchmark audit requires the snapshot and release pin")
+        result = audit(args.root, args.pin, args.snapshot, args.release)
+    print(json.dumps(result, indent=2))
