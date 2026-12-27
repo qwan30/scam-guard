@@ -1,0 +1,16 @@
+WF-05 FR-08 WP10 report attachment SHA256
+services/core/target/wallet-1.0.0.jar 3ff915ba25d7912b5058434db80cb73d98ebde85f0fb9cdc1a4e7071355bbecf
+services/protect/app.js be4a93d60ae1763d564f8a09598b2550ff7ec241d16717d45ff48d0c12137b1e
+services/protect/index.html 501524dc0427b8f4cde5f631be0f27de404939c928eb7159a29580e799dc3a29
+services/protect/server.py 9dfe6b05bac27c4d3086dcb6e59765a096bf515014c7e4a75f90f2d9a873b479
+services/protect/style.css 2990e1b006f7e015441d3ed97ab28372b3f712d5d951c1a291b460abde5ccfd1
+services/protect/test_server.py 0b66f7f5c2226c5b3d283b9025e2b324c7e332261e73484090f9ef58c26dbf72
+tests/wallet/run_report_attachment.py 056bc841d41bdfa6d275737e5bc76df42e4cdb040a59f465cad362c95c5b912e
+python -m pytest -q services/protect/test_server.py
+31 passed in 0.39s
+python tests/wallet/run_report_attachment.py
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS Chrome report attachment, explicit consent, TLS, pending reload and retry, isolated OCR and QR, one linked revision and unchanged postings
+python tests/wallet/run_protect_report.py
+PASS Chrome pre-payment report, lost receipt recovery, reload and safe unknown ID
+PASS Chrome transaction report, owner quota, mobile width and unchanged receipt

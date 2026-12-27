@@ -324,3 +324,132 @@ def test_report_conflict_removes_pending_retry():
         "rejected": True,
     }
     assert not wallet.reports
+
+
+def report_image():
+    return dict(media="image/png", content="iVBORw0KGgo=", consent=True)
+
+
+def test_report_attachment_requires_tls_and_explicit_consent():
+    data = dict(subject=next(iter(RECIPIENTS)), reason="IMPERSONATION")
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    wallet.core = Mock()
+    assert wallet.perform("report-submit", data | report_image()) == {
+        "error": "TLS_REQUIRED"
+    }
+    wallet.core.assert_not_called()
+    wallet, _, _ = request_wallet()
+    wallet.core = Mock()
+    with pytest.raises(ValueError):
+        wallet.perform("report-submit", data | report_image() | {"consent": False})
+    assert not wallet.reports
+    wallet.core.assert_not_called()
+
+
+def test_report_attachment_preserves_original_across_upload_and_submit_retries():
+    import requests
+
+    wallet, _, _ = request_wallet()
+    data = dict(subject=next(iter(RECIPIENTS)), reason="IMPERSONATION")
+    eid, rid = str(uuid4()), str(uuid4())
+    cap = reply(
+        201,
+        id=eid,
+        upload_url=wallet.url.removesuffix("/api/v1")
+        + "/object-upload/"
+        + eid
+        + "/"
+        + "x" * 32,
+    )
+    wallet.session.put = Mock(side_effect=[requests.Timeout(), reply(204)])
+    wallet.core = Mock(
+        side_effect=[
+            reply(201, id=str(uuid4())),
+            cap,
+            cap,
+            reply(202),
+            reply(200, status="PROCESSING"),
+            reply(200, status="READY"),
+            requests.Timeout(),
+            reply(201, id=rid),
+            reply(200, id=rid, status="TRIAGED"),
+        ]
+    )
+
+    def submit(**image):
+        return wallet.perform("report-submit", data | image)
+
+    with pytest.raises(requests.Timeout):
+        submit(**report_image())
+    assert submit() == {"error": "FILE_REQUIRED"}
+    assert submit(attachment=False) == {"error": "FILE_MISMATCH"}
+    changed = report_image() | {"content": "iVBORw0KGgoA"}
+    assert submit(**changed) == {"error": "FILE_MISMATCH"}
+    assert submit(**report_image()) == {"pending": True}
+    with pytest.raises(requests.Timeout):
+        submit()
+    assert submit(**changed) == {"error": "FILE_MISMATCH"}
+    assert submit()["id"] == rid
+    assert submit()["status"] == "TRIAGED"
+    calls = wallet.core.call_args_list
+    assert calls[1] == calls[2]
+    assert calls[6] == calls[7]
+    assert calls[6].args[1][2] == dict(
+        subject_ref=data["subject"], reason_code=data["reason"], evidence_ids=[eid]
+    )
+    assert report_image()["content"] not in repr(wallet.reports)
+
+
+def test_report_retry_before_first_upload_and_after_terminal_rejection():
+    wallet, _, _ = request_wallet()
+    data = dict(subject=next(iter(RECIPIENTS)), reason="IMPERSONATION")
+    wallet.core = Mock()
+    assert wallet.perform("report-submit", data | {"attachment": True}) == {
+        "error": "FILE_REQUIRED"
+    }
+    wallet.core.assert_not_called()
+    eid, rid = str(uuid4()), str(uuid4())
+    cap = reply(
+        201,
+        id=eid,
+        upload_url=wallet.url.removesuffix("/api/v1")
+        + "/object-upload/"
+        + eid
+        + "/"
+        + "x" * 32,
+    )
+    wallet.session.put = Mock(return_value=reply(204))
+    wallet.core.side_effect = [
+        reply(201, id=str(uuid4())),
+        cap,
+        reply(202),
+        reply(200, status="FAILED"),
+        reply(201, id=rid),
+    ]
+    assert wallet.perform("report-submit", data | report_image()) == {
+        "error": "EVIDENCE_UNAVAILABLE",
+        "rejected": True,
+    }
+    assert not wallet.reports
+    assert wallet.perform("report-submit", data)["id"] == rid
+    assert "evidence_ids" not in wallet.core.call_args.args[1][2]
+
+
+def test_expired_report_upload_releases_draft_for_new_attempt():
+    wallet, _, _ = request_wallet()
+    data = dict(subject=next(iter(RECIPIENTS)), reason="IMPERSONATION")
+    rid = str(uuid4())
+    wallet.core = Mock(
+        side_effect=[
+            reply(201, id=str(uuid4())),
+            reply(410, error_code="RESOURCE_EXPIRED"),
+            reply(201, id=rid),
+        ]
+    )
+    assert wallet.perform("report-submit", data | report_image()) == {
+        "error": "EVIDENCE_UNAVAILABLE",
+        "rejected": True,
+    }
+    assert not wallet.reports
+    assert wallet.perform("report-submit", data)["id"] == rid
+    assert "evidence_ids" not in wallet.core.call_args.args[1][2]

@@ -288,6 +288,16 @@ for(const [state,label] of reportStates) templates.set("REPORT_"+state,"Báo cá
 let reporting=false;
 let recipients={};
 const reportEntries=new Map();
+const reportFile=el("report-file");
+const reportConsent=el("report-consent");
+function resetReportConsent(){
+  reportConsent.checked=false;
+  reportConsent.required=reportFile.files.length>0;
+  el("report-permission").hidden=!reportConsent.required;
+}
+reportFile.onchange=resetReportConsent;
+el("report-subject").onchange=resetReportConsent;
+el("report-reason").onchange=resetReportConsent;
 function reportChoices(data){
   if(data.reportChoices) recipients=data.reportChoices;
   const select=el("report-subject");
@@ -301,6 +311,8 @@ function reportChoices(data){
 function rememberReport(entry){
   const key=entry.subject+"/"+entry.reason;
   const row=reportEntries.get(key) || document.createElement("li");
+  if(row.dataset.receipt && !entry.receipt) return;
+  if(entry.receipt) row.dataset.receipt=entry.receipt;
   const button=document.createElement("button");
   button.type="button";
   button.className="secondary";
@@ -308,26 +320,59 @@ function rememberReport(entry){
   button.textContent=entry.receipt ? "Xem báo cáo · "+entry.receipt :
     "Thử gửi lại · "+reason+" · "+(recipients[entry.subject] || entry.subject);
   button.onclick=()=>reportCommand(entry.receipt ? {action:"report-read",report:entry.receipt} :
-    {action:"report-submit",subject:entry.subject,reason:entry.reason});
+    {action:"report-submit",subject:entry.subject,reason:entry.reason,attachment:entry.attachment===true});
   row.replaceChildren(button);
   reportEntries.set(key,row);
   el("report-history").append(row);
 }
-async function reportCommand(command){
+async function reportCommand(command,file){
   if(reporting) return;
   reporting=true;
   const panel=el("report-panel");
   const result=el("report-result");
   const submit=command.action==="report-submit";
-  if(submit && !reportEntries.has(command.subject+"/"+command.reason)) rememberReport(command);
+  const key=command.subject+"/"+command.reason;
+  if(file && (!reportConsent.checked || !["image/png","image/jpeg"].includes(file.type) ||
+      !file.size || file.size>10000000)){
+    result.textContent="Chọn ảnh PNG hoặc JPEG không rỗng, tối đa 10 MB và xác nhận đồng ý.";
+    reporting=false;
+    return;
+  }
+  if(submit) rememberReport(command);
   panel.querySelectorAll("button,input,select").forEach(node=>node.disabled=true);
   result.textContent="Đang kiểm tra báo cáo…";
   try{
-    const data=await post("/wallet",command);
-    if(data.rejected && submit){
-      const key=command.subject+"/"+command.reason;
+    let data;
+    if(file){
+      result.textContent="Đang tải ảnh lên…";
+      data=await post("/wallet",{...command,content:await readUpload(file),media:file.type,consent:true});
+    }else{
+      data=await post("/wallet",command);
+    }
+    for(let count=0;data.pending && count<30;count++){
+      result.textContent="Đang kiểm tra ảnh…";
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      data=await post("/wallet",command);
+    }
+    if(data.pending){
+      result.textContent="Ảnh vẫn đang được kiểm tra. Chọn Thử gửi lại để tiếp tục.";
+      return;
+    }
+    if(submit && data.rejected){
       reportEntries.get(key)?.remove();
       reportEntries.delete(key);
+    }
+    const attachmentErrors=new Map([
+      ["TLS_REQUIRED","Cần kết nối bảo mật để gửi ảnh. Báo cáo chưa được gửi."],
+      ["FILE_REQUIRED","Chọn lại ảnh ban đầu và xác nhận đồng ý để tiếp tục gửi báo cáo."],
+      ["FILE_MISMATCH","Ảnh không khớp với lần gửi trước. Hãy kiểm tra lại báo cáo và ảnh đã chọn."],
+      ["EVIDENCE_UNAVAILABLE","Không thể sử dụng ảnh này. Báo cáo chưa được gửi."]
+    ]);
+    if(attachmentErrors.has(data.error)){
+      result.textContent=attachmentErrors.get(data.error);
+      return;
+    }
+    if(data.rejected && submit){
       result.textContent=data.error==="STATE_CONFLICT"
         ? "Không thể thay đổi bằng chứng bằng cách gửi lại. Hãy tra cứu báo cáo trước bằng mã biên nhận."
         : "Không thể gửi báo cáo này. Hãy kiểm tra lại đối tượng và dấu hiệu đã chọn.";
@@ -346,7 +391,13 @@ async function reportCommand(command){
       return;
     }
     if(!reportStates.has(data.status)) throw Error();
-    if(submit) rememberReport({...command,receipt:data.id});
+    if(submit){
+      rememberReport({...command,receipt:data.id});
+      if(file){
+        reportFile.value="";
+        resetReportConsent();
+      }
+    }
     el("report-id").value=data.id;
     result.textContent=reportStates.get(data.status)+" · Mã báo cáo "+data.id+". Hãy lưu mã này để tra cứu.";
   }catch{
@@ -358,7 +409,9 @@ async function reportCommand(command){
 }
 el("report-form").onsubmit=event=>{
   event.preventDefault();
-  reportCommand({action:"report-submit",subject:el("report-subject").value,reason:el("report-reason").value});
+  const file=reportFile.files[0];
+  reportCommand({action:"report-submit",subject:el("report-subject").value,
+    reason:el("report-reason").value,attachment:!!file},file);
 };
 el("report-lookup").onsubmit=event=>{
   event.preventDefault();

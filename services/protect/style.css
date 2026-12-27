@@ -46,9 +46,9 @@ summary{cursor:pointer;font-weight:650}
 #supplement-status{padding:.8rem;background:#e5f0ed;border-radius:.7rem}
 #supplement-status[data-state=UNKNOWN],#supplement-status[data-state=RETRY]{background:#fff4d7;color:#603e07}
 #supplement-warning{color:#8d281b}
-#supplement .permission{display:flex;gap:.7rem;align-items:flex-start;font-weight:500;cursor:pointer}
-#supplement-consent{flex:none;accent-color:#056353;width:1.35rem;height:1.35rem;margin:.1rem 0}
-#supplement-file{padding:.55rem;min-height:3rem}
+#supplement .permission,#report-permission:not([hidden]){display:flex;gap:.7rem;align-items:flex-start;font-weight:500;cursor:pointer}
+#supplement-consent,#report-consent{flex:none;accent-color:#056353;width:1.35rem;height:1.35rem;margin:.1rem 0}
+#supplement-file,#report-file{padding:.55rem;min-height:3rem}
 #supplement-upload:disabled{cursor:not-allowed}
 
 #report-history{padding:0;list-style:none}

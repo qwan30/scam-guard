@@ -60,6 +60,10 @@
 <option value="URGENT_PAYMENT">Thúc ép chuyển tiền</option>
 <option value="SUSPECTED_SCAM">Dấu hiệu lừa đảo khác</option>
 </select>
+<label for="report-file">Đính kèm ảnh mô phỏng (không bắt buộc)</label>
+<small id="report-hint">PNG hoặc JPEG, tối đa 10 MB. Không gửi dữ liệu cá nhân, mật khẩu hay mã OTP.</small>
+<input id="report-file" type="file" accept="image/png,image/jpeg" aria-describedby="report-hint">
+<label class="permission" id="report-permission" hidden><input type="checkbox" id="report-consent">Tôi đồng ý cho ScamGuard xử lý ảnh để kiểm tra bằng chứng và đính kèm ảnh vào báo cáo khi tôi nhấn Gửi báo cáo.</label>
 <button>Gửi báo cáo</button>
 </form>
 <ul id="report-history"></ul>

@@ -98,7 +98,8 @@ class Wallet:
         page.raise_for_status()
         return page.json()
 
-    def upload_image(self, item, data):
+    @staticmethod
+    def image(data):
         media = data["media"]
         if data.get("consent") is not True or media not in ("image/png", "image/jpeg"):
             raise ValueError()
@@ -106,7 +107,12 @@ class Wallet:
         magic = bytes.fromhex("89504e470d0a1a0a" if media == "image/png" else "ffd8ff")
         if not raw.startswith(magic) or len(raw) > 10_000_000:
             raise ValueError()
-        digest = hashlib.sha256(raw).hexdigest()
+        return media, raw, hashlib.sha256(raw).hexdigest()
+
+    def upload_image(self, item, data):
+        return self.store_image(item, *self.image(data))
+
+    def store_image(self, item, media, raw, digest):
         if item.setdefault("digest", digest) != digest:
             return {"error": "FILE_MISMATCH"}
         nonce = item.setdefault("nonce", uuid4())
@@ -148,6 +154,8 @@ class Wallet:
                 timeout=15,
                 allow_redirects=False,
             )
+            if result.status_code == 410:
+                return {"error": "RESOURCE_EXPIRED"}
             if result.status_code != 204 and result.status_code not in (403, 409):
                 return {"error": "UPLOAD_FAILED"}
             item["stored"] = result.status_code == 204
@@ -295,13 +303,68 @@ class Wallet:
             and (not self.active or subject != self.active["id"])
         ):
             raise ValueError()
-        entry = self.reports.setdefault(identity, dict(key=str(uuid4())))
+        if data.keys() - {
+            "action",
+            "subject",
+            "reason",
+            "attachment",
+            "media",
+            "content",
+            "consent",
+        }:
+            raise ValueError()
+        if type(data.get("attachment", False)) is not bool:
+            raise ValueError()
+        image = None
+        if data.keys() & {"media", "content", "consent"}:
+            if not self.url.startswith("https://"):
+                return {"error": "TLS_REQUIRED"}
+            if data.get("attachment") is False:
+                raise ValueError()
+            image = self.image(data)
+        entry = self.reports.get(identity)
+        if entry is None:
+            if data.get("attachment") and not image:
+                return {"error": "FILE_REQUIRED"}
+            entry = dict(key=str(uuid4()))
+            if image:
+                entry["digest"] = image[2]
+            self.reports[identity] = entry
+        if (image and entry.get("digest") != image[2]) or (
+            data.get("attachment") and "digest" not in entry
+        ):
+            return {"error": "FILE_MISMATCH"}
         if "receipt" in entry:
             return self.report("report-read", dict(report=entry["receipt"]))
-        response = self.core(
-            "/reports",
-            (entry["key"], None, dict(subject_ref=subject, reason_code=reason)),
-        )
+        if data.get("attachment") is False and "digest" in entry:
+            return {"error": "FILE_MISMATCH"}
+        body = dict(subject_ref=subject, reason_code=reason)
+        if "digest" in entry:
+            if not entry.get("submitted"):
+                if not image:
+                    return {"error": "FILE_REQUIRED"}
+                failure = self.store_image(entry, *image)
+                if failure == {"error": "RESOURCE_EXPIRED"}:
+                    self.reports.pop(identity)
+                    return {"error": "EVIDENCE_UNAVAILABLE", "rejected": True}
+                if failure:
+                    return failure
+            if not entry.get("sending"):
+                evidence = self.core("/evidence/" + entry["eid"])
+                if evidence.status_code in (403, 404, 410):
+                    self.reports.pop(identity)
+                    return {"error": "EVIDENCE_UNAVAILABLE", "rejected": True}
+                if evidence.status_code != 200:
+                    return {"error": evidence.json()["error_code"]}
+                state = evidence.json()["status"]
+                if state in ("REJECTED", "FAILED", "DELETED", "EXPIRED"):
+                    self.reports.pop(identity)
+                    return {"error": "EVIDENCE_UNAVAILABLE", "rejected": True}
+                if state != "READY":
+                    return {"pending": True}
+                entry["sending"] = True
+            body["evidence_ids"] = [entry["eid"]]
+        response = self.core("/reports", (entry["key"], None, body))
         if response.status_code != 201:
             code = response.json()["error_code"]
             if code in ("STATE_CONFLICT", "MALFORMED_REQUEST", "RESOURCE_NOT_FOUND"):
@@ -639,7 +702,16 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(raw)
             if not isinstance(data, dict) or (
                 size > 2048
-                and (data.get("action") != "supplement" or data.get("step") != "upload")
+                and not (
+                    (
+                        data.get("action") == "supplement"
+                        and data.get("step") == "upload"
+                    )
+                    or (
+                        data.get("action") == "report-submit"
+                        and isinstance(data.get("content"), str)
+                    )
+                )
             ):
                 return self.reply(400, {})
             with self.server.wallet.lock:
@@ -659,7 +731,12 @@ class Handler(BaseHTTPRequestHandler):
                 if data["action"] == "open" and "error" not in result:
                     result["reportChoices"] = RECIPIENTS
                     result["reports"] = [
-                        dict(subject=k[0], reason=k[1], receipt=v.get("receipt"))
+                        dict(
+                            subject=k[0],
+                            reason=k[1],
+                            receipt=v.get("receipt"),
+                            **({"attachment": True} if "digest" in v else {}),
+                        )
                         for k, v in self.server.wallet.reports.items()
                     ]
                     result["appeals"] = [
