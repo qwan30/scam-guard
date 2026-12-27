@@ -6,7 +6,11 @@
 
 ## Phạm vi phiên bản
 
-Nhánh cục bộ `codex/validation-v52` bắt đầu từ mã 9Router đã commit `62b28bc` và bản sửa 5 mô-đun `d777b25`. Sau khi đóng băng kết quả V52, nhánh tích hợp thêm commit `6db50f4` tại `4e4e902`. Giữ giao diện tối và thêm bộ chọn cho đối chiếu tên. Chỉ giải quyết xung đột tại worktree riêng. Không thay đổi mã đang sửa ở phiên 9Router. Không dùng kết quả mô hình V52 để nhận là đã đánh giá một mô hình mới trên V53.
+**Bản tích hợp cuối** · `codex/validation-v54` tại `D:/projects/sg-integration-v54` kết hợp mốc V53 đã kiểm chứng `8cb9737` với hai commit 9Router đã hoàn tất đến `2fd11be`. Không thay đổi nhánh nguồn. [Bằng chứng V54](runs-v54.txt) tách các lần kiểm tra này khỏi kết quả V52 và V53. Đối với luồng thiếu tiền sau duyệt, Chrome qua cả ba ca có và không mất phản hồi. Thông báo cho biết tiền chưa chuyển, khách có thể đánh giá lại hoặc hủy. Không sử dụng lại quyền duyệt cũ.
+
+**measured** · V54 qua Gate A tự động tại `79dd6d3`, 217 kiểm thử Python và 2 kiểm thử con, 48 kiểm thử Java. Với từng bên gửi và nhận, thử lần lượt số dư thiếu, sai, cũ và ở trạng thái bất thường. Cả 8/8 ca đều chặn hai lần xác nhận cùng khóa bằng HTTP 503. Sau 16 lượt thử, không thấy thay đổi ngoài ý muốn trong 13 bảng được theo dõi. Phép thử chỉ so sánh trạng thái trước và sau các lần xác nhận khi đã đưa lỗi vào.
+
+Nhánh cục bộ `codex/validation-v52` bắt đầu từ mã 9Router đã commit `62b28bc` và bản sửa 5 mô-đun `d777b25`. Sau khi đóng băng kết quả V52, nhánh tích hợp thêm commit `6db50f4` tại `4e4e902`. Giữ giao diện tối và thêm bộ chọn cho đối chiếu tên. Chỉ giải quyết xung đột tại worktree riêng. Không thay đổi mã đang sửa ở phiên 9Router. Kết quả mô hình được đo tại V52. V53 và V54 kiểm tra tích hợp lại các mô hình đó.
 
 **measured** · Gate A tự động qua trên cả `d3629df` và `4e4e902`. V53 qua 213 kiểm thử Python và 2 kiểm thử con, 48 kiểm thử Java, 101 thao tác OpenAPI và 53 migration PostgreSQL. Chrome 320 px qua bốn kết quả đối chiếu tên, mất phản hồi và thu hồi sau hủy với 0 bút toán. Kafka đối chiếu 30 sự kiện trong kịch bản người nhận, kể cả phát lại. Danh bạ thay đổi rồi khôi phục không làm sống lại kết quả cũ. Kiểm thử bổ sung `e566998` nhận HTTP 503 và 0 bút toán trong cả hai trường hợp số dư lưu tạm bị sai và bị thiếu. OSV không báo vấn đề trong phần đã quét, riêng lượt kiểm tra POM của Core lọc 6 gói nội bộ hoặc không quét được.
 
@@ -22,17 +26,17 @@ Nhánh cục bộ `codex/validation-v52` bắt đầu từ mã 9Router đã comm
 
 ## Trạng thái Gate B
 
-**IN_PROGRESS** trong [sổ nghiệm thu](../../docs/release-gates.md). Reviewer độc lập chấp nhận các kiểm thử tài chính đã chạy. Các dòng sau đối chiếu [ma trận RC](../../SPEC.md#L2572) với [lịch chạy V53](runs-v53.txt). Không có chữ ký phát hành hoặc chứng nhận bên ngoài.
+**IN_PROGRESS** trong [sổ nghiệm thu](../../docs/release-gates.md). Reviewer độc lập chấp nhận các kiểm thử tài chính đã chạy. Các dòng sau đối chiếu [ma trận RC](../../SPEC.md#L2572) với [lịch chạy V53](runs-v53.txt) và [hồi quy V54](runs-v54.txt). Không có chữ ký phát hành hoặc chứng nhận bên ngoài.
 
 | Mã | Kết quả kỹ thuật | Giới hạn |
 |---|---|---|
 | RC-T01 | 55 quyết định, 32 phép chiếu, 12 replay và các nhánh null action. | Dùng tín hiệu được cấp trong sandbox. |
 | RC-T02 | Kiểm số dư, cạnh tranh chi, 32 xác nhận, bắt lỗi số dư thiếu và sai trước ghi. | Trên Core, PostgreSQL và các tài khoản giả lập. |
 | RC-T03 | Xung đột key và reference, hết lease, khởi động lại, 7 ngày và kiểm quyền. | Tombstone được thử bằng dịch thời gian trong fixture. |
-| RC-T05 | Chuyển trạng thái theo seed, tranh chấp khi hủy, duyệt và thu hồi. | Cần đối chiếu đủ từng trạng thái phụ và adapter trước ký. |
-| RC-T08 | Cắt sau khi Kafka xác nhận, phát lặp, khôi phục, lỗ hổng thứ tự và cô lập replay. | Chưa có đủ bằng chứng triển khai song song reader cũ/mới và v2. |
-| RC-T09 | Kiểm ràng buộc, quyền người nhận thay đổi, tag và báo cáo, sửa luồng phát lại. | Cần bằng chứng tái dựng riêng liên kết report–case từ đầu. |
-| RC-T13 | Sau duyệt, số dư thay đổi khiến giao dịch phải đánh giá lại. | Cần kiểm tra nội dung thông báo này với người dùng. |
+| RC-T05 | [Kiểm tra ánh xạ thao tác và 50 seed](../../tests/contract/test_alpha.py), tranh chấp khi hủy, duyệt và thu hồi. | Bộ kiểm tra hợp đồng không chứng minh mọi trạng thái phụ đã có giao diện. |
+| RC-T08 | [Bộ đọc v1/v2 theo hai thứ tự](../../alpha/events.py), cắt sau khi Kafka xác nhận, phát lặp, khôi phục, thiếu sự kiện giữa chuỗi và cô lập replay. | V2 mới được kiểm ở mức hợp đồng. Chưa triển khai song song hai bộ đọc trên hệ thống đang phục vụ. |
+| RC-T09 | [Kiểm liên kết báo cáo](../../tests/db/associations.sql) không có khóa trực tiếp tới case. Tái dựng đúng bản 1 trước khi sửa và bản 2 tại thời điểm sửa, cả trên DB mới lẫn DB nâng cấp. | Tái dựng trên tình huống kiểm thử, chưa đo tải tái dựng quy mô lớn. |
+| RC-T13 | Sau duyệt, số dư thay đổi khiến giao dịch phải đánh giá lại. Thử thông báo V54 sau tải lại, từ chối bản cũ và hủy. | Chưa có phép đo mức hiểu của người dùng. |
 
 ## Mô hình và độ tin cậy
 
@@ -76,3 +80,9 @@ Bộ độc lập gồm 1.440 hộ giả lập, trong đó 480 chưa rõ đượ
 **inferred** · Không thể quy toàn bộ độ trễ cho Core. Chưa có số đo Risk API riêng ở 200 RPS liên tục cùng 1.000 event/s trong 15 phút. Mốc p95 ≤100 ms, p99 ≤250 ms và yêu cầu phản hồi đúng hạn chưa được xác nhận. Cần tách máy phát tải, dùng kết nối thường trực, nhiều khách và đo riêng từng chặng trước khi tối ưu.
 
 **Chưa đo trên người thật.** [NFR-12](../../SPEC.md#L966) đặt mục tiêu thành công tác vụ ≥90%. Cần đo riêng việc hiểu đúng tình trạng tiền và bước tiếp theo. Mốc hoàn tất hợp lệ 95% là giả định tính cỡ mẫu. [Đề xuất](../../docs/plan/06-pre-wp02.md#L68) yêu cầu cận dưới một phía 95% của chênh lệch hoàn tất lớn hơn −1 điểm phần trăm. Giảm thời gian điều tra ≥20% cũng là mục tiêu. [Kế hoạch đo, điểm hòa vốn và giả định năng lực](value.md) tách chi phí lỗi khỏi chi phí thành công. Chưa có số tiền ngăn mất, ROI hoặc kết quả khảo sát thực tế.
+
+## Quyết định sản phẩm tiếp theo
+
+1. Giữ đối chiếu tên và Scam Check là lựa chọn của người gửi. Quyền chuyển tiền vẫn do Core kiểm tra. Không tự chặn giao dịch bằng mô hình hoặc suy rằng không thấy dấu hiệu nghĩa là an toàn.
+2. Chỉ thử nghiệm mô hình tiếp theo trên dữ liệu phát triển có tín hiệu thực sự đến trước lúc quyết định và được phép dùng. So sánh cùng giao dịch giữa quy tắc của host và quy tắc cộng tư vấn. Khóa trước nhóm thiếu ngữ cảnh, tín hiệu mâu thuẫn, độ phủ, chi phí và chỉ số cảnh báo nhầm. Dùng bộ giữ kín mới. Không điều chỉnh theo 1.440 hộ vừa chấm.
+3. Ưu tiên kiểm thử hiệu năng trên thiết bị tách biệt và hoàn thiện bằng chứng UI theo từng hành trình. Chưa có lý do dựa trên kết quả này để tăng chi phí graph hay nhiều agent. Gate C–E chưa đủ điều kiện và pilot vẫn bị chặn.

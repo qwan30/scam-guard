@@ -17,7 +17,7 @@ if ($LASTEXITCODE) { throw 'DB' }
 mvn -o -B -ntp -f services/core/pom.xml package
 if ($LASTEXITCODE) { throw 'Core' }
 New-Item -ItemType Directory -Force build | Out-Null
-foreach ($case in 'payee/run_payee','wallet/run_protect_payee','wallet/run_protect','wallet/run_grant_race','wallet/run','wallet/run_reconcile','wallet/run_k4','wallet/run_demo_checks','wallet/run_tags','cases/run_review','wallet/run_policy','wallet/run_capacity_probe') {
+foreach ($case in 'payee/run_payee','wallet/run_protect_payee','wallet/run_protect','wallet/run_grant_race','wallet/run','wallet/run_reconcile','wallet/run_k4','wallet/run_demo_checks','wallet/run_tags','cases/run_review','wallet/run_policy','wallet/run_capacity_probe','wallet/run_reports','wallet/run_protect_funds','wallet/run_balance_fences') {
     python -Bu "tests/$case.py"
     if ($LASTEXITCODE) { throw $case }
 }

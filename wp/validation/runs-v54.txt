@@ -1,0 +1,110 @@
+V54 integration f5eef1a, Gate A and RC-T09 at 79dd6d3
+Selected console output, repeated assertions are not additional test cases.
+
+[gate-final]
+PASS OpenAPI 3.1.1 101 operations, error catalog and replay
+Python / JSON Schema passed {'decisions': 55, 'projections': 32, 'replays': 12}
+TypeScript / Ajv passed shared vectors
+Java / networknt passed shared vectors
+psql:<stdin>:55: NOTICE:  PASS RC-T09 report membership rebuilt from versioned junction before and at correction
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+psql:<stdin>:55: NOTICE:  PASS RC-T09 report membership rebuilt from versioned junction before and at correction
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore
+4:49AM INF no leaks found
+No issues found
+PASS Gate A automated checks
+
+[core]
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+[pytest]
+217 passed, 2 subtests passed in 125.13s (0:02:05)
+
+[run_protect_funds]
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T13 loss=core debit=HELD 422, reload, revoked unused grant, stale 412, fresh HOLD, cancellation and only the competing debit
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T13 loss=browser debit=ALLOW_READY 422, reload, revoked unused grant, stale 412, fresh HOLD, cancellation and only the competing debit
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T13 loss=None debit=HELD 422, reload, revoked unused grant, stale 412, fresh HOLD, cancellation and only the competing debit
+
+[run_grant_race]
+PASS review grant expired EXPIRED|f|0
+PASS review grant revoke first REVOKED|f|0
+PASS review grant confirm first CONSUMED|t|1
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+[run]
+PASS missing snapshot rejected
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay
+
+[run_reconcile]
+PASS absent stream installation cannot silently fall back to Core
+PASS historical destination, receipt amount and outbox sequence corruption
+PASS make reconcile
+PASS corrupted and missing balance block confirmation without a posting
+PASS scoped control totals, least privilege, CLI exit codes, corrupted and missing balance, missing outbox
+
+[run_protect_payee]
+PASS owner-only grant recovery, delayed grant cancellation, concurrent regular and interrupted withdrawal
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS 320px Chrome explicit payee consent, four directory outcomes, lost reply, stale read, unchanged recipients and withdrawal after cancellation with zero postings
+
+[run_balance_fences]
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 payer missing snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 payer corrupt snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 payer stale snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 payer unhealthy snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 receiver missing snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 receiver corrupt snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 receiver stale snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 receiver unhealthy snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+
+[reports]
+PASS report races, owner isolation, cross-key dedup and concurrent quota with retry guidance
+PASS concurrent tag insertion forces rollback before revocation and fresh lock plan
+PASS revoked report invalidates seeded verified tag and advances tag authority
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS G12 assigned case list, source checks, independent review, withdrawal, terminal revocation, original replay and unchanged payments
+
+[shadow54]
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS isolated B0/B1/B2 shadow scoring, exact window inputs, missing device, payee withdrawal, replay, tenant and posting isolation
+
+[review54]
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval ALLOW_READY
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+[k454]
+PASS K4 missing and offline signals persist explicit null actions, deny confirmation and leave ledger untouched
+PASS K4 persistence fault returns 503, no new decision, GET and fenced same-key reevaluation after lease
+PASS K4 degraded warning requires acknowledgment, DB outage returns 503, GET before retry, same-key replay and one posting
