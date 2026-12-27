@@ -4,7 +4,7 @@
 
 ## Kết quả đo được (measured)
 
-Trên mã ea2f6af, Core qua TLS cục bộ, PostgreSQL 16.13 với 52 migration và CheckWorker trả 18 kết quả READY. Nhãn đổi ở 9/9 cặp, khóa hướng dẫn đổi ở 7/9 cặp. Hai yêu cầu riêng thiếu cả chữ và ảnh hoặc chỉ có khoảng trắng đều trả HTTP 400 MALFORMED_REQUEST và không tạo việc chờ xử lý. Lệnh chuyển và bút toán giữ nguyên. Kiểm tra nhật ký đạt.
+Trên mã 1175c51, Core qua TLS cục bộ, PostgreSQL 16.13 với 52 migration và CheckWorker trả 18 kết quả READY. Nhãn đổi ở 9/9 cặp, khóa hướng dẫn đổi ở 7/9 cặp. Hai yêu cầu riêng thiếu cả chữ và ảnh hoặc chỉ có khoảng trắng đều trả HTTP 400 MALFORMED_REQUEST và không tạo việc chờ xử lý. Lệnh chuyển và bút toán giữ nguyên. Kiểm tra nhật ký đạt.
 
 Trong bảng, U là UNCERTAIN, S là SUSPICIOUS, N là NO_OBVIOUS_SIGNALS. Các khóa VERIFY_ được viết gọn bằng phần sau dấu gạch dưới.
 
@@ -24,7 +24,7 @@ Cặp local dùng [mẫu evidence](../../tests/evidence/run_binding.py) với PN
 
 ## Diễn giải (inferred)
 
-Ở cặp education, [Core](../../services/core/src/main/java/sentinel/CheckSignals.java) chỉ áp dụng ngoại lệ khi toàn bộ nội dung sau chuẩn hóa khớp mẫu chủ đề học về OTP. Thêm yêu cầu gửi mã sẽ làm mất ngoại lệ này. Ở cặp deposit, dấu hiệu chuyển tiền xuất hiện khi nội dung nhắc cả tiền cọc và người lạ. Hai cụm có thể thuộc hai câu không liên quan. Nhãn N không bảo đảm an toàn. Đây là ví dụ tổng hợp chọn theo quy tắc, không có nhãn gian lận thực tế. Không suy ra độ chính xác, tỷ lệ báo nhầm, mức hiểu của người dùng hoặc hiệu quả ngăn mất tiền. Không huấn luyện hay dùng tập kiểm thử giữ kín.
+Ở cặp education, [Core](../../services/core/src/main/java/sentinel/CheckSignals.java) chỉ áp dụng ngoại lệ khi toàn bộ nội dung sau chuẩn hóa khớp mẫu chủ đề học về OTP. Thêm yêu cầu gửi mã sẽ làm mất ngoại lệ này. Ở cặp deposit, dấu hiệu chuyển tiền xuất hiện khi tiền cọc và người lạ xuất hiện trong cùng đoạn câu. Core tách đoạn ở dấu chấm, chấm hỏi, chấm than, chấm phẩy hoặc xuống dòng. Kiểm thử Core xác nhận “Tiền cọc mỗi người là 50 nghìn” không tạo dấu hiệu chuyển tiền và “Đừng đặt cọc cho người lạ” được xử lý như lời cảnh báo. Khi viết không dấu, “nguoi la” vẫn có thể mang cả hai nghĩa. Nhãn N không bảo đảm an toàn. Đây là ví dụ tổng hợp chọn theo quy tắc, không có nhãn gian lận thực tế. Không suy ra độ chính xác, tỷ lệ báo nhầm, mức hiểu của người dùng hoặc hiệu quả ngăn mất tiền. Không huấn luyện hay dùng tập kiểm thử giữ kín.
 
 ## Chạy lại
 
