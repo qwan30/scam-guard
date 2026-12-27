@@ -1,0 +1,39 @@
+Protect WF-01 advisory scope on bce9c0b SHA256
+services/core/target/wallet-1.0.0.jar 75e0cced0c26886f5ba24be5673ecf39287d76e67a9018ab400f75687aefe02d
+services/protect/app.js 7633a473e40e9fed8209a807310025671a981edc17b1ab9ea66903e4752bf451
+services/protect/checks.js 5609e5ddf27c343c543943bc124ffc8275e38a8a1ad112d5fdd714707e3236ce
+services/protect/index.html 37fef8a68c3d046319f8d4c5c089872cc126b59c381e70f8e7e2a0ac3f6c2df5
+services/protect/scam.py 084fd985bc6b32a2bf9142c10aff647870f5091ee200cedc2220e17fa94deb50
+services/protect/server.py 5018c4a254420a2fad5eb0e927c5af266f7a5d2d83db59ac108584801827faea
+services/protect/style.css c53c57b18e55d13e336a6580116eb3bb07d0291d9ee91c2d5d7cc8edcb84391c
+services/protect/test_scam.py 345e612f1bc037fb16d7ac11758bb272f5d2395c65fc2d925961bdfab1710cc1
+tests/wallet/run_protect_checks.py 6d6141a949729cd6ae698cd505d8a876633219bb857681076d570210807b4da5
+
+All 50 packaged SQL migrations match source bytes.
+PostgreSQL 16.13 UTC on Windows via @embedded-postgres/windows-x64@16.13.0-beta.17 for native browser tests.
+
+python -m pytest -q services/protect
+52 passed in 1.00s
+
+python tests/db/run.py (Docker)
+Flyway validated clean V50
+Flyway validated upgrade V1
+Flyway validated upgrade V50
+PASS PostgreSQL clean, upgrade and restore
+
+python tests/wallet/run_restart_native.py
+Flyway validated postgres V50
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS Chrome gateway restarts reject old cookies, replay create with the original key and restore one posted receipt without resending confirmation
+server stopped
+
+python tests/wallet/run_protect_checks.py
+Flyway validated postgres V50
+Decoder sha256:45ae3d21eff44bc2ec3ad128f09e72de8ead0293193774ba54992c4794e55531 fixtures sha256:501d151c83201627c77298d65ac67117870d22cce8aca5fb5d1648f758ff399d
+PASS Chrome explicit consent, OTP warning, reload, withdrawal and expired receipt
+PASS Chrome queued cancellation leaves no claimable job
+PASS Chrome image-only TLS upload, isolated Vietnamese OCR, unknown QR, advisory and no links
+PASS Chrome second tab withdrawal during OCR removes pending text before refresh
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS Chrome mixed input, TLS upload, synthetic V19 OCR and flagged QR, automatic polling, redaction and unchanged draft, intents and postings
+server stopped

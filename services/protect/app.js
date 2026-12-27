@@ -36,6 +36,7 @@ function button(text,action,secondary=false){
   el("actions").append(b);
 }
 function render(data){
+  if(data.reportChoices) el("check").hidden=false;
   reportChoices(data);
   el("actions").replaceChildren();
   el("dispute").hidden=true;

@@ -15,9 +15,15 @@ from uuid import UUID, uuid4, uuid5
 import requests
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+if __package__:
+    from .scam import check
+else:
+    from scam import check
+
 ROOT = Path(__file__).parent
 ASSETS = {
     "/": ("index.html", "text/html"),
+    "/checks.js": ("checks.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
@@ -59,13 +65,18 @@ class Recovery:
             if row:
                 blob = row[0]
                 data = json.loads(self.cipher.decrypt(blob[:12], blob[12:], self.scope))
+                wallet.scam = data.get("scam", wallet.scam)
                 wallet.active = data["active"]
                 wallet.pending = data["pending"]
                 wallet.completion = data["completion"]
                 wallet.supplements = data["supplements"]
                 wallet.reports = {tuple(k): v for k, v in data["reports"]}
                 wallet.appeals = {tuple(k): v for k, v in data["appeals"]}
-                for item in (*wallet.supplements.values(), *wallet.reports.values()):
+                for item in (
+                    wallet.scam,
+                    *wallet.supplements.values(),
+                    *wallet.reports.values(),
+                ):
                     if "nonce" in item:
                         item["nonce"] = UUID(item["nonce"])
             self.save(wallet)
@@ -75,6 +86,7 @@ class Recovery:
 
     def save(self, wallet):
         data = dict(
+            scam=wallet.scam,
             active=wallet.active,
             pending=wallet.pending,
             completion=wallet.completion,
@@ -96,6 +108,7 @@ class Wallet:
             raise ValueError("Loopback Core required")
         if verify is not True and not (isinstance(verify, str) and verify):
             raise ValueError("TLS verification required")
+        self.scam = dict(generation=str(uuid4()))
         self.supplements = {}
         self.url = url
         self.token = token
@@ -237,6 +250,27 @@ class Wallet:
             return {"error": complete.json()["error_code"]}
         item["submitted"] = True
 
+    def withdraw_image(self, item):
+        if "consent" in item:
+            route = "/consents/" + item["consent"]
+            revoke = self.core(
+                route + "/withdraw",
+                (str(uuid5(item["nonce"], "withdraw")), '"1"', None),
+            )
+            if revoke.status_code in (409, 410, 412):
+                current = self.core(route)
+                if (
+                    current.status_code == 200
+                    and current.json()["status"] == "WITHDRAWN"
+                ):
+                    revoke = current
+        else:
+            revoke = self.core(
+                "/internal/protect/cancel-evidence-grant",
+                (str(item["nonce"]), None, None),
+            )
+        return revoke
+
     def supplement(self, data):
         if not self.url.startswith("https://"):
             return {"error": "TLS_REQUIRED"}
@@ -259,24 +293,7 @@ class Wallet:
             step = item["pending"]
         if step == "withdraw" and item.get("nonce"):
             item["pending"] = "withdraw"
-            if "consent" in item:
-                route = "/consents/" + item["consent"]
-                revoke = self.core(
-                    route + "/withdraw",
-                    (str(uuid5(item["nonce"], "withdraw")), '"1"', None),
-                )
-                if revoke.status_code in (409, 410, 412):
-                    current = self.core(route)
-                    if (
-                        current.status_code == 200
-                        and current.json()["status"] == "WITHDRAWN"
-                    ):
-                        revoke = current
-            else:
-                revoke = self.core(
-                    "/internal/protect/cancel-evidence-grant",
-                    (str(item["nonce"]), None, None),
-                )
+            revoke = self.withdraw_image(item)
             if revoke.status_code != 200:
                 if 400 <= revoke.status_code < 500:
                     item.pop("pending", None)
@@ -554,6 +571,14 @@ class Wallet:
         return result
 
     def perform(self, action, data):
+        if action in (
+            "check-status",
+            "check-submit",
+            "check-cancel",
+            "check-withdraw",
+            "check-new",
+        ):
+            return check(self, action, data)
         if action in ("report-read", "report-submit"):
             return self.report(action, data)
         if action == "supplement":
@@ -762,7 +787,7 @@ class Handler(BaseHTTPRequestHandler):
                 or self.headers.get("Content-Type") != "application/json"
             ):
                 return self.reply(403, {})
-            if not 0 < size <= 13_334_000:
+            if not 0 < size <= 13_384_000:
                 return self.reply(400, {})
             raw = self.rfile.read(size)
             if (
@@ -774,13 +799,20 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict) or (
                 size > 2048
                 and not (
-                    (
-                        data.get("action") == "supplement"
-                        and data.get("step") == "upload"
-                    )
+                    data.get("action") == "check-submit"
+                    or (data.get("action") == "check-status" and size <= 50_000)
                     or (
-                        data.get("action") == "report-submit"
-                        and isinstance(data.get("content"), str)
+                        size <= 13_334_000
+                        and (
+                            (
+                                data.get("action") == "supplement"
+                                and data.get("step") == "upload"
+                            )
+                            or (
+                                data.get("action") == "report-submit"
+                                and isinstance(data.get("content"), str)
+                            )
+                        )
                     )
                 )
             ):

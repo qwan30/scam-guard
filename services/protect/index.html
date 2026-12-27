@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chuyển tiền · ScamGuard</title>
 <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+<script src="/checks.js" defer></script>
 </head>
 <body>
 <header><div><strong>ScamGuard</strong> <span>Ví mô phỏng</span></div></header>
@@ -44,6 +45,33 @@
 </div>
 <div id="actions"></div>
 <p role="status" id="progress"></p>
+</section>
+<section id="check" aria-labelledby="check-title" hidden>
+<h2 id="check-title">Kiểm tra dấu hiệu lừa đảo</h2>
+<details id="check-panel">
+<summary>Kiểm tra tin nhắn hoặc ảnh trước khi trả tiền</summary>
+<p>Không bắt buộc. Kết quả chỉ để tham khảo, không liên kết với giao dịch và không chuyển tiền.</p>
+<p id="check-warning" role="alert"></p>
+<div role="status" aria-atomic="true" tabindex="-1" id="check-result">
+<p id="check-status"></p>
+<p id="check-advice"></p>
+<small id="check-reference"></small>
+</div>
+<form id="check-form" hidden autocomplete="off">
+<small id="check-privacy">Chỉ dùng dữ liệu mô phỏng. Che thông tin cá nhân, mật khẩu và mã OTP trước khi gửi.</small>
+<label for="check-text">Nội dung tin nhắn (tối đa 4.096 ký tự)</label>
+<textarea id="check-text" rows="4" maxlength="4096" spellcheck="false" autocorrect="off" aria-describedby="check-privacy"></textarea>
+<label for="check-image">Ảnh thay cho tin nhắn hoặc gửi kèm</label>
+<small id="check-size">Một ảnh PNG hoặc JPEG, tối đa 10 MB.</small>
+<input id="check-image" type="file" accept="image/png,image/jpeg" aria-describedby="check-size check-privacy">
+<label class="permission"><input id="check-consent" type="checkbox" required>Tôi đồng ý cho ScamGuard đọc và xử lý nội dung đã chọn để kiểm tra dấu hiệu lừa đảo.</label>
+<button id="check-submit" disabled>Gửi kiểm tra</button>
+</form>
+<button type="button" id="check-refresh" class="secondary" hidden>Cập nhật kết quả kiểm tra</button>
+<button type="button" id="check-cancel" hidden>Hủy kiểm tra</button>
+<button type="button" id="check-withdraw" class="secondary" hidden>Rút lại sự đồng ý kiểm tra</button>
+<button type="button" id="check-new" hidden>Kiểm tra nội dung khác</button>
+</details>
 </section>
 <section aria-labelledby="report-title">
 <h2 id="report-title">Báo cáo dấu hiệu lừa đảo</h2>
