@@ -45,3 +45,7 @@ benchmark-data:
 .PHONY: bootstrap
 bootstrap:
 	@$(PYTHON) -X utf8 tests/wallet/local_bootstrap.py
+
+.PHONY: up migrate seed down
+up migrate seed down:
+	@$(PYTHON) -X utf8 tests/wallet/local_stack.py $@
