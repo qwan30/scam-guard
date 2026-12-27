@@ -13,7 +13,7 @@ from uuid import UUID
 import psycopg
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wallet"))
-from run import T, U, check, check_journal, create, path, sandbox, send, transfer, uid
+from run import T, U, check, check_journal, create, path, problem, sandbox, send, transfer, uid
 
 
 def run(w, folder, pin):
@@ -155,7 +155,17 @@ def run(w, folder, pin):
         )
         == "0"
     )
-    assert check(send(w, known), 200)["state"] == "POSTED"
+    intent = UUID(known.json()["transfer_id"])
+    decision = UUID(known.json()["decision_id"])
+    assert w.sql(f"SELECT tag_matches('{T}','{intent}','{decision}')") == "f"
+    problem(send(w, known), 409, "REEVALUATION_REQUIRED")
+    assert w.sql(f"SELECT count(*) FROM ledger_postings WHERE transfer_id='{intent}'") == "0"
+    stale = w.call(path(known))
+    assert check(stale, 200)["state"] == "RETRY_REQUIRED"
+    check(send(w, stale, "reevaluate"), 202)
+    current = w.call(path(known))
+    assert check(current, 200)["decision_id"] != str(decision)
+    assert check(send(w, current), 200)["state"] == "POSTED"
     w.stop()
     w.env["WALLET_SHADOW_CAPTURE"] = "false"
     w.start()
