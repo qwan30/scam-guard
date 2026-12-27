@@ -60,7 +60,6 @@ def run(w):
         )
 
     assert post(payload=body | {"status": "MATCH"}).status_code == 400
-    assert post(tag='"999"').status_code in (409, 412)
     for index, (name, result) in enumerate(
         [
             ("Nguyễn   Thu", "MATCH"),
@@ -76,7 +75,31 @@ def run(w):
         INSERT INTO payee_directory VALUES('{T}','40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','{canonical}',{index + 1},'{name}','Nguyễn Thu',now()+interval '5 minutes',{index == 3})
         ON CONFLICT(tenant_id,recipient_id) DO UPDATE SET canonical_id=excluded.canonical_id,owner_epoch=excluded.owner_epoch,expected_name=excluded.expected_name,unavailable=excluded.unavailable;
         """)
+        if index == 1:
+            assert check(post(), 201)["status"] == "UNAVAILABLE"
+        w.sql(f"""update authority_epochs set epoch={index + 1},resource_version={index + 1}
+            where tenant_id='{T}' and resource_type='RECIPIENT' and resource_id='40000000-0000-4000-8000-000000000001'""")
+        if index == 1:
+            w.sql(
+                f"update payee_directory set expected_name=registered_name where tenant_id='{T}'"
+            )
+            assert check(post(), 201)["status"] == "UNAVAILABLE"
+            w.sql(
+                f"update payee_directory set expected_name='Nguyen Thu' where tenant_id='{T}'"
+            )
+            print(
+                "PASS matching directory and new authority owner never validate the previous intent"
+            )
+        if index:
+            intent = create(w)
+            route = path(intent) + "/recipient-verifications"
         if index == 0:
+            stale_key = uid()
+            assert post(stale_key, tag='"999"').status_code == 412
+            assert (
+                post(stale_key, tag='"999"').headers["Idempotency-Replayed"] == "true"
+            )
+            assert check(post(stale_key), 409)["error_code"] == "IDEMPOTENCY_CONFLICT"
             assert post(payload=body | {"consent_id": evidence_id}).status_code == 404
         key = uid()
         response = check(post(key), 201)
@@ -87,6 +110,15 @@ def run(w):
         assert w.call(url, token=w.token(tenant=T[:-1] + "2")).status_code == 404
         if index == 0:
             original = url
+            w.sql(f"update payee_directory set unavailable=true where tenant_id='{T}'")
+            assert w.call(original).status_code == 410
+            w.sql(f"update payee_directory set unavailable=false where tenant_id='{T}'")
+            restored = w.call(original)
+            assert restored.status_code == 410, restored.status_code
+            assert post(key).status_code == 410
+            print(
+                "PASS directory change and restoration cannot resurrect old payee results"
+            )
         else:
             assert w.call(original).status_code == 410
     w.sql(
@@ -124,7 +156,17 @@ def run(w):
     check_journal(w)
     assert w.call(url).status_code in (404, 410)
     assert post(key).status_code in (404, 410)
-    assert w.sql("SELECT count(*) FROM recipient_verifications") == "5"
+    assert w.sql("SELECT count(*) FROM recipient_verifications") == "7"
+    assert (
+        w.sql("""select count(*) from outbox o join recipient_verifications v
+        on (o.tenant_id,o.aggregate_id)=(v.tenant_id,v.id)
+        where event_type='recipient_verification.status.v1' and aggregate_version=1
+        and payload=jsonb_build_object('resource_ref',v.id,'status','RECORDED')""")
+        == "7"
+    )
+    print(
+        "PASS stale payment owner abstains, terminal conflict replay and seven redacted recipient verification events"
+    )
     print(
         "PASS payee HTTP and Unicode, no implicit match, timeout, epoch fencing, replay and withdrawal"
     )

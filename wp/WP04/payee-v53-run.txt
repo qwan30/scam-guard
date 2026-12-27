@@ -1,0 +1,92 @@
+WP03/WP04/WP10 FR-37 recipient checks on 62b28bc SHA256
+services/core/target/wallet-1.0.0.jar 659b3f9152dd4a1125649d231faa83b99a30dff98172bb711def0f7432aa1c7a
+docs/contract-index.json 08cb80bbee55b92cfc2fd1e1d913cf61b44817c9332955eba61e8e0599b1d969
+pipeline/stream/support_check.py 6cca0c0db587e79899d6f776bf4e0c06c65d1cf93fc7537a943a908c49495317
+services/core/src/main/java/sentinel/ConsentController.java bf1d7ed42cdd5bd5df2688b21945d7d4734a2b88c81bda83f0d67459816cbeb4
+services/core/src/main/java/sentinel/PayeeVerification.java 6836cba1cd672bb46bd69da64a4560469133deeb5f7ca31b260dc98011e214f9
+services/core/src/main/resources/db/migration/V53__payee_generation.sql 7b88df2fc6e67dad449b21452233835f645ee3da5a3f941699853c2c6268c073
+services/protect/checks.js c10c5ea50970a2165fc38fac6f6bb69815a8da09f7f6b73411eb87f5faeea10a
+services/protect/index.html c280df7cdfa03a7411af3b21dbe1ee4793e89ab5e4e269381dbb3151135d543f
+services/protect/payee.py 6c278797b7f60f650b51d0c1990a043e0fcf3ffc339b7ae7fe09748ce67961bf
+services/protect/server.py 352abfaa92ab4793a7d394f78832b0caa6d7d92082dd0db0deb79e535d526f77
+services/protect/style.css d95537f73209ca5e119845ab5cf531f1f551a46f9ab8f123cf996cb343eb41e7
+services/protect/test_payee.py bed0f63e731a63e70c334263b2411c6545a74705c3537fc790094be2153b31ad
+tests/payee/run_payee.py 994602bb38a7082c4ba79cdd90198735b25acd757b29e95937b7f6b568c72eb8
+tests/wallet/demo_protect.py d979d6d95c8a408a33ce36af0bf1506deb11cac15fccbcb630622ac8c5b7041e
+tests/wallet/run_protect_payee.py d0596a91e53cf029c9ab97b978afc73465b350a09f8562751ac713bf4b971637
+
+All 53 packaged SQL migrations match source bytes.
+Docker PostgreSQL 16.13, TLS Core and Chrome. Staged file hashes use Git line endings.
+
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+python -m pytest -q services/protect
+58 passed in 2.70s
+
+python tests/db/run.py
+Flyway validated clean V53
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+Flyway validated upgrade V1
+Flyway validated upgrade V53
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore
+
+python tests/payee/run_payee.py (loopback HTTP)
+Flyway validated postgres V53
+PASS directory change and restoration cannot resurrect old payee results
+PASS matching directory and new authority owner never validate the previous intent
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS stale payment owner abstains, terminal conflict replay and seven redacted recipient verification events
+PASS payee HTTP and Unicode, no implicit match, timeout, epoch fencing, replay and withdrawal
+
+python tests/wallet/run_protect_payee.py
+Flyway validated postgres V53
+PASS owner-only grant recovery, delayed grant cancellation, concurrent regular and interrupted withdrawal
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS 320px Chrome explicit payee consent, four directory outcomes, lost reply, stale read, unchanged recipients and withdrawal after cancellation with zero postings
+
+python tests/evidence/run_context.py
+Flyway validated postgres V53
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS revision immutability, verified context, amount and destination mismatch, conflicting sources, uncertain OCR, damaged QR, absent evidence fields
+
+python tests/wallet/run_demo_checks.py
+Flyway validated postgres V53
+PASS demo automatic mixed check with isolated OCR and scoped check worker
+PASS Chrome selected image, exact revision, lost response, fresh WARN, rejected stale confirmation, cancellation without posting
+PASS Chrome closed panel during withdrawal discards delayed link response and cancels the latest intent
+PASS Chrome owner history after reload, backup warning, no evidence identifier and lost response recovery
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS demo withdrawal, online image and OCR erasure, owner receipt BACKUP_PENDING and unchanged payments
+PASS stopped demo rejects new HTTP requests after worker failure and suppresses exception details
+
+python tests/wallet/run_check_link.py
+Flyway validated postgres V53
+PASS text-only and outsiders denied, terminal rejected keys cannot bind after readiness or changed If-Match
+PASS concurrent link retries yield one binding and invalidate the original confirmation
+PASS concurrent consent withdrawal, link and status leave no active binding
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS withdrawal hides the link and replay, fences the second decision and leaves zero postings
+
+python tests/wallet/run_protect.py (loopback HTTP)
+Flyway validated postgres V53
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting
+
+python -m pipeline.stream.support_check --payees
+Flyway validated postgres V53
+PASS directory change and restoration cannot resurrect old payee results
+PASS matching directory and new authority owner never validate the previous intent
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS stale payment owner abstains, terminal conflict replay and seven redacted recipient verification events
+PASS payee HTTP and Unicode, no implicit match, timeout, epoch fencing, replay and withdrawal
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 30 ['account.ledger.changed.v1', 'consent.status.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'recipient_verification.status.v1', 'risk.decision.v1']

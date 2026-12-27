@@ -1,50 +1,54 @@
 """Exercise support events through live Kafka and isolated replay."""
 
 import argparse
+import json
 from contextlib import ExitStack
 from collections import Counter
 
 from .core_check import REPLAY, T, kafka, provision, sandbox
 from .runtime import consume, publisher, reader, relay
-from run_appeals import run, payments
+from run_appeals import run
+
+
+SNAPSHOT_TABLES = (
+    "ledger_postings",
+    "ledger_entries",
+    "transfer_intents",
+    "recipient_verifications",
+    "consents",
+    "scam_checks",
+    "risk_tags",
+    "authority_epochs",
+    "reports",
+    "case_reports",
+    "evidence_requests",
+    "appeals",
+    "incidents",
+    "customer_notifications",
+    "notification_deliveries",
+)
 
 
 def snapshot(w):
-    return (
-        payments(w),
-        w.sql(
-            f"select to_jsonb(j) from scam_checks j where tenant_id='{T}' order by id"
-        ),
-        w.sql(
-            f"select id,status,version,revoked_at from risk_tags where tenant_id='{T}' order by id"
-        ),
-        w.sql(
-            f"select resource_type,resource_id,epoch from authority_epochs where tenant_id='{T}' and resource_type in ('REPORT','TAG_SET') order by 1,2"
-        ),
-        w.sql(
-            f"select id,status,version from reports where tenant_id='{T}' order by id"
-        ),
-        w.sql(
-            f"select case_id,report_id,revision,valid_to from case_reports where tenant_id='{T}' order by id"
-        ),
-        w.sql(
-            f"select id,state,version from evidence_requests where tenant_id='{T}' order by id"
-        ),
-        w.sql(
-            f"""select id, state, version from appeals where tenant_id='{T}' order by id"""
-        ),
-        w.sql(
-            f"""select id, state, version from incidents where tenant_id='{T}' order by id"""
-        ),
-        w.sql(f"""select id, version, delivery_status, attempt, acknowledged_at
-            from customer_notifications where tenant_id='{T}' order by id"""),
-        w.sql(f"""select notification_id, delivered_at from notification_deliveries
-            where tenant_id='{T}' order by notification_id"""),
+    fields = ", ".join(
+        f"""'{table}', (select encode(sha256(convert_to(
+            coalesce(jsonb_agg(to_jsonb(r) order by to_jsonb(r)), '[]')::text, 'UTF8'
+        )), 'hex') from {table} r where tenant_id='{T}')"""
+        for table in SNAPSHOT_TABLES
     )
+    result = json.loads(w.sql(f"select jsonb_build_object({fields})"))
+    assert set(result) == set(SNAPSHOT_TABLES)
+    return result
 
 
-def verify(stack, w, requests=False, reports=False, tags=False, checks=False):
-    if checks:
+def verify(
+    stack, w, requests=False, reports=False, tags=False, checks=False, payees=False
+):
+    if payees:
+        from tests.payee.run_payee import run as verify_payees
+
+        verify_payees(w)
+    elif checks:
         from run_checks import verify as exercise
 
         exercise(w)
@@ -78,7 +82,25 @@ def verify(stack, w, requests=False, reports=False, tags=False, checks=False):
         for field in ("occurred_at", "available_at"):
             body[field] = body[field].replace("+00:00", "Z")
     topics = sorted({body["event_type"] for _, body in events})
-    if checks:
+    if payees:
+        ids = set(
+            w.sql(
+                f"select id from recipient_verifications where tenant_id='{T}'"
+            ).splitlines()
+        )
+        records = [
+            body
+            for _, body in events
+            if body["event_type"] == "recipient_verification.status.v1"
+        ]
+        assert len(ids) == len(records) == 7
+        assert ids == {body["aggregate_id"] for body in records}
+        for body in records:
+            assert body["aggregate_version"] == 1
+            assert body["payload"] == dict(
+                resource_ref=body["aggregate_id"], status="RECORDED"
+            )
+    elif checks:
         lifecycles = {}
         for _, event in events:
             if event["event_type"] != "scamchecks.status.v1":
@@ -157,7 +179,7 @@ def verify(stack, w, requests=False, reports=False, tags=False, checks=False):
         consumer = reader(configs[viewer], topics, scope)
         db = dbs[viewer]
         try:
-            for _ in range(1 if scope == "live" else 2):
+            for attempt in range(1 if scope == "live" else 2):
                 assert relay(dbs[writer], producer, scope, limit=len(events)) == len(
                     events
                 )
@@ -172,7 +194,9 @@ def verify(stack, w, requests=False, reports=False, tags=False, checks=False):
                 ).fetchall()
                 assert rows == events
                 assert db.execute("select count(*) from stream.dlq").fetchone() == (0,)
-                assert snapshot(w) == original
+                current = snapshot(w)
+                changed = [name for name in original if original[name] != current[name]]
+                assert not changed, (scope, attempt, changed)
         finally:
             consumer.close()
     print(
@@ -191,15 +215,23 @@ if __name__ == "__main__":
     mode.add_argument("--reports", action="store_true")
     mode.add_argument("--tags", action="store_true")
     mode.add_argument("--checks", action="store_true")
+    mode.add_argument("--payees", action="store_true")
     args = parser.parse_args()
     with ExitStack() as stack:
         verify(
             stack,
             stack.enter_context(
-                sandbox(tls=args.requests or args.reports or args.tags or args.checks)
+                sandbox(
+                    tls=args.requests
+                    or args.reports
+                    or args.tags
+                    or args.checks
+                    or args.payees
+                )
             ),
             args.requests,
             args.reports,
             args.tags,
             args.checks,
+            args.payees,
         )

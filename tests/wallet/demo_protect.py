@@ -13,7 +13,8 @@ from threading import Event, Thread
 from sandbox import T, U, sandbox, uid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from services.protect.server import gateway  # noqa: E402
+from services.protect.server import gateway, NAMES, RECIPIENTS  # noqa: E402
+from pipeline.evidence.context import account_key  # noqa: E402
 from pipeline.evidence.checks import CheckWorker  # noqa: E402
 from pipeline.evidence.purge import Purger  # noqa: E402
 from run_evidence_requests import Worker, login  # noqa: E402
@@ -68,6 +69,20 @@ def poll(stop, task, label, shutdown):
         stop.wait(0.5)
 
 
+def directory(wallet, secret):
+    for n, (recipient, name) in enumerate(zip(RECIPIENTS, NAMES, strict=True), 1):
+        key = account_key(secret, T, "970436", f"{n:08d}")
+        registered = {2: "Binh", 3: "An"}.get(n, name)
+        entity = uid()
+        wallet.sql(f"""
+            INSERT INTO canonical_entities(tenant_id,id,canonical_type,institution,account_key,owner_epoch,source_authority,valid_from,status,revision)
+            VALUES('{T}','{entity}','ACCOUNT','970436','{key}',1,'MOCK_DIRECTORY',now(),'ACTIVE',1);
+            INSERT INTO payee_directory(tenant_id,recipient_id,destination_ref,canonical_id,owner_epoch,expected_name,registered_name,valid_until,unavailable)
+            SELECT tenant_id,id,destination_ref,'{entity}',1,'{name}','{registered}',now()+interval '2 hours',{n in (4, 8)}
+            FROM recipients WHERE tenant_id='{T}' AND id='{recipient}' AND owner_id='{U}';
+            """)
+
+
 @contextmanager
 def demo(wallet):
     decoder = decoder_id()
@@ -93,7 +108,9 @@ def demo(wallet):
         ThreadPoolExecutor(max_workers=3) as pool,
     ):
         worker = CheckWorker(checks, T)
-        reader = Worker(images, T, root, secrets.token_bytes(32), decoder)
+        secret = secrets.token_bytes(32)
+        directory(wallet, secret)
+        reader = Worker(images, T, root, secret, decoder)
         purger = Purger(deletion, T, root, journal, secrets.token_bytes(32))
         purger.archive.provision()
 

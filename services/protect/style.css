@@ -62,17 +62,17 @@ summary{color:var(--ink);cursor:pointer;font-weight:650;min-height:44px;padding-
 #supplement-status{padding:.75rem;background:#172438;color:#8ab4f8;border-radius:.5rem}
 #supplement-status[data-state=UNKNOWN],#supplement-status[data-state=RETRY]{background:var(--caution);color:var(--warning)}
 #supplement-warning{color:#ff6879}
-#check .permission,#supplement .permission,#report-permission:not([hidden]){display:flex;gap:.7rem;align-items:flex-start;font-weight:500;cursor:pointer}
-#check-consent,#supplement-consent,#report-consent{flex:none;accent-color:var(--primary);width:1.35rem;height:1.35rem;margin:.1rem 0}
+#payee-panel .permission,#check .permission,#supplement .permission,#report-permission:not([hidden]){display:flex;gap:.7rem;align-items:flex-start;font-weight:500;cursor:pointer}
+#payee-consent,#check-consent,#supplement-consent,#report-consent{flex:none;accent-color:var(--primary);width:1.35rem;height:1.35rem;margin:.1rem 0}
 #check-image,#supplement-file,#report-file{padding:.55rem;min-height:3rem}
-#check-submit:disabled,#supplement-upload:disabled{cursor:not-allowed}
+#payee-verify:disabled,#check-submit:disabled,#supplement-upload:disabled{cursor:not-allowed}
 
 #report-history{padding:0;list-style:none}
 #report-history button{overflow-wrap:anywhere}
 
-#check-panel{border-color:#737373}
+#payee-panel,#check-panel{border-color:#737373}
 #check-text{resize:vertical}
-#check-status{font-weight:700}
+#payee-status,#check-status{font-weight:700}
 #check-warning{color:#ff6879}
 #check-reference{overflow-wrap:anywhere}
 #check-result[data-state=SUSPICIOUS]{background:var(--caution);color:var(--warning);border-radius:.5rem;padding:.35rem .8rem}

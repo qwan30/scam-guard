@@ -16,8 +16,10 @@ import requests
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 if __package__:
+    from .payee import payee
     from .scam import check, link
 else:
+    from payee import payee
     from scam import check, link
 
 ROOT = Path(__file__).parent
@@ -65,6 +67,7 @@ class Recovery:
             if row:
                 blob = row[0]
                 data = json.loads(self.cipher.decrypt(blob[:12], blob[12:], self.scope))
+                wallet.payee = data.get("payee", wallet.payee)
                 wallet.scam = data.get("scam", wallet.scam)
                 wallet.active = data["active"]
                 wallet.pending = data["pending"]
@@ -86,6 +89,7 @@ class Recovery:
 
     def save(self, wallet):
         data = dict(
+            payee=wallet.payee,
             scam=wallet.scam,
             active=wallet.active,
             pending=wallet.pending,
@@ -109,6 +113,7 @@ class Wallet:
         if verify is not True and not (isinstance(verify, str) and verify):
             raise ValueError("TLS verification required")
         self.scam = dict(generation=str(uuid4()))
+        self.payee = dict(generation=str(uuid4()))
         self.supplements = {}
         self.url = url
         self.token = token
@@ -571,6 +576,8 @@ class Wallet:
         return result
 
     def perform(self, action, data):
+        if action in ("payee-verify", "payee-withdraw", "payee-status"):
+            return payee(self, action, data)
         if action == "sync-transfer":
             if self.pending or not self.active or self.active["id"] != data.get("id"):
                 return {"error": "VERSION_CONFLICT"}

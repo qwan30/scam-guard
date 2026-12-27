@@ -1000,6 +1000,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V52"
     },
+    "services/core/src/main/resources/db/migration/V53__payee_generation.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "7b88df2fc6e67dad449b21452233835f645ee3da5a3f941699853c2c6268c073",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V53"
+    },
     "services/core/src/main/resources/db/migration/V5__operations_and_privacy.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

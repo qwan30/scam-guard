@@ -55,3 +55,9 @@ Use current_binding_context under the wallet identity for live status. The store
 ### V52 · Owner-selected image attachment
 
 The [Protect integration record](../WP10/progress.md#wf-01--optional-checked-image-on-a-transfer) and [run](../WP10/link-run.txt) cover FR-38 candidate attachment using a READY check, withdrawal, fresh decisions and cancellation. The check deadline gates attachment. Consent, evidence validity and transfer controls remain authoritative. The image alone supplies no verified risk signal. Gate B and C acceptance remains open.
+
+### V53 · Recipient verification and consent
+
+[Source hashes and run](payee-v53-run.txt) cover FR-37 and the recipient check used by WF-01 and WF-07. V52 returned “AssertionError: 200” after a directory change and restoration. V53 checks the captured generation, active grant, payer, original intent binding and current recipient epoch. The result was “PASS directory change and restoration cannot resurrect old payee results”. Independent review found an owner change could leave a matching directory entry usable for the prior intent and identified a lock inversion. The corrected path locks tenant and consent authority before the intent. Tests returned “PASS matching directory and new authority owner never validate the previous intent”. Rejected versions are terminal for that operation key.
+
+Grant lookup is scoped to the authenticated owner and purpose. Cancellation and withdrawal are serialized with grant creation and protected by version checks. No name or consent ID enters the verification event. Independent Core and Python re-reviews passed, including the [Kafka comparison](../WP03/progress.md#fr-37--recipient-event-replay). The directory is synthetic. Integrated risk use and external coverage remain open.

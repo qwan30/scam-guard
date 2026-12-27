@@ -46,6 +46,19 @@
 <div id="actions"></div>
 <p role="status" id="progress"></p>
 </section>
+<details id="payee-panel" hidden>
+<summary>Đối chiếu tên người nhận (tùy chọn)</summary>
+<p id="payee-target"></p>
+<p id="payee-status" role="status" aria-atomic="true" tabindex="-1"></p>
+<p>Ví hiển thị tên gợi nhớ. Danh bạ mô phỏng so sánh tên dự kiến đã lưu cho tài khoản với tên đăng ký. Tên gợi nhớ có thể khác cả hai tên này. Tên khớp không chứng minh ảnh là thật hay người nhận đáng tin. Hãy gọi theo số bạn đã biết để xác nhận tên, tài khoản và số tiền.</p>
+<small id="payee-scope">Sự đồng ý áp dụng cho các lần đối chiếu tên đến khi bạn rút lại. Mỗi lần bạn đều phải chọn đối chiếu. Ví không đổi người nhận hoặc chuyển tiền khi đối chiếu.</small>
+<div id="payee-controls" hidden>
+<label class="permission"><input type="checkbox" id="payee-consent" autocomplete="off" aria-describedby="payee-target payee-scope">Tôi đồng ý cho ví đối chiếu tên người nhận của giao dịch này với danh bạ mô phỏng.</label>
+<button id="payee-verify" type="button" disabled>Đối chiếu tên</button>
+</div>
+<button id="payee-refresh" type="button" class="secondary">Cập nhật kết quả đối chiếu</button>
+<button id="payee-withdraw" type="button" class="secondary" hidden>Rút lại sự đồng ý đối chiếu tên</button>
+</details>
 <section id="check" aria-labelledby="check-title" hidden>
 <h2 id="check-title">Kiểm tra dấu hiệu lừa đảo</h2>
 <details id="check-panel">

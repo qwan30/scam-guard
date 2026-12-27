@@ -87,3 +87,7 @@ The [WP12 recovery drill](../WP12/redelivery-run.txt) exercises live same-ID del
 The [financial redrive drill](../WP12/redrive-run.txt) exercises approved Kafka delivery with the original event identity, rollback before dispatch commit, consumer deduplication and confirmation. The [operator procedure](../../pipeline/stream/README.md#owner-approved-financial-redrive) covers the two live financial topics. Malformed or unidentified records remain quarantined.
 
 The [committed offset drill](../WP12/offset-run.txt) covers a missing local record after Kafka group advancement. Recovery requires another owner decision while preserving the original event identity.
+
+### FR-37 · Recipient event replay
+
+The [V53 run](../WP04/payee-v53-run.txt) compared 30 full envelopes on eight topics, including seven unique recipient verification events containing only a resource reference and RECORDED. The first run stopped at “assert snapshot(w) == original”. The cause remains unknown. The diagnostic rerun passed. The final check reads 15 tenant tables in one SQL statement to avoid mixing observation times, compares ordered row digests and reports only changed table names, scope and round. Live delivery and two isolated replay rounds passed with an empty DLQ and unchanged digests. Independent code and Python re-reviews passed. This does not establish arrival ordering, availability or throughput.
