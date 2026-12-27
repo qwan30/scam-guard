@@ -1,0 +1,18 @@
+WP10 Protect restart sandbox SHA256
+services/core/target/wallet-1.0.0.jar 3ff915ba25d7912b5058434db80cb73d98ebde85f0fb9cdc1a4e7071355bbecf
+services/protect/server.py b258529fc378853fc436f82271eeef1a8f13067d97b2ad6545a170c201b373b6
+services/protect/test_recovery.py d7d14cc3a19225b802626d2c3703cd6cc9307cb5a7d9d68c01a79bd2d3981a4d
+tests/wallet/run_protect_restart.py 2c83780b549b5f8740f8d781acad983ea1e6acfb360490003d718d12eba84349
+tests/wallet/run_restart_native.py 30907950d1534e53ed06d7b540207f0956473ee74f62dd155492b513d439e430
+
+python -m pytest -q services/protect
+38 passed in 1.22s
+
+PostgreSQL 16.13 UTC on Windows via @embedded-postgres/windows-x64@16.13.0-beta.17
+JAVA_TOOL_OPTIONS=-Xms16m -Xmx256m -XX:+UseSerialGC -XX:ActiveProcessorCount=2
+python tests/wallet/run_restart_native.py
+INFO: Successfully applied 49 migrations to schema "public", now at version v49 (execution time 00:02.454s)
+Flyway validated postgres V49
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS Chrome gateway restarts reject old cookies, replay create with the original key and restore one posted receipt without resending confirmation
+server stopped

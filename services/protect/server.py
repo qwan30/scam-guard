@@ -6,12 +6,14 @@ import json
 import os
 import re
 import secrets
+import sqlite3
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from uuid import UUID, uuid4, uuid5
 
 import requests
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ROOT = Path(__file__).parent
 ASSETS = {
@@ -25,6 +27,67 @@ RECIPIENTS = {
     for n, name in enumerate(NAMES, 1)
 }
 TERMINAL = {"POSTED", "CANCELLED", "EXPIRED", "DENIED"}
+
+
+class Recovery:
+    def __init__(self, path, key, wallet):
+        if len(key) != 32:
+            raise ValueError("Expected a 32-byte recovery key")
+        self.cipher = AESGCM(key)
+        self.scope = hashlib.sha256(
+            json.dumps(["protect-v1", wallet.url, wallet.token]).encode()
+        ).digest()
+        name = os.fsdecode(path)
+        if not name.strip() or name == ":memory:" or name.startswith("file:"):
+            raise ValueError("Recovery requires a persistent file")
+        self.db = sqlite3.connect(
+            Path(name).absolute(), timeout=0, check_same_thread=False
+        )
+        try:
+            self.db.execute("PRAGMA locking_mode=EXCLUSIVE")
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.db.execute("BEGIN EXCLUSIVE")
+            existing = self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='recovery'"
+            ).fetchone()
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS recovery (id INTEGER PRIMARY KEY CHECK(id=1), payload BLOB NOT NULL)"
+            )
+            row = self.db.execute("SELECT payload FROM recovery WHERE id=1").fetchone()
+            if existing and not row:
+                raise ValueError("Missing recovery checkpoint")
+            if row:
+                blob = row[0]
+                data = json.loads(self.cipher.decrypt(blob[:12], blob[12:], self.scope))
+                wallet.active = data["active"]
+                wallet.pending = data["pending"]
+                wallet.completion = data["completion"]
+                wallet.supplements = data["supplements"]
+                wallet.reports = {tuple(k): v for k, v in data["reports"]}
+                wallet.appeals = {tuple(k): v for k, v in data["appeals"]}
+                for item in (*wallet.supplements.values(), *wallet.reports.values()):
+                    if "nonce" in item:
+                        item["nonce"] = UUID(item["nonce"])
+            self.save(wallet)
+        except Exception:
+            self.db.close()
+            raise
+
+    def save(self, wallet):
+        data = dict(
+            active=wallet.active,
+            pending=wallet.pending,
+            completion=wallet.completion,
+            supplements=wallet.supplements,
+            reports=list(wallet.reports.items()),
+            appeals=list(wallet.appeals.items()),
+        )
+        nonce = secrets.token_bytes(12)
+        blob = nonce + self.cipher.encrypt(
+            nonce, json.dumps(data, default=str).encode(), self.scope
+        )
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO recovery VALUES (1,?)", (blob,))
 
 
 class Wallet:
@@ -45,6 +108,11 @@ class Wallet:
         self.active = None
         self.pending = None
         self.completion = None
+        self.recovery = None
+
+    def checkpoint(self):
+        if self.recovery:
+            self.recovery.save(self)
 
     def core(self, path, command=None):
         headers = {
@@ -53,6 +121,7 @@ class Wallet:
         }
         body = None
         if command:
+            self.checkpoint()
             key, tag, body = command
             headers["Idempotency-Key"] = key
             if tag:
@@ -143,6 +212,7 @@ class Wallet:
             if not re.fullmatch(re.escape(prefix) + r"[A-Za-z0-9_-]{32,128}", url):
                 raise ValueError()
             item["eid"] = eid
+            self.checkpoint()
             result = self.session.put(
                 url,
                 data=raw,
@@ -646,6 +716,8 @@ class Wallet:
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 5
+
     def log_message(self, *args):
         pass
 
@@ -676,7 +748,6 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, (ROOT / file).read_bytes(), media)
 
     def do_POST(self):
-        self.connection.settimeout(5)
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if (
@@ -727,7 +798,10 @@ class Handler(BaseHTTPRequestHandler):
                     or self.headers.get("Cookie") != "protect=" + self.server.cookie
                 ):
                     return self.reply(403, {"error": "AUTHENTICATION_REQUIRED"})
-                result = self.server.wallet.perform(data["action"], data)
+                try:
+                    result = self.server.wallet.perform(data["action"], data)
+                finally:
+                    self.server.wallet.checkpoint()
                 if data["action"] == "open" and "error" not in result:
                     result["reportChoices"] = RECIPIENTS
                     result["reports"] = [
@@ -744,13 +818,40 @@ class Handler(BaseHTTPRequestHandler):
                         for item in self.server.wallet.appeals.values()
                     ]
                 return self.reply(200, result)
-        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+        except (
+            requests.RequestException,
+            ValueError,
+            KeyError,
+            IndexError,
+            TypeError,
+            sqlite3.Error,
+        ):
             return self.reply(503, {"error": "OUTCOME_UNKNOWN"})
 
 
-def gateway(url, token, *, verify=True):
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    server.wallet = Wallet(url, token, verify=verify)
+class Gateway(ThreadingHTTPServer):
+    daemon_threads = False
+
+    def server_close(self):
+        super().server_close()
+        if hasattr(self, "wallet"):
+            self.wallet.session.close()
+            if self.wallet.recovery:
+                self.wallet.recovery.db.close()
+
+
+def gateway(url, token, *, verify=True, state_path=None, state_key=None):
+    if (state_path is None) != (state_key is None):
+        raise ValueError("Configure both recovery path and key")
+    wallet = Wallet(url, token, verify=verify)
+    server = Gateway(("127.0.0.1", 0), Handler)
+    server.wallet = wallet
+    if state_path is not None:
+        try:
+            wallet.recovery = Recovery(state_path, state_key, wallet)
+        except Exception:
+            server.server_close()
+            raise
     server.origin = f"http://127.0.0.1:{server.server_port}"
     server.cookie = secrets.token_urlsafe(32)
     server.start = secrets.token_urlsafe(32)
@@ -762,6 +863,8 @@ if __name__ == "__main__":
         os.environ["PROTECT_CORE"],
         os.environ["PROTECT_TOKEN"],
         verify=os.environ.get("PROTECT_CA", True),
+        state_path=os.environ["PROTECT_STATE_PATH"],
+        state_key=base64.b64decode(os.environ["PROTECT_STATE_KEY"], validate=True),
     ) as app:
         print(app.origin + "/#" + app.start, flush=True)
         app.serve_forever()
