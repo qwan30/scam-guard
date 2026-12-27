@@ -1,0 +1,62 @@
+WP04/WP06/WP10 WF-01 image linking on 7ca6774 SHA256
+services/core/target/wallet-1.0.0.jar 2b38cd7fa6ad4a6f825992d4bfdeb75cb1312902ccf0db4a5055c09ed2292f45
+docs/contract-index.json 6ad4e97598dea78cc04527ee1df949e015dcc33f417405a4d144a43f9d0e566c
+services/core/src/main/java/sentinel/ScamCheckController.java 6b23b69c274b31ecd2d6ac98b285eb4768466d651594a7e4eca2c18169b1c213
+services/core/src/main/java/sentinel/WalletHash.java cd6b09bee7866caac2a7a565d6ead1be2f9c71e0fca48f0309f0587c7343acb6
+services/core/src/main/resources/db/migration/V52__check_binding.sql e60ab144eeeb3de6481f942eaa62410b15e437d9a9798c2693ec455a6cf932b6
+services/protect/app.js b7ddb23de40a70cfea77a0ec41314593bca8772be2ccfb9c4dad48b3459e09d6
+services/protect/checks.js 66490317d159c1c69f8e4bc2dbd6cdec8679c02f2b174b0ab54a75bfcc2269c5
+services/protect/index.html 4cd69b7be5eb7a7db4fb1766b6d642e68ae397a3c686e6a7661166fe389861af
+services/protect/scam.py 9f75f03bb0699bf7e4b629ec8006733678828e368fce4d0448124f2717649321
+services/protect/server.py 1a94391e6be072a3899d3a48693792ab41cfd7ecb52b963b9c6bd8f7005aae3e
+services/protect/test_scam.py 625d6ca2d6ac2f3e8f0033e095f005119a52a43499c904014a309ee951618f9e
+tests/wallet/run_check_link.py d95fe73779369d84d7a96f66e104d49b8192d550c95c735c06cef64f9b787b84
+tests/wallet/run_demo_checks.py 9b7948abefd975658e4c61dd94b3fb5ead5124dae7523bcdd565e7a40a1c68ef
+
+All 52 packaged SQL migrations match source bytes.
+Docker PostgreSQL 16.13, TLS Core and Chrome. Staged file hashes use Git line endings.
+
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+python -m pytest -q services/protect
+54 passed in 3.24s
+
+python tests/db/run.py
+Flyway validated clean V52
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+Flyway validated upgrade V1
+Flyway validated upgrade V52
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore
+
+python tests/wallet/run_check_link.py
+Flyway validated postgres V52
+PASS text-only and outsiders denied, terminal rejected keys cannot bind after readiness or changed If-Match
+PASS concurrent link retries yield one binding and invalidate the original confirmation
+PASS concurrent consent withdrawal, link and status leave no active binding
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS withdrawal hides the link and replay, fences the second decision and leaves zero postings
+
+python tests/wallet/run_demo_checks.py
+Flyway validated postgres V52
+PASS demo automatic mixed check with isolated OCR and scoped check worker
+PASS Chrome selected image, exact revision, lost response, fresh WARN, rejected stale confirmation, cancellation without posting
+PASS Chrome closed panel during withdrawal discards delayed link response and cancels the latest intent
+PASS Chrome owner history after reload, backup warning, no evidence identifier and lost response recovery
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS demo withdrawal, online image and OCR erasure, owner receipt BACKUP_PENDING and unchanged payments
+PASS stopped demo rejects new HTTP requests after worker failure and suppresses exception details
+
+python tests/wallet/run_protect.py (loopback HTTP regression without check inputs)
+Flyway validated postgres V52
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting

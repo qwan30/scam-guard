@@ -45,6 +45,39 @@
   let sending=false;
   let revision=0;
 
+  let transfer, source, imageGeneration;
+  let linkRevision=0;
+  const link=check("link");
+  const linkStatus=check("link-status");
+  function hideLink(message=""){
+    linkRevision++;
+    link.hidden=true;
+    link.onclick=null;
+    if(linkStatus.textContent!==message) linkStatus.textContent=message;
+  }
+  async function showLink(){
+    if(!transfer || !source || !panel.open || document.hidden) return hideLink();
+    const seq=++linkRevision;
+    const target={id:transfer.id,version:transfer.version,check:source.id,generation:source.generation};
+    try{
+      const state=await post("/wallet",{action:"link-status",...target});
+      if(seq!==linkRevision) return;
+      if(typeof state.linked!=="boolean") throw Error();
+      const name=money(transfer.amount)+" đến "+transfer.recipient;
+      if(state.linked) return hideLink("Đã gắn ảnh với giao dịch "+name+". Ảnh chưa xác minh người nhận. Rút lại sự đồng ý sẽ gỡ ảnh và yêu cầu đánh giá lại.");
+      const message="Chỉ gắn ảnh nếu ảnh này liên quan đến giao dịch "+name+". Hãy đối chiếu số tiền và tài khoản. Ảnh không xác minh người nhận. Ví sẽ hủy xác nhận cũ và đánh giá lại.";
+      if(linkStatus.textContent!==message) linkStatus.textContent=message;
+      link.onclick=()=>run("link",target);
+      link.hidden=false;
+    }catch{
+      if(seq===linkRevision) hideLink("Chưa rõ ảnh đã được gắn hay chưa. Hãy cập nhật trạng thái giao dịch và kết quả kiểm tra.");
+    }
+  }
+  document.addEventListener("wallet-view",({detail})=>{
+    transfer=["ALLOW_READY","WARN_PENDING","STEP_UP_PENDING","RETRY_REQUIRED"].includes(detail?.transfer?.state) ? detail : undefined;
+    showLink();
+  });
+
   function validate(){
     const file=image.files[0];
     const invalid=file && (!["image/png","image/jpeg"].includes(file.type) ||
@@ -54,6 +87,8 @@
   }
   function clearResult(){
     displayed=undefined;
+    source=undefined;
+    showLink();
     check("advice").textContent="";
     check("reference").textContent="";
     check("result").removeAttribute("data-state");
@@ -69,7 +104,10 @@
       timer=setTimeout(()=>request("status",true),ready ? 15000 : 1500);
     }
     const summary=JSON.stringify([data.generation,state,data.label,data.id,data.advice_key,data.source,data.error]);
-    if(summary===displayed) return;
+    if(summary===displayed){
+      showLink();
+      return;
+    }
     clearResult();
     displayed=summary;
     generation=data.generation;
@@ -81,6 +119,11 @@
     check("new").hidden=state!=="WITHDRAWN";
     check("refresh").hidden=["EMPTY","WITHDRAWN"].includes(state);
     if(ready){
+      if(["IMAGE","MIXED"].includes(data.source)){
+        source=data;
+        imageGeneration=data.generation;
+        showLink();
+      }
       check("result").dataset.state=data.label;
       check("advice").textContent=advice.get(data.advice_key)+
         " Chưa xác minh danh tính người gửi. Hãy tự tìm kênh chính thức để liên hệ. Không dùng số điện thoại hay liên kết trong tin nhắn.";
@@ -95,9 +138,10 @@
     clearTimeout(timer);
     sending=true;
     const before=revision;
+    const withdrawingImage=step==="withdraw" && Boolean(imageGeneration);
     const command={action:"check-"+step,generation};
     const focus=document.activeElement;
-    panel.querySelectorAll("input,textarea,button").forEach(node=>node.disabled=true);
+    panel.querySelectorAll("input,textarea,button:not(#check-link)").forEach(node=>node.disabled=true);
     if(!automatic){
       clearResult();
       warning.textContent="";
@@ -126,6 +170,11 @@
         data=await post("/wallet",resume);
         if(before!==revision) return;
       }
+      if(!withdrawingImage && imageGeneration && (data.error==="STALE_CHECK" || data.generation!==imageGeneration ||
+          ["WITHDRAWN","EXPIRED"].includes(data.status))){
+        imageGeneration=undefined;
+        if(transfer || busy) evidenceChanged();
+      }
       if(data.error==="STALE_CHECK") generation=undefined;
       if(data.error) warning.textContent=problems.get(data.error) || "";
       renderCheck(data);
@@ -141,8 +190,12 @@
       status.textContent=warning.textContent || "Chưa xác định kết quả. Hãy cập nhật trạng thái.";
       warning.textContent="";
     }finally{
+      if(withdrawingImage){
+        imageGeneration=undefined;
+        if(transfer || busy) evidenceChanged();
+      }
       sending=false;
-      panel.querySelectorAll("input,textarea,button").forEach(node=>node.disabled=false);
+      panel.querySelectorAll("input,textarea,button:not(#check-link)").forEach(node=>node.disabled=false);
       check("submit").disabled=true;
       if(before!==revision) request("status");
       else if(automatic && panel.contains(focus) && document.activeElement===document.body){

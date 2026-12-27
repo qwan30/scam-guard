@@ -50,13 +50,15 @@
 <h2 id="check-title">Kiểm tra dấu hiệu lừa đảo</h2>
 <details id="check-panel">
 <summary>Kiểm tra tin nhắn hoặc ảnh trước khi trả tiền</summary>
-<p>Không bắt buộc. Kết quả chỉ để tham khảo, không liên kết với giao dịch và không chuyển tiền.</p>
+<p>Kiểm tra là tùy chọn. Chỉ khi bạn chọn gắn ảnh, ví mới liên kết ảnh với giao dịch. Thao tác này không chuyển tiền.</p>
 <p id="check-warning" role="alert"></p>
 <div role="status" aria-atomic="true" tabindex="-1" id="check-result">
 <p id="check-status"></p>
 <p id="check-advice"></p>
 <small id="check-reference"></small>
 </div>
+<p id="check-link-status" role="status"></p>
+<button type="button" id="check-link" aria-describedby="check-link-status check-reference" hidden>Gắn ảnh và đánh giá lại</button>
 <form id="check-form" hidden autocomplete="off">
 <small id="check-privacy">Chỉ dùng dữ liệu mô phỏng. Che thông tin cá nhân, mật khẩu và mã OTP trước khi gửi.</small>
 <label for="check-text">Nội dung tin nhắn (tối đa 4.096 ký tự)</label>

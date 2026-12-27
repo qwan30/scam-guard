@@ -31,3 +31,7 @@ Independent code and Python reviewers passed the API, SQL and worker scope after
 ### V50 replay follow-up
 
 The [V50 browser and migration checks](../WP10/check-run.txt) now include clean PostgreSQL, upgrade with a V1 fixture and restoration. The [Kafka run](check-kafka.txt) delivered 33 events on eight topics including 20 Scam Check events. Payloads contained only the job reference and status. Three ready jobs expired on withdrawal. One job exhausted its leases, one was cancelled during processing and one expired before a claim. Independent Python and code review passed the new assertions. The live projection and two isolated replays matched full outbox envelopes with an empty DLQ and unchanged checks and postings. Sorting by aggregate version checks completeness, not broker arrival order. This local single-broker exercise provides no throughput or availability claim.
+
+### V52 · Owner-selected image attachment
+
+The [Protect integration record](../WP10/progress.md#wf-01--optional-checked-image-on-a-transfer) and [run](../WP10/link-run.txt) cover FR-38 candidate attachment using a READY check, withdrawal, fresh decisions and cancellation. The check deadline gates attachment. Consent, evidence validity and transfer controls remain authoritative. The image alone supplies no verified risk signal. Gate B and C acceptance remains open.

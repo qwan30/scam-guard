@@ -108,6 +108,55 @@ final class ScamCheckController {
         })));
     }
 
+    private ObjectNode link(UUID transfer, UUID job, Long version, String trace) {
+        return db.queryForObject("select * from wallet_check_link(?,?,?,?)",this::item,transfer,job,version,trace);
+    }
+
+    @GetMapping("/internal/protect/transfers/{id}/checks/{check}")
+    ResponseEntity<ObjectNode> linkStatus(@AuthenticationPrincipal Actor a, @PathVariable String id,
+            @PathVariable String check, HttpServletRequest request) throws IOException {
+        String trace = validate(request,false);
+        return response(request,WalletTx.retry(() -> tx.read(a,() -> {
+            var value = link(target(id),target(check),null,trace);
+            tx.checkTime();
+            return new Reply(200,value,value.required("state_version").asLong(),null,false);
+        })));
+    }
+
+    @PostMapping("/internal/protect/transfers/{id}/checks/{check}")
+    ResponseEntity<ObjectNode> bindCheck(@AuthenticationPrincipal Actor a, @PathVariable String id,
+            @PathVariable String check, HttpServletRequest request) throws IOException {
+        String trace = validate(request,false);
+        UUID transfer = target(id);
+        UUID job = target(check);
+        long version = precondition(Problems.header(request,"If-Match"),true);
+        var body = (ObjectNode)inputs.body(request,"check-link");
+        body.put("check_id",job.toString());
+        var cmd = new Command("check-link",transfer,body,key(request),version,trace);
+        var result = WalletTx.retry(() -> tx.transact(a,status -> {
+            var claim = claims.begin(a,cmd);
+            if (claim.replay() != null) {
+                if ("EXPIRED".equals(read(job).required("status").asText()))
+                    throw new Fault("RESOURCE_NOT_FOUND");
+                tx.checkTime();
+                return claim.replay();
+            }
+            Claims.Result outcome;
+            try {
+                var value = link(transfer,job,version,trace);
+                outcome = new Claims.Result(transfer,200,value.required("state_version").asLong(),value,null,null,false);
+            } catch (Fault fault) {
+                outcome = switch (fault.code()) {
+                    case "VERSION_CONFLICT", "STATE_CONFLICT", "RESOURCE_EXPIRED", "REEVALUATION_REQUIRED" ->
+                        Claims.Result.error(transfer,fault.code());
+                    default -> throw fault;
+                };
+            }
+            return claims.complete(a,claim.key(),outcome);
+        }));
+        return response(request,claims.reply(result));
+    }
+
     @PostMapping("/internal/protect/scam-checks/{id}/cancel")
     ResponseEntity<ObjectNode> cancel(@AuthenticationPrincipal Actor a, @PathVariable String id,
                                      HttpServletRequest request) throws IOException {

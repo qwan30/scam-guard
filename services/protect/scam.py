@@ -1,6 +1,7 @@
 """Single outstanding advisory check per Protect session."""
 
 import hmac
+import re
 from uuid import UUID, uuid4, uuid5
 
 
@@ -165,3 +166,53 @@ def check(wallet, action, data):
     if action == "check-cancel":
         return dict(view, error="STALE_CHECK")
     return dict(generation=gen, source=item["source"], **enqueue(wallet, text))
+
+
+def link(wallet, action, data):
+    item = wallet.scam
+    if (
+        not wallet.url.startswith("https://")
+        or not wallet.active
+        or wallet.pending
+        or item.get("source") not in ("IMAGE", "MIXED")
+        or not item.get("id")
+        or item.get("withdrawing")
+        or item.get("withdrawn")
+        or data.get("generation") != item["generation"]
+        or data.get("check") != item["id"]
+    ):
+        return {"error": "STALE_CHECK"}
+    tid = wallet.active["id"]
+    tag = data.get("version")
+    if (
+        data.get("id") != tid
+        or not isinstance(tag, str)
+        or not re.fullmatch(r'"[1-9][0-9]{0,15}"', tag)
+    ):
+        return {"error": "VERSION_CONFLICT"}
+    path = f"/internal/protect/transfers/{tid}/checks/{item['id']}"
+    cmd = None
+    if action == "link":
+        key = str(uuid5(item["nonce"], f"link/{tid}/{tag}"))
+        cmd = (key, tag, None)
+    response = wallet.core(path, cmd)
+    result = response.json()
+    if response.status_code != 200:
+        return {"error": result["error_code"]}
+    if result["transfer_id"] != tid:
+        raise ValueError()
+    if action == "link-status":
+        if response.headers["ETag"] != tag:
+            return {"error": "VERSION_CONFLICT"}
+        if result["status"] not in ("LINKED", "UNLINKED"):
+            raise ValueError()
+        return {"linked": result["status"] == "LINKED"}
+    if result["status"] != "CANDIDATE":
+        raise ValueError()
+    current = wallet.perform("refresh", {})
+    if (
+        wallet.completion
+        and current["transfer"].get("decision_id") != wallet.completion[0]
+    ):
+        wallet.completion = None
+    return current

@@ -11,6 +11,7 @@ const titles = {
 };
 const errors = {
   AUTHENTICATION_REQUIRED:"Phiên đã hết hạn. Hãy đăng nhập lại.",
+  STALE_CHECK:"Nội dung kiểm tra đã thay đổi. Hãy cập nhật kết quả và giao dịch.",
   CONTROL_INCOMPLETE:"Xác minh chưa hoàn tất. Hãy kiểm tra lại.",
   INSUFFICIENT_FUNDS:"Số dư không đủ. Hãy kiểm tra lại ví.",
   INVALID_AMOUNT:"Hãy kiểm tra lại số tiền.",
@@ -19,6 +20,12 @@ const errors = {
 };
 let busy=false;
 let context={};
+let refreshNeeded=false;
+function evidenceChanged(){
+  if(!context.id) return;
+  if(busy) refreshNeeded=true;
+  else run("sync-transfer");
+}
 function button(text,action,secondary=false){
   const b=document.createElement("button");
   b.type="button";
@@ -112,6 +119,7 @@ function render(data){
     else if(["POSTED","DENIED","CANCELLED","EXPIRED"].includes(tx.state)) button("Giao dịch mới","new");
     else button("Cập nhật trạng thái","refresh",true);
   }
+  document.dispatchEvent(new CustomEvent("wallet-view",{detail:data}));
   el("title").focus();
 }
 async function post(url,body){
@@ -123,6 +131,7 @@ async function post(url,body){
 async function run(action,fields={}){
   if(busy) return;
   busy=true;
+  document.dispatchEvent(new CustomEvent("wallet-view"));
   document.querySelectorAll("section[aria-labelledby=title] button").forEach(b=>b.disabled=true);
   el("progress").textContent="Đang kiểm tra…";
   try{
@@ -131,8 +140,14 @@ async function run(action,fields={}){
       history.replaceState(null,"","/");
       await post("/start",{code});
     }
-    render(await post("/wallet",{action,...context,...fields}));
+    let result=await post("/wallet",{action,...context,...fields});
+    while(refreshNeeded){
+      refreshNeeded=false;
+      result=await post("/wallet",{action:"sync-transfer",id:context.id});
+    }
+    render(result);
   }catch{
+    refreshNeeded=false;
     render({error:"OUTCOME_UNKNOWN"});
   }finally{
     busy=false;
@@ -647,4 +662,4 @@ async function readAppeal(){
 }
 el("appeal-ref").oninput=()=>{el("appeal-state").textContent="";};
 el("appeal-lookup").onsubmit=e=>{e.preventDefault();readAppeal();};
-run("open");
+document.addEventListener("DOMContentLoaded",()=>run("open"));

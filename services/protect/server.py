@@ -16,9 +16,9 @@ import requests
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 if __package__:
-    from .scam import check
+    from .scam import check, link
 else:
-    from scam import check
+    from scam import check, link
 
 ROOT = Path(__file__).parent
 ASSETS = {
@@ -571,6 +571,12 @@ class Wallet:
         return result
 
     def perform(self, action, data):
+        if action == "sync-transfer":
+            if self.pending or not self.active or self.active["id"] != data.get("id"):
+                return {"error": "VERSION_CONFLICT"}
+            action = "refresh"
+        if action in ("link", "link-status"):
+            return link(self, action, data)
         if action == "deletions":
             cursor = data.get("cursor", "")
             if not isinstance(cursor, str) or (

@@ -184,3 +184,53 @@ def test_tabs_cannot_reuse_verdict_for_different_input():
         )
     assert w.perform("check-submit", data) == original
     assert w.core.call_count == 4
+
+
+def test_link_scopes_and_retries_without_payment():
+    w = Wallet(URL, "test")
+    tid, jid = str(uuid4()), str(uuid4())
+    w.active = dict(id=tid)
+    w.scam.update(nonce=uuid4(), id=jid, source="IMAGE", eid=str(uuid4()))
+    data = dict(id=tid, version='"2"', generation=w.scam["generation"], check=jid)
+    w.core = Mock()
+    for field in ("id", "generation", "check"):
+        assert w.perform("link", dict(data, **{field: str(uuid4())})).get("error")
+    w.scam["withdrawing"] = True
+    assert w.perform("link", data).get("error")
+    del w.scam["withdrawing"]
+    w.scam["source"] = "TEXT"
+    assert w.perform("link", data).get("error")
+    w.scam["source"] = "IMAGE"
+    w.pending = ("confirm", ("pending", '"2"', {}))
+    assert w.perform("link", data).get("error")
+    assert w.perform("sync-transfer", data) == {"error": "VERSION_CONFLICT"}
+    assert w.pending[0] == "confirm"
+    w.core.assert_not_called()
+    w.pending = None
+    w.completion = ("old", "ack")
+    w.core.side_effect = [
+        Timeout(),
+        reply(200, status="CANDIDATE", transfer_id=tid),
+        reply(200, state="WARN_PENDING", decision_id="new"),
+        reply(200, status="LINKED", transfer_id=tid),
+        reply(412, error_code="VERSION_CONFLICT"),
+    ]
+    with pytest.raises(Timeout):
+        w.perform("link", data)
+    assert w.perform("link", data)["transfer"]["decision_id"] == "new"
+    assert w.completion is None
+    first, second, read = w.core.call_args_list
+    assert first == second and first.args[1][1:] == ('"2"', None)
+    assert first.args[0] == f"/internal/protect/transfers/{tid}/checks/{jid}"
+    assert read.args == ("/transfers/" + tid,)
+    assert w.perform("link-status", data) == {"linked": True}
+    assert w.perform("link", data) == {"error": "VERSION_CONFLICT"}
+    w.completion = ("new", "latest-ack")
+    w.core.side_effect = [
+        reply(200, status="CANDIDATE", transfer_id=tid),
+        reply(
+            200, state="WARN_PENDING", decision_id="new", allowed_actions=["CONFIRM"]
+        ),
+    ]
+    assert w.perform("link", data)["transfer"]["decision_id"] == "new"
+    assert w.completion == ("new", "latest-ack")
