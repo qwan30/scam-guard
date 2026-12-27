@@ -1,10 +1,12 @@
 # Sentinel AI · Kế hoạch triển khai toàn bộ sandbox
 
+**Kiểm định V52 và tích hợp V53** · [Quyết định, 10 hành trình và kết quả mô hình](../../wp/validation/README.md) · [Bằng chứng thực thi](../../wp/validation/runs.txt) · [Giá trị và chi phí giả định](../../wp/validation/value.md)
+
 **Rà soát trên PostgreSQL V50** · [Kết luận theo 5 mô-đun và 13 vấn đề người dùng](09-sandbox-audit.md) · [49 FR, 22 NFR, 10 hành trình và 13 tiêu chí UI](10-acceptance-matrix.md) · [Kết quả kiểm thử](../../wp/verification/results.txt)
 
 **Cập nhật 16/12/2026** · Dự án ScamGuard AI · Sản phẩm Sentinel AI · [SPEC hiện hành](../../SPEC.md#review-1)
 
-**WP01 đã qua Gate A trên bản 9da883df.** [WP02](../../wp/WP02/exit.md) đã có dịch vụ Core, sổ cái và kiểm thử giao dịch. [Bản rà soát trước WP02](06-pre-wp02.md) giữ nguyên quyết định về sản phẩm, dữ liệu và chi phí. Tiếp tục WP03, thiết kế đo WP13 và kiểm tra tích hợp WP14. Các cổng B–E chưa đạt.
+**Lịch sử WP01 và WP02.** WP01 đã qua Gate A trên bản 9da883df. [WP02](../../wp/WP02/exit.md) đã có dịch vụ Core, sổ cái và kiểm thử giao dịch. [Bản rà soát trước WP02](06-pre-wp02.md) giữ nguyên quyết định về sản phẩm, dữ liệu và chi phí. Xem kết luận kiểm định theo phiên bản ở đầu trang.
 
 Kết quả cần bàn giao là một sandbox B2B2C chạy từ yêu cầu chuyển tiền đến quyết định, ghi sổ, điều tra, khiếu nại, sửa sai và đánh giá lại chính sách. Mọi giao dịch dùng dữ liệu giả lập. Người chuyển tiền vẫn được bảo vệ khi không gửi ảnh. Nhân viên xử lý được vụ việc khi AI hoặc đồ thị ngừng hoạt động. Đội Risk có thể lặp lại phép đo và quay về phiên bản an toàn.
 
@@ -23,8 +25,8 @@ Kết quả cần bàn giao là một sandbox B2B2C chạy từ yêu cầu chuy�
 | Cổng | Điều kiện vào và việc cần chứng minh | [Trạng thái](../release-gates.md) |
 |---|---|---|
 | A · Contract Alpha | WP01 cùng phần hợp đồng WP02/03/04/05/08/09/11/12/13/14. [Biên bản bản dựng gốc](../release-gates.md) và [hồi quy sau A](08-verification.md) tách riêng | PASS · 9da883df |
-| B · An toàn tài chính | Đã có [kiểm thử Core WP02](../../wp/WP02/exit.md). Cần tích hợp WP04/05/11/12, fixture WP03 và xét duyệt WP08 để nghiệm thu toàn bộ ma trận | IN_PROGRESS |
-| C · Dữ liệu và đánh giá | Sau A, WP03/05/06/07/11/13 kiểm tra dữ liệu và chạy thật nhóm B, M, P. Chốt trước phương pháp, mẫu và ngân sách. Phần L4 và L7 cuối cùng theo D và E | NOT_STARTED |
+| B · An toàn tài chính | [Các ca thanh toán, duyệt và đối soát](../../wp/validation/README.md) đã có bằng chứng sandbox. Chờ hoàn tất ma trận RC và phê duyệt chính thức. | IN_PROGRESS |
+| C · Dữ liệu và đánh giá | [Đã đo B0–B2](../../wp/validation/aggregate.json). Không mô hình nào đạt đồng thời hai ngưỡng. Còn các nhóm B, M, P và kiểm định dữ liệu. | IN_PROGRESS |
 | D · Điều tra | Sau A, WP08/09 phối hợp WP06/07/11/12. Kiểm tra thao tác thủ công, truy nguồn và so sánh các tác tử trên mô hình thật | NOT_STARTED |
 | E · Tích hợp sandbox | A–D đạt, đóng WP01–14, WP15 và L1–L7. Chạy đủ hành trình, tải hỗn hợp, phục hồi, khả năng tiếp cận, host giả lập và demo CPU | NOT_STARTED |
 

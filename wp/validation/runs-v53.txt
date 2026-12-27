@@ -1,0 +1,170 @@
+V53 4e4e902 + reconciliation assertion e566998
+Selected console output. Repeated assertions count separately.
+
+[gate53]
+PASS OpenAPI 3.1.1 101 operations, error catalog and replay
+Python / JSON Schema passed {'decisions': 55, 'projections': 32, 'replays': 12}
+TypeScript / Ajv passed shared vectors
+Java / networknt passed shared vectors
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore
+2:51AM INF no leaks found
+No issues found
+PASS Gate A automated checks
+
+[core53]
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+[pytest-v53]
+213 passed, 2 subtests passed in 127.91s (0:02:07)
+
+[osv-core53]
+Filtered 6 local/unscannable package/s from the scan.
+No issues found
+
+[v53-payee-run_payee]
+PASS directory change and restoration cannot resurrect old payee results
+PASS matching directory and new authority owner never validate the previous intent
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS stale payment owner abstains, terminal conflict replay and seven redacted recipient verification events
+PASS payee HTTP and Unicode, no implicit match, timeout, epoch fencing, replay and withdrawal
+
+[v53-wallet-run_protect_payee]
+PASS owner-only grant recovery, delayed grant cancellation, concurrent regular and interrupted withdrawal
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS 320px Chrome explicit payee consent, four directory outcomes, lost reply, stale read, unchanged recipients and withdrawal after cancellation with zero postings
+
+[v53-wallet-run_protect]
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS 12 disclosure targets at six widths and keyboard report toggle
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting
+
+[v53-risk-run_shadow]
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS isolated B0/B1/B2 shadow scoring, exact window inputs, missing device, payee withdrawal, replay, tenant and posting isolation
+
+[v53-wallet-run_grant_race]
+PASS review grant expired EXPIRED|f|0
+PASS review grant revoke first REVOKED|f|0
+PASS review grant confirm first CONSUMED|t|1
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+[v53-wallet-run]
+PASS missing snapshot rejected
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay
+
+[v53-wallet-run_reconcile]
+PASS absent stream installation cannot silently fall back to Core
+PASS historical destination, receipt amount and outbox sequence corruption
+PASS make reconcile
+PASS scoped control totals, least privilege, CLI exit codes, corrupted and missing balance, missing outbox
+
+[v53-wallet-run_k4]
+PASS K4 missing and offline signals persist explicit null actions, deny confirmation and leave ledger untouched
+PASS K4 persistence fault returns 503, no new decision, GET and fenced same-key reevaluation after lease
+PASS K4 degraded warning requires acknowledgment, DB outage returns 503, GET before retry, same-key replay and one posting
+
+[v53-wallet-run_demo_checks]
+PASS demo automatic mixed check with isolated OCR and scoped check worker
+PASS Chrome selected image, exact revision, lost response, fresh WARN, rejected stale confirmation, cancellation without posting
+PASS Chrome closed panel during withdrawal discards delayed link response and cancels the latest intent
+PASS Chrome owner history after reload, backup warning, no evidence identifier and lost response recovery
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS demo withdrawal, online image and OCR erasure, owner receipt BACKUP_PENDING and unchanged payments
+PASS stopped demo rejects new HTTP requests after worker failure and suppresses exception details
+
+[v53-wallet-run_tags]
+PASS remapped recipient cannot inherit earlier report
+PASS tenant-bound tag issuance, reviewer separation, replay, version checks and stale ALLOW/WARN confirmation fences
+PASS remapped recipient cannot inherit earlier report
+PASS report-action authenticated triage, replay, verification, reviewer separation and revocation
+PASS scoped grant and warning acknowledgement post exactly once across replay
+PASS scoped HOLD release retains mandatory tag warning and consent withdrawal invalidates completed warning
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS report cascade, expiry cut-off before worker, consent withdrawal, audit counts and unchanged postings
+
+[v53-cases-run_review]
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval CANCELLED
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+[v53-wallet-run_policy]
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS policy changes fence existing decisions and re-evaluate the same recipient without ID-derived actions
+
+[v53-stream-check]
+PASS relay rollback after ack, pre-checkpoint interruption, restart, duplicate, ambiguous JSON quarantine, replay cutoff, gap park/backfill, redacted DLQ, replay denial and isolated projection
+
+[v53-stream-core_check]
+PASS scheduled bounded notification batches, idle cycle and independent owner acknowledgment
+PASS exact notification request and status envelopes in live and replay inboxes without redelivery
+PASS make reconcile live and Core
+PASS fresh CLI recovers original observation and rejects changed signed statement
+PASS six durable observations, five open exceptions, unknown preserved after settlement, replay and conflict
+PASS signed mock provider reference lookup, unknown, missing, failed, mismatch, extra, duplicate, tamper, scope, incomplete, stale and settled without repost
+PASS assigned investigation, exact evidence and digest, distinct approval, revoked replay, UNKNOWN remains unclosed, four audited events and no repost
+PASS staged signed snapshot, cutoff conflict, authorized enqueue, replay, concurrent workers, exception, audit and outbox without repost
+PASS worker rollback restores queue, corrupted source fails without partial exceptions or duplicate events
+PASS stale observer snapshot and superseded provider proof denied across independent connections
+PASS escalation and settlement replay, stale watermark, wrong reference, UNKNOWN and missing approval denied, fresh balanced proof closes without repost
+PASS fresh balance closure, stale evidence and missing repair denied, idempotent terminal event
+PASS approved missing and corrupt balance rebuild, stale approval rejection, rollback, replay, exact reconciliation without repost
+PASS assigned recipient proposal and assigned payer approval denied through Core HTTP
+PASS changed recipient ownership blocks reversal to successor wallet
+PASS payer denied despite operator grants, separate staff execution and reassigned login receipt isolation
+PASS rejected payer observation remains escalated after independent staff compensation
+PASS separately approved confirmation closes only after original dispute, single compensation
+PASS recovery across login rotation, reference and key conflicts, fresh compensation closure
+PASS explicit operator compensation after approved signed failure, UNKNOWN denied, rollback, replay and revoked grant, exact reversal and live parity
+PASS reconciliation outbox to Kafka and both consumer inboxes 104 ('audit', 'intelligence-worker')
+PASS unpublished backlog, wrong movement, changed envelope and missing live row despite replay
+PASS live recovery and quarantine serialize in both directions across independent connections
+PASS same-ID live recovery of missing wallet history and posted events, duplicate delivery, unchanged publication times and zero discrepancy
+PASS wrong partition quarantined, gap repair and financial redelivery blocked pending owner review
+PASS revoked owner regrant requires new approval and preserves previous decision
+PASS lost inbox after offset commit requires fresh owner approval, idempotent retry and predecessor fencing
+PASS scoped owner approval, wrong tenant and identity denied, owner scope withdrawal, rollback, duplicate Kafka delivery and exact inbox confirmation
+PASS payment quarantine remains open on unexpected movement until exact confirmation
+PASS Core HTTP, full migrations, ledger parity, tenant isolation, replay ACL denial 14 ['account.ledger.changed.v1', 'notifications.requested.v1', 'notifications.status.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'risk.decision.v1']
+
+[v53-kafka-payees]
+PASS directory change and restoration cannot resurrect old payee results
+PASS matching directory and new authority owner never validate the previous intent
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS stale payment owner abstains, terminal conflict replay and seven redacted recipient verification events
+PASS payee HTTP and Unicode, no implicit match, timeout, epoch fencing, replay and withdrawal
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 30 ['account.ledger.changed.v1', 'consent.status.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'recipient_verification.status.v1', 'risk.decision.v1']
+
+[reconcile-fence]
+PASS absent stream installation cannot silently fall back to Core
+PASS historical destination, receipt amount and outbox sequence corruption
+PASS make reconcile
+PASS corrupted and missing balance block confirmation without a posting
+PASS scoped control totals, least privilege, CLI exit codes, corrupted and missing balance, missing outbox
