@@ -1,0 +1,12 @@
+Vòng	Phạm vi	Quan sát trước	Thay đổi	Bằng chứng sau	Quyết định
+1	Core / Tomcat	OSV GHSA-hjgg-fgrg-v37h 9.1, 11.0.27	Đặt phiên bản Tomcat 11.0.30 trong Spring Boot	JAR có core, el và websocket 11.0.30, 45 kiểm thử Java qua, OSV quét lại	KEEP
+2	Hợp đồng	ValueError: contract-index.json drift	So sánh từng byte, 29/50 tệp chỉ khác xuống dòng. Tạo lại chỉ mục với python -m alpha.inventory --write	128 hash khớp, 17 kiểm thử hợp đồng qua, không thay SQL	KEEP
+3	Thông báo	TypeError khi truyền expire_requests	Sửa mock, kiểm tra cả hai DSN và khôi phục signal an toàn	8 passed	KEEP
+4	Risk	Failed: DID NOT RAISE ValueError ở 2 đường nhập cùng lỗi	Chặn phiên bản boolean ở bước chuẩn bị và dự đoán	24 kiểm thử pipeline/risk qua	KEEP
+5	Ví	AssertionError: missing snapshot accepted	LEFT JOIN, IS DISTINCT FROM và thử xóa trong transaction cô lập	PASS missing snapshot rejected	KEEP
+6	HOLD	ERROR:  REEVALUATION_REQUIRED	Gắn quyết định hiện tại theo tenant và intent trong fixture	12 dòng PASS của tests/wallet/run.py	KEEP
+7	Protect	9/12 vùng mở rộng dưới 44 px	Tăng vùng chạm, kiểm kích thước và thao tác bàn phím	PASS 12 disclosure targets at six widths and keyboard report toggle	KEEP
+8	PostgreSQL Windows	AssertionError: grant lifetime exceeds review policy	Định dạng boolean và NULL theo psql, bảo toàn chữ và số	Trình chạy native qua cả hai lần kiểm hạn và bộ OCR	KEEP
+9	Protect	Bảng màu xanh sáng và hai câu cảnh báo bị dính nhau	Áp dụng DESIGN v2, thêm dấu ngắt câu và kiểm thử Chrome	Ảnh cảnh báo 5.000 VND, 0 posting và 10 dòng PASS	KEEP
+10	Kiểm chứng	Docker có 2 lần đếm không đạt, Gate A tranh tệp Flyway	Chạy lại hai lần nguyên bản, Gate A trong checkout riêng	4/4 lượt Docker qua, chưa xác định nguyên nhân 2 lần đầu	KEEP
+11	Kiểm chứng	OSV timeout khi truy vấn Jackson BOM 2.21.7	Đối chiếu JAR thật và quét lại không loại cảnh báo	Core và databind 2.21.7 trong hai bộ test, OSV 5 đầu vào trả No issues found	KEEP

@@ -17,6 +17,10 @@ Lần đầu Docker dừng ở `run_review.py:198` với `AssertionError` khi đ
 
 Với trình chạy Windows, lần đầu báo `AssertionError: grant lifetime exceeds review policy`. Hàm NativeWallet.sql chuyển giá trị đúng thành chuỗi `True`, trong khi bài kiểm tra so với `t` của psql. Khi chỉ quy đổi chuỗi boolean True/False về t/f trong bộ gọi tạm, cả hai lần kiểm hạn đều ghi `measured 'True'` và toàn bộ bài đạt. Lệnh Docker bên dưới dùng trực tiếp psql, không cần bước quy đổi.
 
+**Kiểm tra sau sửa tại `27e9013`.** NativeWallet đã chuyển boolean và NULL theo định dạng psql, có phép kiểm riêng cho số, chuỗi và giá trị rỗng. Bộ `run_review` qua đủ tám kịch bản cùng hồ sơ chung trên PostgreSQL trực tiếp. Trên Docker, chạy nguyên bản `run_decision` và `run_review` hai lần mỗi bài cho 4/4 lần mã thoát 0. Hai kết quả đua hủy và duyệt là CANCELLED và ALLOW_READY. Không kết luận đã biết nguyên nhân hai lần trượt ban đầu.
+
+[Kết quả tích hợp](../../wp/verification/results.txt) bổ sung Chrome, sự cố, khiếu nại, báo cáo, thẻ, kiểm tra ảnh và Kafka ở V50. [Ảnh giao diện và phạm vi](09-sandbox-audit.md) ghi rõ phần kiểm chứng được. Các kết quả này không đóng toàn bộ hành trình.
+
 ## Những tiêu chí nghiệm thu còn mở
 
 | Yêu cầu | Kết luận và phần cần chứng minh |
@@ -48,7 +52,7 @@ Với PostgreSQL 16.13 trên Windows, đặt PG_BIN tới thư mục chứa init
 
 ```powershell
 $env:PYTHONPATH='tests/cases;tests/wallet;.'
-foreach ($suite in 'run_decision','run_capacity','run_routing') {
+foreach ($suite in 'run_decision','run_capacity','run_routing','run_review') {
     python -c "from run_restart_native import run,TemporaryDirectory,Path; import $suite; t=TemporaryDirectory(); run(Path(t.name),$suite.run); t.cleanup()"
     if ($LASTEXITCODE) { throw $suite }
 }

@@ -28,8 +28,8 @@ Bộ kiểm thử Python trả về `66 passed, 2 subtests passed in 136.07s (0:
 Chạy tại gốc worktree với Docker, JDK 21, thư viện migration và JAR ví đã dựng sẵn. Dùng thư mục tạm riêng trên ổ D.
 
 ```powershell
-$py = 'D:/projects/sg-verify-1201/.venv/Scripts/python.exe'
-$env:TEMP = $env:TMP = "$PWD/.tmp-wp34"
+$py = '.venv/Scripts/python.exe'
+$env:TEMP = $env:TMP = "$PWD/build/tmp-wp34"
 New-Item -ItemType Directory -Force $env:TEMP
 & $py -B -X utf8 -m pytest -p no:cacheprovider -q -rs --tb=short pipeline/batch pipeline/lineage pipeline/features pipeline/evidence simulator/sentinel-pay-sim research/test_benchmark_audit.py
 if ($LASTEXITCODE) { throw 'pytest' }

@@ -1,0 +1,215 @@
+ScamGuard AI · trích xuất kết quả trên dữ liệu mô phỏng · V50
+Mốc gốc 1201fb5. Bản vá Core 270724d. Bản tích hợp 9bd837e. Bản chạy tích hợp 27e9013. Thay đổi riêng vạch phân cách biên nhận tại 3e54dd7.
+Các lệnh dùng Python 3.12.10, Java 21, Chrome và PostgreSQL 16.13 trên Windows. Dùng checkout riêng cho Gate A.
+JAR M2 run_context.py · SHA-256 659BC9C03E493A33C6AFE0E12BB59400EC986E1D41097C0CB9D0BDD1F1343FF5
+JAR tích hợp · SHA-256 wallet-1.0.0.jar 3779945F4B0B9C140BE73FEC89840ADE05578DA834A283C65A1B6C680F71E2A4
+
+Trước · python -m pytest -q tests/contract services/protect pipeline research simulator --tb=short
+E   ValueError: contract-index.json drift
+E   TypeError: test_shutdown_finishes_active_batch.<locals>.finish() got an unexpected keyword argument 'expire_requests'
+E   TypeError: test_idle_shutdown_does_not_wait_full_interval.<locals>.<lambda>() got an unexpected keyword argument 'expire_requests'
+3 failed, 187 passed, 2 subtests passed in 275.35s (0:04:35)
+
+Sau · cùng lệnh, bổ sung ba ca hồi quy
+193 passed, 2 subtests passed in 350.39s (0:05:50)
+
+Trước · risk schema trên bản gốc kèm hai ca mới
+E       Failed: DID NOT RAISE ValueError
+E       Failed: DID NOT RAISE ValueError
+2 failed, 22 deselected in 28.69s
+
+Trước · OSV Maven Core
+| https://osv.dev/GHSA-hjgg-fgrg-v37h | 9.1  | Maven     | org.apache.tomcat.embed:tomcat-embed-core | 11.0.27 | 11.0.29       | services/core/pom.xml |
+
+Sau · mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+Sau · osv-scanner scan source -L requirements.txt -L tests/decision/package-lock.json -L tests/decision/pom.xml -L tests/db/pom.xml -L services/core/pom.xml
+Filtered 6 local/unscannable package/s from the scan.
+No issues found
+
+python gate_a.py · 9bd837e
+PASS OpenAPI 3.1.1 101 operations, error catalog and replay
+Python / JSON Schema passed {'decisions': 55, 'projections': 32, 'replays': 12}
+TypeScript / Ajv passed shared vectors
+Java / networknt passed shared vectors
+17 passed in 47.82s
+PASS PostgreSQL clean, upgrade and restore
+9:57PM INF no leaks found
+No issues found
+PASS Gate A automated checks
+
+Trước · tests/wallet/run.py
+AssertionError: missing snapshot accepted
+
+Sau · python tests/wallet/run.py
+PASS missing snapshot rejected
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay
+
+M2 · pytest, xem lệnh đầy đủ trong báo cáo M2
+66 passed, 2 subtests passed in 136.07s (0:02:16)
+
+M2 · python tests/evidence/run_context.py
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS revision immutability, verified context, amount and destination mismatch, conflicting sources, uncertain OCR, damaged QR, absent evidence fields
+
+M3 · validation. Dòng mô hình gồm tên, AP, Brier. Dòng ngưỡng gồm ngân sách FPR, TP, FP.
+1925 45
+B0 0.023376623376623377 0.02288973986861462
+0.001 0 0
+0.01 0 0
+B1 0.026581370035106883 0.02289244023127292
+0.001 0 1
+0.01 0 18
+B2 0.02463729469436938 0.022889425846500475
+0.001 0 1
+0.01 0 16
+
+python tests/wallet/run_k4.py
+PASS K4 missing and offline signals persist explicit null actions, deny confirmation and leave ledger untouched
+PASS K4 persistence fault returns 503, no new decision, GET and fenced same-key reevaluation after lease
+PASS K4 degraded warning requires acknowledgment, DB outage returns 503, GET before retry, same-key replay and one posting
+
+python tests/wallet/run_policy.py
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS policy changes fence existing decisions and re-evaluate the same recipient without ID-derived actions
+
+python tests/wallet/run_protect_restart.py
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS Chrome gateway restarts reject old cookies, replay create with the original key and restore one posted receipt without resending confirmation
+
+python tests/wallet/run_appeals.py
+PASS UPHELD independent assignment, concurrent review, linked evidence, revoked replay and durable outcome notification
+PASS OVERTURNED independent assignment, concurrent review, linked evidence, revoked replay and durable outcome notification
+PASS INCONCLUSIVE independent assignment, concurrent review, linked evidence, revoked replay and durable outcome notification
+PASS INCONCLUSIVE independent assignment, concurrent review, linked evidence, revoked replay and durable outcome notification
+PASS reopen fenced during active appeal, fresh outcome permits new independent review only
+PASS denied transfers remain terminal, independent incident appeal, owner revocation and unchanged journal
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+python tests/wallet/run_incidents.py
+PASS incident multi-payment atomic receipt, concurrent retry, malformed requests and owner/tenant isolation
+PASS original recipient and successor excluded from incident triage after rotation
+PASS assigned investigation, stale version, unsupported fraud finding rejected, inconclusive outcome and scoped service close/reopen
+PASS original receipt replay, scoped timeline pagination, all revision notifications and revoked access
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+python tests/wallet/run_reports.py
+PASS report races, owner isolation, cross-key dedup and concurrent quota with retry guidance
+PASS concurrent tag insertion forces rollback before revocation and fresh lock plan
+PASS revoked report invalidates seeded verified tag and advances tag authority
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS G12 assigned case list, source checks, independent review, withdrawal, terminal revocation, original replay and unchanged payments
+
+python tests/wallet/run_tags.py
+PASS remapped recipient cannot inherit earlier report
+PASS tenant-bound tag issuance, reviewer separation, replay, version checks and stale ALLOW/WARN confirmation fences
+PASS remapped recipient cannot inherit earlier report
+PASS report-action authenticated triage, replay, verification, reviewer separation and revocation
+PASS scoped grant and warning acknowledgement post exactly once across replay
+PASS scoped HOLD release retains mandatory tag warning and consent withdrawal invalidates completed warning
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS report cascade, expiry cut-off before worker, consent withdrawal, audit counts and unchanged postings
+
+python tests/wallet/run_reconcile.py
+PASS absent stream installation cannot silently fall back to Core
+PASS historical destination, receipt amount and outbox sequence corruption
+PASS make reconcile
+PASS scoped control totals, least privilege, CLI exit codes, corrupted and missing balance, missing outbox
+
+python tests/wallet/run_admin.py
+PASS reconciliation admin detail, pagination, minimal fields, tenant isolation and revoked grant
+
+python -m pipeline.stream.support_check --checks
+PASS owner isolation, consent, scoped login, concurrent submission and redacted OTP advice
+PASS reclaimed and exhausted leases reject stale completion and token reuse
+PASS stale cancellation, cancel replay, late worker rejection and deadline sweep
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS image and mixed checks, withdrawal, safe expired receipts and unchanged postings
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 33 ['account.ledger.changed.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'payments.posted.v1', 'scamchecks.status.v1']
+
+python tests/wallet/run_protect_checks.py · OCR và TLS
+PASS Chrome explicit consent, OTP warning, reload, withdrawal and expired receipt
+PASS Chrome queued cancellation leaves no claimable job
+PASS Chrome image-only TLS upload, isolated Vietnamese OCR, unknown QR, advisory and no links
+PASS Chrome second tab withdrawal during OCR removes pending text before refresh
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS Chrome mixed input, TLS upload, synthetic V19 OCR and flagged QR, automatic polling, redaction and unchanged draft, intents and postings
+
+python tests/wallet/run_protect.py · 27e9013
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS 12 disclosure targets at six widths and keyboard report toggle
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting
+
+Ảnh minh họa trên Chrome, 375 × 812 · 27e9013
+Kiểm tra người nhận Hãy xác minh người nhận qua kênh độc lập trước khi chuyển tiền. Hãy gọi cho người nhận qua số bạn đã biết để xác minh số tiền và tài khoản.
+postings 0
+
+M4 · chạy run_review bằng NativeWallet
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval CANCELLED
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+M4 · python tests/cases/<tên>.py · tên, lần chạy, exit code trên Docker · 27e9013
+run_decision 1 0
+run_review 1 0
+run_decision 2 0
+run_review 2 0
+
+M4 · run_cases
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS actual HOLD queue, cursor, assignment, replay, stale version, intent scope and role withdrawal
+
+M4 · run_routing-native
+PASS four concurrent proposals distributed across two reviewers, all requests visible once
+
+M4 · run_capacity-native
+PASS scoped capacity, historical cutoff, overload visibility and no auto-release
+
+python gate_a.py · 27e9013, chạy lại sau khi truy vấn Maven hết thời gian chờ
+PASS OpenAPI 3.1.1 101 operations, error catalog and replay
+Python / JSON Schema passed {'decisions': 55, 'projections': 32, 'replays': 12}
+TypeScript / Ajv passed shared vectors
+Java / networknt passed shared vectors
+17 passed in 39.58s
+PASS PostgreSQL clean, upgrade and restore
+11:52PM INF no leaks found
+No issues found
+PASS Gate A automated checks
+
+python -m pytest -q tests/contract services/protect pipeline research simulator --tb=short · 27e9013
+193 passed, 2 subtests passed in 192.05s (0:03:12)
+
+python -m pytest -q tests/contract/test_boundaries.py -k "shadow or host_scope" · 3e54dd7
+2 passed, 5 deselected in 8.50s
+
+python tests/wallet/run_protect_appeal.py · 3e54dd7
+PASS denied appeal survives lost reply, new draft, retry and reload with no posting
+PASS same outcome receipt across OUTCOME_READY and CLOSED
+PASS incident appeal after analyst outcome, two distinct receipts, inbox and unchanged payment
