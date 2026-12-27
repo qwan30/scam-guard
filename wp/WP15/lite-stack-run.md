@@ -20,7 +20,7 @@ The fixes pin PostgreSQL hostaddr to 127.0.0.1, reject status URLs outside HTTPS
 | make down | PASS, services stopped and storage retained |
 | restart sequence up -> seed -> run_local_stack | PASS, preserved fixture and receipt replay after restart |
 
-The Core rebuild in the restart sequence ran 46 Java tests with zero failures. The bootstrap suite previously recorded 13 passed tests and one Testcontainers deprecation warning.
+The Core rebuild in the restart sequence ran 46 Java tests with zero failures. The the bootstrap and lifecycle regression suite recorded 14 passed tests and one Testcontainers deprecation warning.
 
 ## Scope and limits
 

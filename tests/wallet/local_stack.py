@@ -271,6 +271,7 @@ def serve(port, nonce, keys):
                 dict(
                     nonce=nonce,
                     workers_ready=ready,
+                    api_port=urlsplit(wallet.url).port,
                     at=time.time(),
                     url=wallet.url,
                     cert=wallet.verify,
@@ -296,6 +297,7 @@ def live(nonce, port):
         parsed.scheme == "https"
         and parsed.hostname == "127.0.0.1"
         and parsed.port is not None
+        and parsed.port == record.get("api_port")
         and 1 <= parsed.port <= 65535
         and parsed.path == "/api/v1"
         and not parsed.query

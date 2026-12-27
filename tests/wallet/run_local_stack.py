@@ -109,9 +109,15 @@ def reconcile(port, make, keys):
         password=keys["postgres"],
         autocommit=True,
     ) as db:
-        if not db.execute(
+        exists = db.execute(
             "SELECT 1 FROM pg_roles WHERE rolname=%s", (role,)
-        ).fetchone():
+        ).fetchone()
+        statement = sql.SQL("ALTER ROLE {} LOGIN PASSWORD {}").format(
+            sql.Identifier(role), sql.Literal(password)
+        )
+        if exists:
+            db.execute(statement)
+        else:
             db.execute(
                 sql.SQL(
                     "CREATE ROLE {} LOGIN PASSWORD {} IN ROLE sentinel_reconcile"
