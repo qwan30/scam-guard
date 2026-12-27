@@ -71,19 +71,28 @@ def test_reproduce_without_oracle(dataset, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "changes,error",
+    "filename,changes,error",
     [
-        (dict(split="final"), "forbidden partition"),
-        (dict(split="calibration"), "partition bounds"),
-        (dict(known_at="2025-06-12T00:00:00Z", label="negative"), "immature label"),
-        (dict(known_at="2025-01-02T00:00:00Z", label="positive"), "immature label"),
-        (dict(intent_id="wrong"), "identity"),
-        (dict(scenario="canary"), "schema"),
+        ("attempts.jsonl", dict(schema_version=True), "schema"),
+        ("outcomes.jsonl", dict(split="final"), "forbidden partition"),
+        ("outcomes.jsonl", dict(split="calibration"), "partition bounds"),
+        (
+            "outcomes.jsonl",
+            dict(known_at="2025-06-12T00:00:00Z", label="negative"),
+            "immature label",
+        ),
+        (
+            "outcomes.jsonl",
+            dict(known_at="2025-01-02T00:00:00Z", label="positive"),
+            "immature label",
+        ),
+        ("outcomes.jsonl", dict(intent_id="wrong"), "identity"),
+        ("outcomes.jsonl", dict(scenario="canary"), "schema"),
     ],
 )
-def test_reject_unsafe_export(dataset, tmp_path, changes, error):
+def test_reject_unsafe_export(dataset, tmp_path, filename, changes, error):
     root = shutil.copytree(dataset, tmp_path / "input")
-    data = root / "outcomes.jsonl"
+    data = root / filename
     manifest = root / "manifest.json"
     meta = json.loads(manifest.read_bytes())
     first, rest = data.read_bytes().split(b"\n", 1)
