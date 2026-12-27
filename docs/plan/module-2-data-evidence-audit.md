@@ -15,6 +15,8 @@ Bộ kiểm thử Python trả về `66 passed, 2 subtests passed in 136.07s (0:
 | WP04 · FR-38, NFR-03 | PASS cho bộ phân tích | Kiểm tra QR lỗi, nguồn không nhất quán và mã tổ chức không tin cậy. Tránh coi thông tin thiếu căn cứ là xác nhận người nhận. |
 | WP04 · NFR-13, NFR-21 | PASS cho xử lý tệp và nhật ký cục bộ | Kiểm tra xử lý ảnh, nhật ký xóa và khôi phục. Người dùng vẫn cần bằng chứng riêng về thời hạn xóa trên mọi kho. |
 
+**PASS · FR-37/38, NFR-03 trong ví TLS.** PostgreSQL 16.13, Flyway V50, JAR có SHA-256 `659BC9C03E493A33C6AFE0E12BB59400EC986E1D41097C0CB9D0BDD1F1343FF5`. Trong 9 tình huống tổng hợp có 1 liên kết xác minh, 2 không khớp, 2 mâu thuẫn, 3 không đủ điều kiện xác minh và 1 ứng viên. Kết quả dòng lệnh riêng ngoài 66 kiểm thử trên là `PASS revision immutability, verified context, amount and destination mismatch, conflicting sources, uncertain OCR, damaged QR, absent evidence fields`.
+
 ## Giới hạn nghiệm thu
 
 - **INCONCLUSIVE** · FR-10/44/46, NFR-09/11/15. Chưa đo độ trễ thu hồi xuyên dịch vụ, tải 1.000 sự kiện/giây trong 15 phút hoặc khả năng tổng quát hóa trên tập độc lập. [Mẫu cũ](../../wp/WP03/benchmark-fixture.json) ghi 50.000 tài khoản, 1.000.000 lượt thử và 2.200 ảnh. Lần này không tái tạo tập đó.
