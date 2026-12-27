@@ -10,7 +10,7 @@ import psycopg
 
 sys.path.insert(0, str(Path.cwd()))
 from pipeline.reconcile import reconcile
-from run import T, PAYER, create, check, send, sandbox
+from run import T, PAYER, create, check, problem, send, sandbox
 
 
 def run(w):
@@ -108,12 +108,27 @@ def run(w):
         assert json.loads(result.stdout)["totals"] == initial["totals"]
         print("PASS make reconcile")
     where = f"tenant_id='{T}' AND account_id='{PAYER}'"
+    corrupt, missing = create(w), create(w)
+
+    def blocked(request):
+        problem(send(w, request), 503, "LEDGER_RECONCILIATION_REQUIRED")
+        assert (
+            w.sql(
+                f"SELECT count(*) FROM ledger_postings WHERE tenant_id='{T}' AND transfer_id='{request.json()['transfer_id']}'"
+            )
+            == "0"
+        )
+        assert report()["totals"] == initial["totals"]
+
     w.sql(
         f"UPDATE account_balance_snapshots SET materialized_balance_minor=materialized_balance_minor+1 WHERE {where}"
     )
     assert cli(1)["errors"]["balances"] == 1
+    blocked(corrupt)
     w.sql(f"DELETE FROM account_balance_snapshots WHERE {where}")
     assert report()["errors"]["balances"] == 1
+    blocked(missing)
+    print("PASS corrupted and missing balance block confirmation without a posting")
     w.sql(
         f"DELETE FROM outbox WHERE tenant_id='{T}' AND event_type='payments.posted.v1'"
     )
