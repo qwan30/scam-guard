@@ -1,0 +1,86 @@
+WP02/WP10/WP11 RC-T13 reviewed balance recovery on 6db50f4 SHA256
+services/core/target/wallet-1.0.0.jar 76ad27b93df81ac1b5c61f4209f58851beb9db3f5c77388924940b11604a45e1
+docs/contract-index.json 5977092eca372fe4a958c0e52db6027373c5f9e3c48db3bd7671abbc42dac1b0
+services/core/src/main/java/sentinel/Claims.java c0d17c70bc911f5c57d7d9553a1ff080b99ce93b4642b6d29ff426153785266d
+services/core/src/main/java/sentinel/IntentStore.java 26e05d16b6258c508523e71c21eff4c6bd80939bad67bbb2467e3523df57babd
+services/core/src/main/java/sentinel/Transfers.java 528244766beb743e84f4e513ad4e2b354127476b8eaedad7825de0b43f25f238
+services/core/src/main/resources/db/migration/V54__review_funds_notice.sql ba6ed19cc901c135956ef02cd0ee376b8f643d7117eb7e693db2188def98b003
+services/protect/app.js d1e81cbb62a8622ea416e52ba40ff03d44578474fb07e2d240ad37213af92607
+services/protect/server.py a68a2929ca7723e090e0a5f41500767c0811032d6afc396a20f5d8e2992462cb
+services/protect/test_server.py 367aa9d9c668bd1e90082e61bd31b7d45650c8a8fde6495fcd86b17ff2c22f1f
+tests/wallet/review.sql d3390c2d7808da7347a20ed55aad2b6cd088f0280ce45f76418d74d61c0c7b51
+tests/wallet/run_protect_funds.py 4d30bbb112611216b0b7b681ee8288735a256193c595aa5059ee2adc7c58ef51
+
+All 54 packaged SQL migrations match source bytes.
+Docker PostgreSQL 16.13, TLS Core and Chrome. Staged file hashes use Git line endings.
+
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+python -m pytest -q services/protect
+62 passed in 1.92s
+
+python tests/db/run.py
+Flyway validated clean V54
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+Flyway validated upgrade V1
+Flyway validated upgrade V54
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore
+
+python tests/wallet/run_protect_funds.py (TLS Core)
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T13 loss=core debit=HELD 422, reload, revoked unused grant, stale 412, fresh HOLD, cancellation and only the competing debit
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T13 loss=browser debit=ALLOW_READY 422, reload, revoked unused grant, stale 412, fresh HOLD, cancellation and only the competing debit
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T13 loss=None debit=HELD 422, reload, revoked unused grant, stale 412, fresh HOLD, cancellation and only the competing debit
+
+python tests/cases/run_review.py (loopback HTTP)
+Flyway validated postgres V54
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval ALLOW_READY
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+python tests/wallet/run.py (loopback HTTP)
+Flyway validated postgres V54
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay
+
+python tests/wallet/run_protect.py (loopback HTTP)
+Flyway validated postgres V54
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting
+
+python tests/wallet/run_reconcile.py (loopback HTTP, scoped Core)
+Flyway validated postgres V54
+PASS absent stream installation cannot silently fall back to Core
+PASS historical destination, receipt amount and outbox sequence corruption
+PASS make reconcile
+PASS scoped control totals, least privilege, CLI exit codes, corrupted and missing balance, missing outbox

@@ -9,11 +9,12 @@ BEGIN
         SELECT FROM accounts a LEFT JOIN account_balance_snapshots s
            ON (s.tenant_id,s.account_id,s.currency)=(a.tenant_id,a.id,a.currency)
         LEFT JOIN ledger_entries e ON (a.tenant_id,a.id,a.currency)=(e.tenant_id,e.account_id,e.currency)
-        GROUP BY a.tenant_id,a.id,a.ledger_seq,a.normal_side,s.as_of_posting_seq,s.materialized_balance_minor
-        HAVING coalesce(sum(CASE WHEN e.direction=a.normal_side THEN e.amount_minor ELSE -e.amount_minor END),0)
+        GROUP BY a.tenant_id,a.id,a.ledger_seq,a.normal_side,s.as_of_posting_seq,s.materialized_balance_minor,s.reconciliation_status
+        HAVING s.reconciliation_status IS DISTINCT FROM 'HEALTHY'
+            OR coalesce(sum(CASE WHEN e.direction=a.normal_side THEN e.amount_minor ELSE -e.amount_minor END),0)
             IS DISTINCT FROM s.materialized_balance_minor OR s.materialized_balance_minor<0 OR s.as_of_posting_seq<>a.ledger_seq
             OR count(distinct e.account_posting_seq)<>a.ledger_seq OR coalesce(max(e.account_posting_seq),0)<>a.ledger_seq
-    ), 'balance snapshot mismatch';
+    ), 'account balance invariant failed';
     ASSERT NOT EXISTS (
         SELECT FROM transfer_intents i LEFT JOIN ledger_postings p
           ON (i.tenant_id,i.id)=(p.tenant_id,p.transfer_id)

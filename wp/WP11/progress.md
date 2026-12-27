@@ -12,3 +12,7 @@ Canonical and case-scoped mutations share request-level ETags and idempotency ke
 - A shared case keeps its own revision during per-intent review. Membership resolution and request revisions change independently so another grant remains usable. A shared case still needs an explicit final disposition.
 
 The service uses synthetic single-reason scoring. Re-evaluation with newly discovered hard risk, policy replay, registry promotion, canary, rollback, operational recovery and UI remain unaccepted. No Gate B or D decision follows from these checks.
+
+### RC-T13 · Reviewed spending capacity
+
+The [V54 evidence](../WP10/funds-v54-run.txt) and [review record](../WP10/progress.md#rc-t13--funds-spent-during-or-after-review) cover rollback of attempted authorization, revocation and fresh HOLD in the synthetic policy. Core stores the RETRY_REQUIRED state version on the rejected result in the same transaction. A partial index supports lookup by tenant, principal, transfer and exact version. This keeps browser recovery independent of the original error response and avoids carrying a reason into later versions. Pre-V54 errors have no such version and retain generic guidance. No historical decision or approval was rewritten. Full policy and release evaluation remain open.

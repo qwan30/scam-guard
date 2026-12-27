@@ -120,6 +120,7 @@ final class Transfers {
         if (!Set.of("VERSION_CONFLICT","STATE_CONFLICT","REEVALUATION_REQUIRED","RESOURCE_EXPIRED",
                 "INVALID_AMOUNT","INVALID_RECIPIENT","CONTROL_INCOMPLETE","INSUFFICIENT_FUNDS",
                 "INSUFFICIENT_FUNDS_AFTER_REVIEW").contains(code)) throw fault;
+        long retryVersion = 0;
         UUID id = store.owns(a,key.target()) ? key.target() : null;
         if (id!=null) {
             Intent intent = store.current(a,id);
@@ -129,11 +130,11 @@ final class Transfers {
                     code="RESOURCE_EXPIRED";
                 } else if ((code.equals("REEVALUATION_REQUIRED") || code.equals("INSUFFICIENT_FUNDS_AFTER_REVIEW"))
                         && (intent.ready() || intent.state().equals("EVALUATING"))) {
-                    store.move(a,intent,"RETRY_REQUIRED",c.trace());
+                    retryVersion = store.move(a,intent,"RETRY_REQUIRED",c.trace()).revision();
                 }
             }
         }
-        return claims.complete(a,key,Result.error(id,code));
+        return claims.complete(a,key,Result.error(id,code,retryVersion));
     }
 
     Reply status(Actor a, UUID id) {

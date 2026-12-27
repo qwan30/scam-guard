@@ -382,7 +382,7 @@ def missing_snapshot(w):
             ROLLBACK;
         """)
     except AssertionError as error:
-        assert "balance snapshot mismatch" in str(error), error
+        assert "account balance invariant failed" in str(error), error
     else:
         raise AssertionError("missing snapshot accepted")
     print("PASS missing snapshot rejected")

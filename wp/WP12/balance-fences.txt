@@ -1,0 +1,47 @@
+WP02/WP12 RC-T02 derived balance and journal checks on 223e3f4 SHA256
+services/core/target/wallet-1.0.0.jar 76ad27b93df81ac1b5c61f4209f58851beb9db3f5c77388924940b11604a45e1
+tests/wallet/invariants.sql d459f8c5fffa84b58f29a75cfb554e60c1302d1bcc5caeb4525dd0f36a76109d
+tests/wallet/run_balance_fences.py 6c9ac5ea1f5589aaf704ed07e5240a0e41f1125dd86343b5b7e6ce3da90ee9ee
+
+All 54 packaged SQL migrations match source bytes.
+Docker PostgreSQL 16.13, TLS and loopback HTTP Core. Staged file hashes use Git line endings.
+
+python tests/wallet/run_balance_fences.py (eight fresh TLS Core instances)
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 payer missing snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 payer corrupt snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 payer stale snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 payer unhealthy snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 receiver missing snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 receiver corrupt snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 receiver stale snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T02 receiver unhealthy snapshot, scoped read and two same-key confirms blocked with 503, unchanged financial state and independent journal rejection
+
+python tests/wallet/run.py (loopback HTTP)
+Flyway validated postgres V54
+PASS 32 concurrent creates and confirms, reference and key replay, tenant, ACL, session fences
+PASS ALLOW WARN STEP_UP HOLD DENY DEGRADED RETRY UNAVAILABLE, controls, supersession
+PASS expired lease, fenced stale writer and same-intent recovery
+PASS amount and ownership, expiry, authority change, scoped review release and revocation
+PASS seven-day financial tombstone and changed fingerprint
+PASS seeded model transitions, replay and balances
+PASS competing debits, changed funds after review, concurrent cancellation vs confirmation
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS JVM crash before commit, lost reply after commit, restart and one posting
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS restart, pagination, receipt replay
