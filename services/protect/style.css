@@ -52,7 +52,7 @@ summary{color:var(--ink);cursor:pointer;font-weight:650;min-height:44px;padding-
 #timeline li{margin:.75rem 0}
 
 #appeal-receipts{padding:0;list-style:none;overflow-wrap:anywhere}
-#appeal-receipts li{margin:.8rem 0;padding-top:.8rem;border-top:1px solid var(--line)}
+#appeal-receipts li{margin:.8rem 0;padding-top:.8rem;border-top:1px solid #ccded9}
 
 #supplement{width:min(31rem,92%);max-width:100%;padding:clamp(1rem,5vw,2rem);border:1px solid var(--line);border-radius:1rem;background:var(--surface);color:inherit;overscroll-behavior:contain}
 #supplement::backdrop{background:#000000b3}
