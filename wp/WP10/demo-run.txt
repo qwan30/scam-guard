@@ -1,0 +1,15 @@
+WP10 and WP15 advisory demo on 1201fb5 SHA256
+services/core/target/wallet-1.0.0.jar 75e0cced0c26886f5ba24be5673ecf39287d76e67a9018ab400f75687aefe02d
+tests/wallet/demo_protect.py 15b931cbf50f8abac8ae1e4cf1783757347969af7c61f4d8df146994478122c5
+tests/wallet/run.py da55cabea0ff1d8ed5b6c30e5c71ce40ed8ebcc7f73a4ed5a6387aade1c1d7cb
+tests/wallet/run_demo_checks.py da11b887f30c67e3301be9a1991278c0b5c5ccb8617fb30c0d43c5653262a19c
+
+All 50 packaged SQL migrations match source bytes.
+Docker PostgreSQL 16.13, disposable TLS Core, isolated local decoder and Chrome.
+
+python tests/wallet/run_demo_checks.py
+Flyway validated postgres V50
+PASS demo automatic mixed check with isolated OCR and scoped check worker
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS demo withdrawal, online image and OCR erasure, owner receipt BACKUP_PENDING and unchanged payments
+PASS stopped demo rejects new HTTP requests after worker failure and suppresses exception details

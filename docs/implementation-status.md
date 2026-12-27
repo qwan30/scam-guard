@@ -20,7 +20,7 @@
 | WP12 | Financial journal, retention and correction schema, [offline consent and image restore](../wp/WP12/progress.md) and [Core and live control totals](../wp/WP12/live-reconcile.txt) and [signed provider checks](../wp/WP12/provider-run.txt) and [durable observations](../wp/WP12/observation-run.txt), [admin reads](../wp/WP12/admin-run.txt), [pinned queue](../wp/WP12/queue-run.txt), [assigned exception approvals](../wp/WP12/exception-run.txt), [escalation and settlement](../wp/WP12/outcome-run.txt), [approved balance rebuild](../wp/WP12/balance-run.txt), [balance closure and Kafka delivery](../wp/WP12/closure-run.txt), [approved compensation and linked closure](../wp/WP12/compensation-run.txt), [participant separation and owner checks](../wp/WP12/separation-run.txt), [missing event recovery](../wp/WP12/redelivery-run.txt), [scoped financial DLQ redrive](../wp/WP12/redrive-run.txt), [lost inbox recovery](../wp/WP12/offset-run.txt), [V42 Kafka and compensation regression](../wp/WP12/v42-stream-run.txt) | Nonfinancial quarantine handling, scheduling and job controls, other discrepancy resolution, corrections, full recovery and broader staff identity isolation |
 | WP13 | Manifest, study plan and cost interfaces. The 90-day scale fixture has no mature validation or calibration labels at the next split | Frozen workloads and measured comparisons |
 | WP14 | SLO map, isolation and release checks | Telemetry, recovery and security validation |
-| WP15 | No release claim | Full demonstrations, limitations and dossier |
+| WP15 | [Protect demo with live check, image and online purge workers](../wp/WP10/demo-run.txt) | Full demonstrations, host integration, accessibility, limitations and dossier |
 
 ## WP02 acceptance
 

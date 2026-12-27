@@ -1,11 +1,12 @@
 # WP10 · Protect sandbox
 
-Run from the repository root with Python 3.12, the root dependencies, Java 21, Maven, Docker and Chrome. Use the project virtual environment.
+First build and verify the [isolated image reader](../../pipeline/evidence/isolated/README.md). The demo checks the installed decoder against the recorded inventory. Run from the repository root with Python 3.12, the root dependencies, Java 21, Maven, Docker and Chrome. Use the project virtual environment.
 
 ```text
 mvn -B -ntp -f services/core/pom.xml clean package
 mvn -B -ntp -f tests/db/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies
 uv pip install -r services/protect/requirements-test.txt
+docker image inspect scamguard-decoder:v1 --format='{{.Id}}'
 python tests/wallet/demo_protect.py
 ```
 
@@ -108,7 +109,7 @@ The single-user launcher requires PROTECT_CORE, PROTECT_TOKEN, PROTECT_STATE_PAT
 
 After a gateway restart use the same file, key, Core URL and still-valid token and open the new bootstrap URL. Previous browser cookies are invalid. The gateway records pending commands before Core writes and saves results before responding. A lost create response reuses the original reference and key. A completed transfer is read back from Core. Opening the wallet never resends confirmation. The checkpoint includes command nonces and may include a pending sandbox proof reference. It excludes the bearer token, cookie and image bytes. AES-GCM binds the checkpoint to the Core URL and exact token. SQLite uses exclusive locking and full synchronization to prevent competing writers.
 
-If recovery fails, keep the file and inspect Core status before starting another transfer. Missing files create new sessions. Do not restore an older file over a live session. Local file deletion, rollback and token rotation require separate reconciliation. Destroy the local file and session key at sandbox teardown. Disposable test gateways and the interactive fixture omit persistence unless explicitly configured.
+If recovery fails, keep the file and inspect Core status before starting another transfer. Missing files create new sessions. Do not restore an older file over a live session. Local file deletion, rollback and token rotation require separate reconciliation. Destroy the local file and session key at sandbox teardown. Disposable test gateways can omit persistence. The interactive demo uses a temporary encrypted recovery database.
 
 [Recovery checks](restart-run.txt) exercise a recreated gateway against a continuously running Core and database. They cover lost create and confirm replies, old-cookie denial, receipt equality and one PAYMENT posting. Opening balances are checked separately by the ledger assertions. The harness closes gateway instances in-process. OS crashes, multi-host failover and recovery after token refresh remain unverified.
 
@@ -116,8 +117,14 @@ Independent Python and code re-review passed after rejecting temporary database 
 
 ## Optional Scam Check
 
-[Chrome integration evidence](check-run.txt) covers the advisory portion of WF-01, FR-06 and FR-07. Start a TLS Core and Protect with the recovery configuration above. Run the [tenant check and image workers](../WP06/progress.md) separately. The interactive demo does not yet provision those workers. Open the optional check panel before payment. Use only synthetic data. The image-only test runs the isolated Vietnamese decoder on a generated fixture with unknown QR reputation. The mixed test injects synthetic V19 spans and a locally flagged QR after an actual upload. Neither path creates an intent or opens a link.
+[Chrome integration evidence](check-run.txt) covers the advisory portion of WF-01, FR-06 and FR-07. Start a TLS Core and Protect with the recovery configuration above. Run the [tenant check and image workers](../WP06/progress.md) separately. The interactive demo provisions temporary workers for its disposable database. Open the optional check panel before payment. Use only synthetic data. The image-only test runs the isolated Vietnamese decoder on a generated fixture with unknown QR reputation. The mixed test injects synthetic V19 spans and a locally flagged QR after an actual upload. Neither path creates an intent or opens a link.
 
 One check is active per gateway session so users have a single withdrawal target. Start another after withdrawal. Recovery stores a keyed text fingerprint, image digest, grant, retry and receipt metadata. Advice is read from Core. During mixed processing, ordinary polls carry no text. A visible panel can supply text once after a matching ready-to-resume response. After closure or reload the user may need to resubmit the same inputs. Withdrawal removes access to results. It does not certify physical deletion.
 
 Independent Python and browser review reproduced two issues. A second tab with different input could receive a prior verdict. A closed panel could resend pending text after another tab withdrew consent. Input validation now precedes receipt lookup. Closing or hiding clears pending text. The initial two-tab test required a shared Chrome context. The final run passed both the duplicate-input unit regression and the live two-tab scenario. Independent Python, JavaScript and code re-review passed the scoped changes. No evaluation of classifier quality, accessibility sign-off, highlighted source spans, deletion receipts or transfer binding is claimed here. Gate A stands and B through E remain open.
+
+### Live Protect demo workers
+
+The [demo exercise](demo-run.txt) uses the same disposable fixture as the interactive launcher. It provisions three scoped database logins and independent polling threads so OCR does not block check expiry or online purge. The temporary store is created exclusively for the tenant. The purge journal is separate. A mismatched decoder stops startup. A worker exception stops the listener. Enter quit to dispose of the session and rerun the launcher. The state key and journal are temporary, so this launcher is unsuitable for persistent deployments.
+
+Use python tests/wallet/run_demo_checks.py to exercise mixed input and withdrawal with the real local decoder. Initial runs exposed a missing OpenAPI path mapping and then a PARTIAL receipt because the sandbox lacked a tenant marker. Added the mapping and provisioned the marker without relaxing purge checks. Independent review also reproduced continued HTTP service after worker failure. The corrected test requires the listener to close and the failure to be reported without private details. Python and code re-review passed. The test locates the deletion request through fixture SQL and reads its schema-checked owner receipt through Core. The Protect page still needs a receipt lookup. COMPLETED_ONLINE leaves BACKUP_PENDING. This is partial WP15 demo evidence only.
