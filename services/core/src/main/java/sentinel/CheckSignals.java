@@ -12,13 +12,15 @@ final class CheckSignals {
     private static final Pattern OTP = Pattern.compile("\\b(?:o ?t ?p|ma xac thuc|ma xac minh|one time password)\\b");
     private static final Pattern OTP_TOPIC = Pattern.compile(
             "(?:bai (?:hoc|giang)|tim hieu)(?: ve)? " + OTP.pattern());
-    private static final Pattern DEPOSIT = Pattern.compile("\\b(?:dat coc|tien coc|gui coc)\\b");
-    private static final Pattern STRANGER = Pattern.compile("\\bnguoi (?:la|moi quen|chua quen)\\b");
+    private static final Pattern CLAUSE = Pattern.compile("[.!?;\\r\\n]+");
+    private static final Pattern DEPOSIT = Pattern.compile("(?U)\\b(?:đặt|dat|tiền|tien|gửi|gui)\\s+(?:cọc|coc)\\b");
+    private static final Pattern STRANGER = Pattern.compile(
+            "(?U)\\b(?:người|nguoi)\\s+(?:lạ|la|(?:mới|moi|chưa|chua)\\s+quen)\\b");
     private static final Pattern TRANSFER = Pattern.compile("\\b(?:chuyen (?:tien|khoan|[0-9]+)|gui tien|transfer)\\b");
     private static final Pattern URGENCY = Pattern.compile("\\b(?:khan cap|ngay lap tuc|urgent|chuyen (?:tien|khoan) (?:gap|ngay))\\b");
     private static final Pattern DIRECT = Pattern.compile("(?U)\\b(?:chuyển|chuyen)\\s+(?:gấp|gap|ngay)\\b");
     private static final Pattern RUSH = Pattern.compile("(?U)\\bgấp\\b");
-    private static final Pattern WARNING = Pattern.compile("\\b(?:khong|dung (?:bao gio|gui|chia se|cung cap)|canh bao|never|do not)\\b");
+    private static final Pattern WARNING = Pattern.compile("\\b(?:khong|dung (?:bao gio|gui|dat coc|chia se|cung cap)|canh bao|never|do not)\\b");
 
     private CheckSignals() {}
 
@@ -58,7 +60,8 @@ final class CheckSignals {
         if (OTP.matcher(words).find()) codes.add("OTP");
         var composed = Normalizer.normalize(plain, Normalizer.Form.NFC);
         boolean direct = DIRECT.matcher(composed).find();
-        boolean strangerDeposit = DEPOSIT.matcher(words).find() && STRANGER.matcher(words).find();
+        boolean strangerDeposit = CLAUSE.splitAsStream(composed)
+                .anyMatch(part -> DEPOSIT.matcher(part).find() && STRANGER.matcher(part).find());
         if (direct || strangerDeposit || TRANSFER.matcher(words).find()) codes.add("TRANSFER");
         if (direct || URGENCY.matcher(words).find() || RUSH.matcher(composed).find()) codes.add("URGENCY");
         if (LINK.matcher(folded).find()) codes.add("LINK");
