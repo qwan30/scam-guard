@@ -41,3 +41,7 @@ train-baseline:
 .PHONY: benchmark-data
 benchmark-data:
 	@$(PYTHON) -X utf8 -m research.benchmark_data
+
+.PHONY: bootstrap
+bootstrap:
+	@$(PYTHON) -X utf8 tests/wallet/local_bootstrap.py
