@@ -1,0 +1,42 @@
+FR-21 WP08 WP04 WP12 sandbox V49
+SHA256
+services/core/target/wallet-1.0.0.jar 001352a087ecb744e01d917079d117d187c6d863f4556408cb143b556d3f3490
+All 49 packaged migrations match working files byte for byte.
+pipeline/stream/support_check.py 29b30c11ddf2e91eab2ff2dd8b3bd684d07f7b2af5f97713e28f474b21b92fd8
+pipeline/tags.py 338b556cb48813faa0f1c539f8dc4a67423ee0db82b8c368f5dccff6c24072aa
+services/core/src/main/java/sentinel/DecisionEnvelope.java 9ca3b3b837337a7d8fade50ad58ec415636d81069e05ca678afe4c200aa4eae8
+services/core/src/main/java/sentinel/Decisions.java 5e96d85c286a1a3c3cb4a8c96e26741a3403cba9ba7e7408014e72ac65dd59a8
+services/core/src/main/java/sentinel/IntentStore.java 063edabb5ba79d74cc72266ff5039821fd54bda3e608a576d1b9d8159852d985
+services/core/src/main/java/sentinel/RiskInput.java 57b86b753547d13f78d8915faa9895209e3f6a2ec63fe08ff02773415c8fd4ad
+services/core/src/main/java/sentinel/RiskPolicy.java e6361bef57b833c670caf1fbbce81062e97e3e97568876a975899c0be0de60c9
+services/core/src/main/resources/db/migration/V48__risk_tags.sql b56457f512cae0d58c8699ffe6db1c4a608d98024031e336bd65e7d5768ff3b0
+services/core/src/main/resources/db/migration/V49__tag_fence.sql 3690642dc921027e85a67c74c12b7791618fe4554abee93ff73d88219d5dae3b
+services/core/src/test/java/sentinel/DecisionEnvelopeTest.java 2feffefef21fbce030f0df1b079477728ffef9b5247182a771ec4da42ed62bdf
+services/core/src/test/java/sentinel/RiskPolicyTest.java 5ea287496fd4ad0c5fdffa866623b6977fb8b7b8a16a6f687eaf7f99ebed15b4
+tests/wallet/run_tags.py a695dad9428c9895db648e110700c6f0909a5eb02ced30acb650f43d82f0225e
+
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+
+python tests/db/run.py
+PASS PostgreSQL clean, upgrade and restore
+
+python tests/wallet/run_protect.py
+PASS loopback session, one-time bootstrap and missing origin rejection
+PASS delayed inbox response preserves amount input focus and digits
+PASS ALLOW lost confirmation response, reload and stable receipt
+PASS WARN, DEGRADED and STEP_UP with external fixture proof, reload after completion and explicit confirm
+PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write
+PASS HELD, DENIED, RETRY_REQUIRED, UNAVAILABLE, cancellation and exactly four postings across eight intents
+PASS HELD DENY via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS HELD RELEASE via assigned analyst and peer API, refresh and reload without posting, explicit payer confirmation only on release
+PASS in-app notification pagination, pending acknowledgment, reload and unchanged posting
+
+python -m pipeline.stream.support_check --tags
+PASS remapped recipient cannot inherit earlier report
+PASS tenant-bound tag issuance, reviewer separation, replay, version checks and stale ALLOW/WARN confirmation fences
+PASS remapped recipient cannot inherit earlier report
+PASS scoped HOLD release retains mandatory tag warning and consent withdrawal invalidates completed warning
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS report cascade, expiry cut-off before worker, consent withdrawal, audit counts and unchanged postings
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 100 ['account.ledger.changed.v1', 'cases.status.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'reports.status.v1', 'reviews.status.v1', 'risk.decision.v1', 'risk.tag.changed.v1']

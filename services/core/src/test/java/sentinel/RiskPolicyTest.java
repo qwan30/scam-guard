@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class RiskPolicyTest {
     @ParameterizedTest
-    @CsvSource({"CLEAR,ALLOW", "NEW_RECIPIENT,WARN", "CHECK_IDENTITY,STEP_UP", "REVIEW,HOLD", "RESTRICTED,DENY",
+    @CsvSource({"CLEAR,ALLOW", "NEW_RECIPIENT,WARN", "VERIFIED_TAG,WARN", "CHECK_IDENTITY,STEP_UP", "REVIEW,HOLD", "REVIEW_TAG,HOLD", "RESTRICTED,DENY",
         "MISSING,RETRY", "PARTIAL,DEGRADED", "OFFLINE,UNAVAILABLE"})
     void sandboxScenarios(RiskSignal signal, RiskResult expected) {
         var policy = new RiskPolicy(new RiskSandbox());
@@ -20,6 +20,7 @@ class RiskPolicyTest {
     void grantCanResolveOnlyTheReviewedHold() {
         var policy = new RiskPolicy(new RiskSandbox());
         assertEquals(RiskResult.ALLOW, policy.evaluate(RiskSignal.REVIEW, true));
+        assertEquals(RiskResult.WARN, policy.evaluate(RiskSignal.REVIEW_TAG, true));
         assertEquals(RiskResult.DENY, policy.evaluate(RiskSignal.RESTRICTED, true));
         assertEquals(RiskResult.STEP_UP, policy.evaluate(RiskSignal.CHECK_IDENTITY, true));
     }

@@ -952,6 +952,22 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V47"
     },
+    "services/core/src/main/resources/db/migration/V48__risk_tags.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "b56457f512cae0d58c8699ffe6db1c4a608d98024031e336bd65e7d5768ff3b0",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V48"
+    },
+    "services/core/src/main/resources/db/migration/V49__tag_fence.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "3690642dc921027e85a67c74c12b7791618fe4554abee93ff73d88219d5dae3b",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V49"
+    },
     "services/core/src/main/resources/db/migration/V4__ledger.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

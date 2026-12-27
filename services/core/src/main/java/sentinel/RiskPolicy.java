@@ -15,7 +15,7 @@ interface RiskAdvisory {
 }
 
 enum RiskSignal {
-    CLEAR, NEW_RECIPIENT, CHECK_IDENTITY, REVIEW, RESTRICTED, MISSING, PARTIAL, OFFLINE;
+    CLEAR, NEW_RECIPIENT, VERIFIED_TAG, CHECK_IDENTITY, REVIEW, REVIEW_TAG, RESTRICTED, MISSING, PARTIAL, OFFLINE;
 }
 
 @Component
@@ -96,8 +96,9 @@ class RiskPolicy {
             if (signal == null || signal != authority) return RiskResult.RETRY;
             return switch (signal) {
                 case CLEAR -> RiskResult.ALLOW;
-                case NEW_RECIPIENT -> RiskResult.WARN;
+                case NEW_RECIPIENT, VERIFIED_TAG -> RiskResult.WARN;
                 case CHECK_IDENTITY -> RiskResult.STEP_UP;
+                case REVIEW_TAG -> reviewed ? RiskResult.WARN : RiskResult.HOLD;
                 case REVIEW -> reviewed ? RiskResult.ALLOW : RiskResult.HOLD;
                 case RESTRICTED -> RiskResult.DENY;
                 case MISSING -> RiskResult.RETRY;

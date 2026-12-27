@@ -69,10 +69,10 @@ class Decisions {
             JOIN review_requests r ON (r.tenant_id,r.id)=(g.tenant_id,g.request_id)
             WHERE i.tenant_id=? AND i.principal_id=? AND i.id=?
               AND (d.action='HOLD' OR
-                  (d.action='ALLOW' AND g.id::text=d.envelope#>>'{review_scope,review_grant_id}'))
+                  (d.action IN ('ALLOW','WARN') AND g.id::text=d.envelope#>>'{review_scope,review_grant_id}'))
               AND g.request_id::text=d.envelope#>>'{review_scope,review_request_id}'
               AND cardinality(g.reason_instance_ids)=1
-              AND to_jsonb(g.reason_instance_ids)=d.envelope->'reason_instance_ids'
+              AND to_jsonb(g.reason_instance_ids)=d.envelope#>'{review_scope,reason_instance_ids}'
               AND g.dependency_versions=d.envelope->'authority_epochs'
               AND wallet_valid_grant(i.tenant_id,i.id,g.id)
             """, (rs,n) -> new RiskInput.ReviewGrant(rs.getObject("id", UUID.class),
@@ -94,7 +94,8 @@ class Decisions {
         var grant = grant(actor, intent);
         var rows = db.query("""
             SELECT i.*, wallet_evidence_revisions(i.id) revisions, least(i.expires_at,i.hold_deadline) deadline, r.destination_ref,
-                   a.sandbox_signal, a.epoch owner_epoch, a.resource_version owner_version,
+                   wallet_tag_signal(i.id) sandbox_signal, wallet_tag_snapshot(i.id) tag_snapshot,
+                   a.epoch owner_epoch, a.resource_version owner_version,
                    p.epoch policy_epoch, p.resource_version policy_version
             FROM transfer_intents i
             JOIN recipients r ON (r.tenant_id,r.id,r.owner_id)=(i.tenant_id,i.recipient_ref,i.principal_id)
@@ -112,7 +113,7 @@ class Decisions {
                 rs.getString("intent_hash"), rs.getObject("current_decision_id", UUID.class),
                 rs.getTimestamp("deadline").toInstant(), rs.getLong("owner_epoch"),
                 rs.getLong("owner_version"), rs.getLong("policy_epoch"), rs.getLong("policy_version"), grant,
-                revisions(rs.getString("revisions")), RiskSignal.valueOf(rs.getString("sandbox_signal"))),
+                revisions(rs.getString("revisions")), rs.getString("tag_snapshot"), RiskSignal.valueOf(rs.getString("sandbox_signal"))),
             actor.tenant(), actor.user(), intent);
         if (rows.isEmpty()) throw new Fault("REEVALUATION_REQUIRED");
         var input = rows.getFirst();
@@ -143,7 +144,7 @@ class Decisions {
         snapshot(input, decision, now);
         if (shadow) captureShadow(input.intent(), actor.session(), decision.snapshot());
         db.queryForObject("SELECT wallet_decide(?::jsonb,?::jsonb)", Object.class,
-            value.toString(), decision.context().toString());
+            value.toString(), decision.context().put("tag_snapshot",input.tagSnapshot()).toString());
         if (input.grant() == null || result != RiskResult.ALLOW) {
             var reason = value.at("/risk_assessment/reason_instances/0");
             db.update("""
@@ -196,6 +197,7 @@ class Decisions {
 
     private void snapshot(RiskInput input, DecisionEnvelope decision, Instant now) {
         var values = input.facts().put("policy_epoch", input.policyEpoch());
+        if (input.tagSnapshot()!=null) values.put("tag_snapshot",input.tagSnapshot());
         var timestamps = json.createObjectNode().put("request", now.toString());
         var missing = decision.value().at("/risk_assessment/quality_flags");
         db.update("""
@@ -271,7 +273,7 @@ class Decisions {
                 steps.add("CONFIRM");
             }
             case WARN, DEGRADED -> {
-                notice.put("title", result == RiskResult.WARN ? "Hãy kiểm tra lại người nhận mới"
+                notice.put("title", result == RiskResult.WARN ? "Hãy xác minh người nhận qua kênh độc lập trước khi chuyển tiền"
                     : "Thông tin còn thiếu. Hãy xác minh người nhận qua kênh khác");
                 steps.add("VERIFY_INDEPENDENTLY").add("CANCEL");
             }

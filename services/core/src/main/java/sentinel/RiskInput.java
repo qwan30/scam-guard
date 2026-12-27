@@ -9,7 +9,7 @@ import java.util.UUID;
 record RiskInput(UUID tenant, UUID intent, UUID payer, UUID recipient, String destination,
                  long amount, long version, long stateVersion, String hash, UUID prior,
                  Instant deadline, long ownerEpoch, long ownerVersion, long policyEpoch,
-                 long policyVersion, ReviewGrant grant, ArrayNode evidence, RiskSignal signal) {
+                 long policyVersion, ReviewGrant grant, ArrayNode evidence, String tagSnapshot, RiskSignal signal) {
 
     record ReviewGrant(UUID id, UUID request, UUID reason, long version, Instant expiry) {}
 

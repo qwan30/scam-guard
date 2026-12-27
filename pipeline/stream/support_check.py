@@ -40,8 +40,12 @@ def snapshot(w):
     )
 
 
-def verify(stack, w, requests=False, reports=False):
-    if reports:
+def verify(stack, w, requests=False, reports=False, tags=False):
+    if tags:
+        from run_tags import exercise
+
+        exercise(w)
+    elif reports:
         from run_reports import exercise
 
         exercise(w)
@@ -67,7 +71,18 @@ def verify(stack, w, requests=False, reports=False):
         for field in ("occurred_at", "available_at"):
             body[field] = body[field].replace("+00:00", "Z")
     topics = sorted({body["event_type"] for _, body in events})
-    if reports:
+    if tags:
+        assert Counter(
+            body["payload"]["status"]
+            for _, body in events
+            if body["event_type"] == "reports.status.v1"
+        ) == Counter(RECEIVED=4, TRIAGED=4, VERIFIED=4, REVOKED=1)
+        assert Counter(
+            body["payload"]["status"]
+            for _, body in events
+            if body["event_type"] == "risk.tag.changed.v1"
+        ) == Counter(CANDIDATE=4, VERIFIED=4, REVOKED=2, EXPIRED=1)
+    elif reports:
         assert Counter(
             body["payload"]["status"]
             for _, body in events
@@ -139,11 +154,15 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--requests", action="store_true")
     mode.add_argument("--reports", action="store_true")
+    mode.add_argument("--tags", action="store_true")
     args = parser.parse_args()
     with ExitStack() as stack:
         verify(
             stack,
-            stack.enter_context(sandbox(tls=args.requests or args.reports)),
+            stack.enter_context(
+                sandbox(tls=args.requests or args.reports or args.tags)
+            ),
             args.requests,
             args.reports,
+            args.tags,
         )

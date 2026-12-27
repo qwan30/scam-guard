@@ -54,6 +54,7 @@ final class IntentStore {
                (select count(*) from decision_dependencies x join authority_epochs a
                  using(tenant_id,resource_type,resource_id,resource_version,epoch,scope)
                  where x.tenant_id=i.tenant_id and x.decision_id=d.id)=2
+               and wallet_tag_fresh(i.id,d.id)
                and (i.hold_deadline is null or wallet_valid_grant(i.tenant_id,i.id,
                     (d.envelope#>>'{review_scope,review_grant_id}')::uuid))) fresh,
               exists(select from interventions c where c.tenant_id=i.tenant_id and c.decision_id=d.id

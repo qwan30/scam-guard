@@ -15,9 +15,9 @@ record DecisionEnvelope(UUID id, UUID snapshot, UUID reason, UUID request, Insta
 
     static DecisionEnvelope create(RiskInput input, RiskResult result, Instant now) {
         var id = UUID.randomUUID();
-        var grant = result == RiskResult.ALLOW ? input.grant() : null;
+        var grant = (result == RiskResult.ALLOW || result == RiskResult.WARN) ? input.grant() : null;
         var request = result == RiskResult.HOLD ? UUID.randomUUID() : grant == null ? null : grant.request();
-        var reason = grant == null ? UUID.randomUUID() : grant.reason();
+        var reason = grant == null || result == RiskResult.WARN ? UUID.randomUUID() : grant.reason();
         var snapshot = UUID.randomUUID();
         var challenge = result == RiskResult.STEP_UP ? id.toString() : null;
         var deadline = input.deadline();
@@ -42,6 +42,12 @@ record DecisionEnvelope(UUID id, UUID snapshot, UUID reason, UUID request, Insta
         e.set("authority_epochs", input.epochs());
         result.next.forEach(e.putArray("allowed_next_actions")::add);
         var reasons = e.putArray("reason_instance_ids").add(reason.toString());
+        var warningReasons = reasons.deepCopy();
+        var reviewReasons = reasons.deepCopy();
+        if (grant != null && result == RiskResult.WARN) {
+            reviewReasons.removeAll().add(grant.reason().toString());
+            reasons.addAll(reviewReasons);
+        }
         var assessment = e.putObject("risk_assessment").put("task", "APP").putNull("score")
             .put("score_type", "NONE").putNull("calibration_version").putNull("coverage")
             .putNull("uncertainty").put("feature_snapshot_id", snapshot.toString());
@@ -54,15 +60,21 @@ record DecisionEnvelope(UUID id, UUID snapshot, UUID reason, UUID request, Insta
             .put("kind", uncertain ? "UNCERTAINTY" : "FACT")
             .put("source_ref", input.recipient().toString());
 
+        if (input.signal() == RiskSignal.REVIEW_TAG && result.action != null) {
+            var instances = assessment.withArray("reason_instances");
+            ((ObjectNode) instances.get(0)).put("reason_code", grant == null ? "REVIEW" : "VERIFIED_TAG");
+            if (grant != null) instances.addObject().put("reason_instance_id", grant.reason().toString())
+                .put("reason_code", "REVIEW").put("kind", "FACT").put("source_ref", input.recipient().toString());
+        }
         var controls = e.putArray("required_controls");
         if (result.action != null && result != RiskResult.HOLD && result != RiskResult.DENY) {
             control(controls, "NORMAL_CONFIRM", "CONFIRMED", null, reasons, expires);
             if (result == RiskResult.WARN || result == RiskResult.DEGRADED) {
-                control(controls, "WARN_ACK", "ACKNOWLEDGED", null, reasons, expires);
+                control(controls, "WARN_ACK", "ACKNOWLEDGED", null, warningReasons, expires);
             } else if (result == RiskResult.STEP_UP) {
                 control(controls, "IDENTITY_CHALLENGE", "AUTHENTICATED", challenge, reasons, expires);
             }
-            if (grant != null) control(controls, "REVIEW_GRANT", "APPROVED", null, reasons, expires);
+            if (grant != null) control(controls, "REVIEW_GRANT", "APPROVED", null, reviewReasons, expires);
         }
 
         e.putNull("review_scope");
@@ -70,7 +82,7 @@ record DecisionEnvelope(UUID id, UUID snapshot, UUID reason, UUID request, Insta
             e.putObject("review_scope").put("intent_hash", input.hash()).put("intent_version", input.version())
                 .put("review_request_id", request.toString())
                 .put("review_grant_id", grant == null ? null : grant.id().toString())
-                .put("expires_at", deadline.toString()).set("reason_instance_ids", reasons);
+                .put("expires_at", deadline.toString()).set("reason_instance_ids", reviewReasons);
         }
 
         var context = JsonNodeFactory.instance.objectNode().put("now", now.toString())
