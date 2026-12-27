@@ -155,7 +155,23 @@ def run(w, folder, pin):
         )
         == "0"
     )
-    assert check(send(w, known), 200)["state"] == "POSTED"
+    assert check(send(w, known), 409)["error_code"] == "REEVALUATION_REQUIRED"
+    stale = w.call(path(known))
+    assert check(stale, 200)["state"] == "RETRY_REQUIRED"
+    assert (
+        w.sql(
+            f"select count(*) from ledger_postings where transfer_id='{UUID(known.json()['transfer_id'])}'"
+        )
+        == "0"
+    )
+    check(send(w, stale, "reevaluate"), 202)
+    renewed = w.call(path(known))
+    assert check(renewed, 200)["decision_id"] != known.json()["decision_id"]
+    assert vector(renewed)["features"][6:10] == [0, 0, 0, 1]
+    assert check(send(w, renewed), 200)["state"] == "POSTED"
+    print(
+        "PASS changed directory fences the original confirmation and requires a new decision with withdrawn payee input excluded"
+    )
     w.stop()
     w.env["WALLET_SHADOW_CAPTURE"] = "false"
     w.start()

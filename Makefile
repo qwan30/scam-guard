@@ -27,3 +27,7 @@ regenerate:
 .PHONY: reconcile
 reconcile:
 	@$(PYTHON) -X utf8 -m pipeline.reconcile
+
+.PHONY: train-baseline
+train-baseline:
+	@$(PYTHON) -X utf8 -m pipeline.risk.baseline
