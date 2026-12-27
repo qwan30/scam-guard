@@ -105,6 +105,21 @@ def verify(w, app, browser):
     )
     print("PASS loopback session, one-time bootstrap and missing origin rejection")
 
+    for width in (360, 768, 1024, 1280, 1600, 375):
+        page.set_viewport_size({"width": width, "height": 812})
+        for panel in ("check-panel", "report-panel"):
+            summary = page.locator(f"#{panel} summary")
+            expect(summary).to_be_visible()
+            assert summary.bounding_box()["height"] >= 44, (panel, width)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    report = page.locator("#report-panel summary")
+    report.press("Enter")
+    expect(page.locator("#report-form")).to_be_visible()
+    report.press("Space")
+    expect(page.locator("#report-form")).to_be_hidden()
+    expect(report).to_be_focused()
+    print("PASS 12 disclosure targets at six widths and keyboard report toggle")
+
     def while_typing(route):
         response = route.fetch()
         page.locator("#amount").fill("500")

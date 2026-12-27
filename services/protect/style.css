@@ -31,7 +31,7 @@ footer{margin:1rem .5rem;text-align:center}
 #messages li{margin-top:1rem;padding-top:1rem;border-top:1px solid #ccded9}
 
 details{margin-top:1rem;padding:1rem;border-radius:.7rem;background:#fff4d7;color:#603e07}
-summary{cursor:pointer;font-weight:650}
+summary{cursor:pointer;font-weight:650;min-height:44px;padding-block:.625rem}
 #timeline{padding-left:1.3rem}
 #timeline li{margin:.75rem 0}
 
