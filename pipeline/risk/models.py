@@ -97,7 +97,11 @@ def _raw(model, x):
 
 
 def predict(model, X):
-    if model["features"] != FEATURES or model["schema"] != 1:
+    if (
+        model["features"] != FEATURES
+        or type(model.get("schema")) is not int
+        or model["schema"] != 1
+    ):
         raise ValueError("unexpected model schema")
     p = expit(model["slope"] * _raw(model, _matrix(X)) + model["offset"])
     if not np.isfinite(p).all():

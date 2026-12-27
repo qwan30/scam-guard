@@ -58,6 +58,7 @@ def prepare(root, pin):
             or key != event["intent_id"]
             or key != outcome["intent_id"]
             or event["tenant_id"] != meta["tenant_id"]
+            or type(event.get("schema_version")) is not int
             or event["schema_version"] != 1
             or set(outcome) != {"intent_id", "label", "known_at", "split"}
         ):
