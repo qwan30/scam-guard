@@ -1,0 +1,27 @@
+adjudication: Simulated oracle at 2031-06-01 UTC, once after freezing all predictions. No human adjudication.
+allocation: All three fixed models score every household. No randomized intervention.
+analysis_unit: One independent synthetic household per case.
+baseline: B0 sandbox-points-v1 with frozen Platt or constant calibration.
+candidate: B2 primary, B1 descriptive. Existing fit grid, AP selection and calibration only on development.
+cohort_guardrails: Report cold and returning separately. Flag any group below recall target or above FPR budget.
+consent: Synthetic only. No human subjects.
+counterbalancing: Stateless batch scoring in fixed B0 B1 B2 order. No carryover.
+endpoint: APP recall at validation-derived inclusive threshold for FPR 0.001. Require recall >= 0.30 and held-out FPR <= 0.001. Also show FPR budget 0.01, AP, Brier and ten-bin ECE.
+exclusion: Exclude unknown from binary metrics only. Abort comparison on missing, failed, duplicated, immature or corrupt inputs.
+horizon: 30 days after each decision.
+hypothesis: Null B2 has no paired recall gain over B0. Secondary metrics descriptive.
+inclusion: All heldout-v1 cases. Map prior available 30-day pair counts, no recent flows, absent device as unseen, payee unavailable. No text, identity, order, session or post-decision input.
+lift: Absolute recall difference B2 minus B0. No business lift inferred.
+missing_labels: Count all unknowns separately. Do not estimate prevalence.
+multiplicity: One primary comparison. No confirmatory claims on slices.
+ni_margin: No noninferiority claim. Zero additional FPR budget beyond 0.001.
+paired_ci: Paired 95% Bonferroni exact binomial bounds for gain and loss, subtract cross endpoints. Exact 95% marginal binomial intervals.
+power_precision: 480 negatives imply one FP equals 0.2083 percent. Even zero cannot establish a true FPR <= 0.1 percent at 95 percent confidence.
+proxy_status: PROXY_ONLY
+reviewer: Independent custodian and separate code reviewer, neither trains models.
+safety: Offline only. No posting, model promotion, graph or MAS escalation.
+sample_size: One fixed challenge of 1440 households, 480 per label. Development 600000 train, 100000 validation, 100000 calibration before exclusions.
+seeds: Fixed development 52 and fit 137. Fresh custodian-only 32 byte key for one pack. Deterministic inference conditional on frozen files.
+stopping_rule: One opening per pack after pins and review. No peeking, tuning, substitution or retry on same labels. Invalidate if contaminated.
+timeout: 60 seconds for all prediction batches. Incomplete batch invalidates comparison and counts toward cost.
+withdrawal: No participants. Retire private material separately under custodian control.
