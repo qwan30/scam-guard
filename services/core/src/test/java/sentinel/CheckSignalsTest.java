@@ -21,7 +21,7 @@ class CheckSignalsTest {
     @Test
     void distinguishesDepositsToUnfamiliarRecipients() {
         for (var deposit : new String[]{"Đặt cọc cho người lạ", "Gui coc cho nguoi moi quen",
-                "Người lạ yêu cầu đặt cọc"}) {
+                "Người lạ yêu cầu đặt cọc", "Dat coc cho nguoi la"}) {
             var result = CheckSignals.extract(deposit);
             assertEquals("[\"TRANSFER\"]", result.path("codes").toString(), deposit);
             assertFalse(result.path("uncertain").asBoolean());
@@ -31,6 +31,9 @@ class CheckSignalsTest {
         }
         assertEquals("[\"TRANSFER\",\"URGENCY\"]", CheckSignals.extract("Đặt cọc gấp cho người lạ").path("codes").toString());
         assertTrue(CheckSignals.extract("Đừng gửi tiền cọc cho người lạ").path("uncertain").asBoolean());
+        assertTrue(CheckSignals.extract("Đừng đặt cọc cho người lạ").path("uncertain").asBoolean());
+        assertTrue(CheckSignals.extract("Tiền cọc mỗi người là 50 nghìn").path("codes").isEmpty());
+        assertTrue(CheckSignals.extract("Đặt cọc tại quầy. Người lạ đến quầy").path("codes").isEmpty());
     }
 
     @Test
