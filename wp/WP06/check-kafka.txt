@@ -1,0 +1,15 @@
+WP03 and WP06 V50 support replay on 287ee88 SHA256
+services/core/target/wallet-1.0.0.jar 75e0cced0c26886f5ba24be5673ecf39287d76e67a9018ab400f75687aefe02d
+pipeline/stream/support_check.py 8a256ce6f3489b4ecef50452c924f73886d6baded4d9ddefc51b11f0a2ca3c9a
+
+All 50 packaged SQL migrations match source bytes.
+PostgreSQL 16.13 UTC on Windows via @embedded-postgres/windows-x64@16.13.0-beta.17 for native browser tests.
+
+python -m pipeline.stream.support_check --checks (Docker PostgreSQL and Kafka)
+Flyway validated postgres V50
+PASS owner isolation, consent, scoped login, concurrent submission and redacted OTP advice
+PASS reclaimed and exhausted leases reject stale completion and token reuse
+PASS stale cancellation, cancel replay, late worker rejection and deadline sweep
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS image and mixed checks, withdrawal, safe expired receipts and unchanged postings
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 33 ['account.ledger.changed.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'payments.posted.v1', 'scamchecks.status.v1']

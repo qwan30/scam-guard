@@ -13,6 +13,9 @@ def snapshot(w):
     return (
         payments(w),
         w.sql(
+            f"select to_jsonb(j) from scam_checks j where tenant_id='{T}' order by id"
+        ),
+        w.sql(
             f"select id,status,version,revoked_at from risk_tags where tenant_id='{T}' order by id"
         ),
         w.sql(
@@ -40,8 +43,12 @@ def snapshot(w):
     )
 
 
-def verify(stack, w, requests=False, reports=False, tags=False):
-    if tags:
+def verify(stack, w, requests=False, reports=False, tags=False, checks=False):
+    if checks:
+        from run_checks import verify as exercise
+
+        exercise(w)
+    elif tags:
         from run_tags import exercise
 
         exercise(w)
@@ -71,7 +78,35 @@ def verify(stack, w, requests=False, reports=False, tags=False):
         for field in ("occurred_at", "available_at"):
             body[field] = body[field].replace("+00:00", "Z")
     topics = sorted({body["event_type"] for _, body in events})
-    if tags:
+    if checks:
+        lifecycles = {}
+        for _, event in events:
+            if event["event_type"] != "scamchecks.status.v1":
+                continue
+            payload = event["payload"]
+            assert set(payload) == {"resource_ref", "status"}
+            assert payload["resource_ref"] == event["aggregate_id"]
+            lifecycles.setdefault(event["aggregate_id"], []).append(
+                (event["aggregate_version"], payload["status"])
+            )
+        expected = Counter(
+            {
+                ("QUEUED", "PROCESSING", "READY", "EXPIRED"): 3,
+                ("QUEUED", "PROCESSING", "FAILED"): 1,
+                ("QUEUED", "PROCESSING", "CANCELLED"): 1,
+                ("QUEUED", "EXPIRED"): 1,
+            }
+        )
+        assert (
+            Counter(
+                tuple(state for _, state in sorted(rows))
+                for rows in lifecycles.values()
+            )
+            == expected
+        )
+        for rows in lifecycles.values():
+            assert sorted(v for v, _ in rows) == list(range(1, len(rows) + 1))
+    elif tags:
         assert Counter(
             body["payload"]["status"]
             for _, body in events
@@ -155,14 +190,16 @@ if __name__ == "__main__":
     mode.add_argument("--requests", action="store_true")
     mode.add_argument("--reports", action="store_true")
     mode.add_argument("--tags", action="store_true")
+    mode.add_argument("--checks", action="store_true")
     args = parser.parse_args()
     with ExitStack() as stack:
         verify(
             stack,
             stack.enter_context(
-                sandbox(tls=args.requests or args.reports or args.tags)
+                sandbox(tls=args.requests or args.reports or args.tags or args.checks)
             ),
             args.requests,
             args.reports,
             args.tags,
+            args.checks,
         )
