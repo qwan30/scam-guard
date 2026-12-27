@@ -279,3 +279,123 @@
   panel.ontoggle=latest.onclick=()=>show();
   document.addEventListener("visibilitychange",()=>show());
 })();
+
+(() => {
+  const panel=el("payee-panel");
+  const target=el("payee-target");
+  const status=el("payee-status");
+  const controls=el("payee-controls");
+  const consent=el("payee-consent");
+  const verify=el("payee-verify");
+  const withdraw=el("payee-withdraw");
+  const refresh=el("payee-refresh");
+  const messages=new Map([
+    ["EMPTY","Chưa đối chiếu tên."],
+    ["EXISTING","Đang có sự đồng ý đối chiếu tên từ một yêu cầu trước. Bạn có thể rút lại bên dưới."],
+    ["PENDING","Chưa có kết quả đối chiếu. Hãy cập nhật hoặc đồng ý và thử lại."],
+    ["WITHDRAWN","Đã rút lại sự đồng ý đối chiếu tên."],
+    ["EXPIRED","Kết quả đã hết hiệu lực."],
+    ["UNAVAILABLE","Chưa thể đối chiếu tên. Hãy thử lại sau."],
+    ["MATCH","Tên dự kiến trong danh bạ khớp với tên đăng ký."],
+    ["CLOSE_MATCH","Tên dự kiến trong danh bạ gần giống tên đăng ký nhưng chưa khớp. Hãy kiểm tra lại trước khi chuyển tiền."],
+    ["NO_MATCH","Tên dự kiến trong danh bạ không khớp với tên đăng ký. Hãy dừng lại và kiểm tra tài khoản."]
+  ]);
+  let transfer, generation, poll, expiry;
+  let requestId=0;
+  let writing=false;
+
+  function clear(){
+    clearTimeout(poll);
+    clearTimeout(expiry);
+    generation=undefined;
+    controls.hidden=withdraw.hidden=true;
+    consent.checked=false;
+    verify.disabled=true;
+    status.textContent="";
+  }
+  function display(data){
+    if(typeof data.generation!=="string" || !data.generation || typeof data.active!=="boolean") throw Error();
+    clearTimeout(expiry);
+    if(generation!==data.generation || data.error) consent.checked=false;
+    generation=data.generation;
+    withdraw.hidden=!data.active;
+    controls.hidden=!transfer || Boolean(data.error);
+    verify.disabled=!consent.checked;
+    let message=messages.get(data.status);
+    if(data.error){
+      message=data.error==="VERSION_CONFLICT" ? errors.VERSION_CONFLICT :
+        "Chưa xác định kết quả. Hãy cập nhật lại.";
+    }else if(["MATCH","CLOSE_MATCH","NO_MATCH"].includes(data.status)){
+      const remaining=Date.parse(data.expires_at)-Date.now();
+      if(!transfer || !data.active || !Number.isFinite(remaining)) throw Error();
+      if(remaining>0){
+        message+=" Có hiệu lực đến "+time(data.expires_at)+".";
+        expiry=setTimeout(()=>{
+          status.textContent=messages.get("EXPIRED");
+          consent.checked=false;
+          verify.disabled=true;
+        },remaining);
+      }else message=messages.get("EXPIRED");
+    }
+    if(!message) throw Error();
+    if(status.textContent!==message) status.textContent=message;
+    if(!data.error && (data.active || transfer)){
+      poll=setTimeout(()=>request("status",true),data.status==="PENDING" ? 3000 : 15000);
+    }
+  }
+  async function request(step,automatic=false){
+    if(!panel.open || document.hidden || panel.hidden || writing) return;
+    if(step==="verify" && (!transfer || controls.hidden || !consent.checked)) return;
+    if(step==="withdraw" && withdraw.hidden) return;
+    const command={action:"payee-"+step};
+    if(step!=="withdraw" && transfer) Object.assign(command,{id:transfer.id,version:transfer.version});
+    if(step!=="status"){
+      if(!generation) return;
+      command.generation=generation;
+      if(step==="verify") command.consent=true;
+      writing=true;
+    }
+    clearTimeout(poll);
+    const seq=++requestId;
+    if(!automatic){
+      clear();
+      refresh.disabled=true;
+      status.textContent="Đang cập nhật…";
+    }
+    try{
+      const result=await post("/wallet",command);
+      if(seq===requestId) display(result);
+    }catch{
+      if(seq!==requestId) return;
+      clear();
+      status.textContent="Chưa xác định kết quả. Hãy cập nhật lại.";
+    }finally{
+      if(step!=="status"){
+        writing=false;
+        if(seq!==requestId) request("status");
+        else if(document.activeElement===document.body) status.focus();
+      }
+      if(seq===requestId) refresh.disabled=false;
+    }
+  }
+  function reset(){
+    requestId++;
+    clear();
+    target.textContent="";
+    if(!panel.open || document.hidden || panel.hidden) return;
+    target.textContent=transfer ? money(transfer.amount)+" đến "+transfer.recipient :
+      "Hãy tạo giao dịch để đối chiếu tên người nhận.";
+    request("status");
+  }
+  document.addEventListener("wallet-view",({detail})=>{
+    panel.hidden=!detail;
+    transfer=["CREATED","EVALUATING","ALLOW_READY","WARN_PENDING","STEP_UP_PENDING","HELD","RETRY_REQUIRED"].includes(detail?.transfer?.state) ? detail : undefined;
+    reset();
+  });
+  panel.ontoggle=reset;
+  document.addEventListener("visibilitychange",reset);
+  consent.onchange=()=>{verify.disabled=!consent.checked;};
+  verify.onclick=()=>request("verify");
+  withdraw.onclick=()=>request("withdraw");
+  refresh.onclick=()=>request("status");
+})();
