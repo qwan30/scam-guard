@@ -40,3 +40,15 @@ PASS scoped HOLD release retains mandatory tag warning and consent withdrawal in
 PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
 PASS report cascade, expiry cut-off before worker, consent withdrawal, audit counts and unchanged postings
 PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 100 ['account.ledger.changed.v1', 'cases.status.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'reports.status.v1', 'reviews.status.v1', 'risk.decision.v1', 'risk.tag.changed.v1']
+
+Follow-up on the same JAR after 023ae5f
+tests/wallet/run_tags.py 9d4ff00ce6a117249d0b29705d6d136a3c723ab3b84a9e4c5cb92720a592f88c
+python -m pipeline.stream.support_check --tags
+PASS remapped recipient cannot inherit earlier report
+PASS tenant-bound tag issuance, reviewer separation, replay, version checks and stale ALLOW/WARN confirmation fences
+PASS remapped recipient cannot inherit earlier report
+PASS scoped grant and warning acknowledgement post exactly once across replay
+PASS scoped HOLD release retains mandatory tag warning and consent withdrawal invalidates completed warning
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS report cascade, expiry cut-off before worker, consent withdrawal, audit counts and unchanged postings
+PASS support Kafka full envelope parity, duplicate replay, unchanged receipts, outcomes and payments 120 ['account.ledger.changed.v1', 'cases.status.v1', 'consent.status.v1', 'deletion.status.v1', 'evidence.ready.v1', 'evidence.status.v1', 'evidence.submitted.v1', 'notifications.requested.v1', 'payments.intent.v1', 'payments.posted.v1', 'payments.status.v1', 'reports.status.v1', 'reviews.status.v1', 'risk.decision.v1', 'risk.tag.changed.v1']

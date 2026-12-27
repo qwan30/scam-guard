@@ -282,6 +282,28 @@ def exercise(w):
 
     withdrawn, _ = stage(4)
     assert verify(withdrawn) == "OK" and live(withdrawn)
+    approved, confirmation = reviewed_warning(
+        w, actor, token, peer if verifier < independent else other
+    )
+    assert payments(w) == before
+    key = uid()
+    posted = check(send(w, approved, body=confirmation, key=key), 200)
+    assert posted["state"] == "POSTED"
+    replay = send(w, approved, body=confirmation, key=key)
+    assert check(replay, 200) == posted
+    assert replay.headers["Idempotency-Replayed"] == "true"
+    transfer = approved.json()["transfer_id"]
+    assert (
+        w.sql(f"""select count(*) from ledger_postings p
+        join payment_authorizations a on a.tenant_id=p.tenant_id and a.intent_id=p.transfer_id
+        join review_grants g on g.id=a.review_grant_id and g.tenant_id=a.tenant_id
+        where p.tenant_id='{T}' and p.transfer_id='{transfer}' and g.status='CONSUMED'""")
+        == "1"
+    )
+    before = payments(w)
+    print(
+        "PASS scoped grant and warning acknowledgement post exactly once across replay"
+    )
     released, completion = reviewed_warning(
         w, actor, token, peer if verifier < independent else other
     )
