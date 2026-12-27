@@ -976,6 +976,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V4"
     },
+    "services/core/src/main/resources/db/migration/V50__scam_checks.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "2dbaab8a02f241f1185c69279af7f6d3a39b8277c8403ae71bae0785ae4337d3",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V50"
+    },
     "services/core/src/main/resources/db/migration/V5__operations_and_privacy.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",

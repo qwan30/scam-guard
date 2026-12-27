@@ -63,6 +63,8 @@ final class WalletHash {
         if (c.operation().equals("evidence-request-create")) return "/cases/{id}/evidence-requests";
         if (c.operation().equals("evidence-request-fulfill")) return "/evidence-requests/{id}/responses";
         if (c.operation().equals("evidence-request-decline")) return "/evidence-requests/{id}/decline";
+        if (c.operation().equals("check-submit")) return "/scam-checks";
+        if (c.operation().equals("check-cancel")) return "/internal/protect/scam-checks/{id}/cancel";
         if (c.operation().equals("report-submit")) return "/reports";
         if (c.operation().equals("appeal-submit")) return "/appeals";
         if (c.operation().equals("appeal-review")) return "/appeals/{id}/reviews";

@@ -1,0 +1,33 @@
+WP06 G10 sandbox SHA256
+services/core/target/wallet-1.0.0.jar 75e0cced0c26886f5ba24be5673ecf39287d76e67a9018ab400f75687aefe02d
+docs/contract-index.json 36dd06f1f8ca11fd4031e0a61778615e694ad74e58a99553271118d1bff8eaf4
+pipeline/evidence/checks.py c5952c03102d01e549b7e0c3240f6d111b03e46ef8fc99333dbc8d55894dfe9f
+pipeline/evidence/test_checks.py c5702868471a10559976634717664b6bd82028590cb2e91e891dbf85786338a5
+services/core/src/main/java/sentinel/CheckSignals.java d29567504ece4dc93cbb9a0ef01ac3b971c67cf647485718fc5a8fa55640b07d
+services/core/src/main/java/sentinel/ScamCheckController.java f080b3a7ce8c296e36fcd97767df70f7d463d1c51c8bc0ba00bc63cec7b03e32
+services/core/src/main/java/sentinel/WalletController.java 1371de0e8a57e29d674c0bda189f2c58dabca2eaf7242e91de804ee983b12a85
+services/core/src/main/java/sentinel/WalletHash.java aa940341c2aea7684c06e1361a0c7ddd305b37c2b273220aee8390832e417c4e
+services/core/src/main/resources/db/migration/V50__scam_checks.sql 2dbaab8a02f241f1185c69279af7f6d3a39b8277c8403ae71bae0785ae4337d3
+services/core/src/test/java/sentinel/CheckSignalsTest.java 4b007f0cfa0cfcbe4649074d8895d674b1d4335adae073ca11a9719b559f86bd
+tests/wallet/run.py ac8a7f07fd5944399f52b38be44ad7663caf753ee49a972cdba6a6cfcca67792
+tests/wallet/run_checks.py 1227b504a096b70517c4e8a4001bd9ae3cb28ac7623d30b953ea2327df64a208
+tests/wallet/run_restart_native.py 43162c4307b785b1804fc97a593fefb289e27d91ef9184b293daf87d5db2f502
+
+All 50 packaged SQL migrations match source bytes.
+PostgreSQL 16.13 UTC via @embedded-postgres/windows-x64@16.13.0-beta.17, PG_BIN set on Windows.
+
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+python -m pytest -q pipeline/evidence/test_checks.py
+9 passed in 0.79s
+
+python tests/wallet/run_checks.py
+Flyway validated postgres V50
+PASS owner isolation, consent, scoped login, concurrent submission and redacted OTP advice
+PASS reclaimed and exhausted leases reject stale completion and token reuse
+PASS stale cancellation, cancel replay, late worker rejection and deadline sweep
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS image and mixed checks, withdrawal, safe expired receipts and unchanged postings
+server stopped

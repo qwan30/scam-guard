@@ -19,3 +19,11 @@ Polling the indexed evidence state avoids dependence on event delivery. Each cla
 Review identified tenant switching through a session variable, job starvation on lock timeout, unbounded subprocess output and loss of a flagged QR after sixteen links. The fixes bind tenant selection to the database login, handle lock errors per item, cap output and prioritize flagged results with uncertainty on truncation. Independent code re-review passed these fixes. The local rule extractor still needs model comparison, OCR quality evaluation, formal model and data governance, binding, cancellation and deletion integration.
 
 The [V19 recovery run](worker-run.txt) exercised a locked first job, an unrelated second job, a foreign tenant with active evidence and termination of the polling database session. Independent review confirmed the new upload reached READY after reconnect.
+
+## G10 advisory checks on V50
+
+FR-06 and WF-01 remain in progress. The [TLS run](check-run.txt) exercises owner-only asynchronous text, image and mixed checks. Create a login named sg_check_<canonical tenant UUID> with only sentinel_check membership. Supply CHECK_TENANT and CHECK_DSN through the local secret environment. Run python -m pipeline.evidence.checks for periodic expiry and processing, or add --once for one cycle. Keep the separate V19 decoder running for uploads. A 30-second claim expires after a crash. Three unsuccessful claims end in FAILED. Cancellation uses the latest version. A revoked grant or invalid source removes access to advice. Results expire within 24 hours or earlier at source expiry.
+
+Core extracts bounded Vietnamese indicators before enqueueing and fingerprints the input with a keyed hash for retry. This limits retention of sensitive text. The worker returns one advisory reason under a deterministic priority order. Unknown or ambiguous inputs require independent verification. No check approves a transfer. Image inputs in this run use TLS uploads and synthetic V19 OCR results. Classifier calibration, source highlighting, end-to-end binding, deletion across stores, upgrade, restore and broker replay on V50 remain open.
+
+Independent code and Python reviewers passed the API, SQL and worker scope after lease replay and cancellation coverage, including stale completion, token reuse, exhaustion and withdrawal. No Gate C or E sign-off.

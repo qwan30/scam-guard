@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 from psycopg import sql
 
 from run_protect_restart import verify
-from sandbox import CORE, HERE, Sandbox, migrate
+from sandbox import CORE, HERE, Sandbox, migrate, configure_tls
 
 
 class NativeWallet(Sandbox):
@@ -25,7 +25,7 @@ class NativeWallet(Sandbox):
             return "\n".join("|".join(str(value) for value in row) for row in cursor)
 
 
-def run(folder):
+def run(folder, exercise=None):
     binaries = Path(os.environ["PG_BIN"]).resolve(strict=True)
     cluster = folder / "cluster"
     password = secrets.token_urlsafe(32)
@@ -94,8 +94,12 @@ def run(folder):
                 WALLET_HMAC_KEY=base64.b64encode(secrets.token_bytes(32)).decode(),
             )
             wallet = NativeWallet(pg, env)
+            if exercise:
+                wallet.verify = configure_tls(env, folder)
             try:
                 wallet.start()
+                if exercise:
+                    return exercise(wallet)
                 with (
                     sync_playwright() as pw,
                     pw.chromium.launch(channel="chrome", headless=True) as browser,
