@@ -1,0 +1,367 @@
+{
+  "source_sha256": "66801abe382a1543822bcc6d86de84a0bb0bf59f742a0eababeb21ce1bb04ecc",
+  "model_seed": 137,
+  "excluded": {
+    "train/unknown": 24319,
+    "train/revoked": 1,
+    "validation/unknown": 3982,
+    "calibration/unknown": 4023
+  },
+  "splits": {
+    "train": {
+      "eligible": 575680,
+      "positive": 11372,
+      "features": {
+        "amount_vnd": {
+          "distinct": 6323,
+          "auc": 0.5031306217397573,
+          "negative_mean": 535982.7487825797,
+          "positive_mean": 556139.8170946183
+        },
+        "sender_count_24h": {
+          "distinct": 6,
+          "auc": 0.4998515688949881,
+          "negative_mean": 0.26358832410669353,
+          "positive_mean": 0.2658283503341541
+        },
+        "sender_vnd_24h": {
+          "distinct": 4619,
+          "auc": 0.4994462084298536,
+          "negative_mean": 141408.85119473762,
+          "positive_mean": 151059.62011959197
+        },
+        "recipient_count_24h": {
+          "distinct": 1347,
+          "auc": 0.5007069917290536,
+          "negative_mean": 151.81058216434997,
+          "positive_mean": 157.68501582835034
+        },
+        "pair_count_30d": {
+          "distinct": 9,
+          "auc": 0.5001355219588799,
+          "negative_mean": 0.09640302813357245,
+          "positive_mean": 0.09875131902919451
+        },
+        "device_seen_30d": {
+          "distinct": 2,
+          "auc": 0.4954321568743099,
+          "negative_mean": 0.8442570369372754,
+          "positive_mean": 0.8351213506858952
+        },
+        "payee_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_close": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_no_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_unavailable": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 1.0,
+          "positive_mean": 1.0
+        },
+        "history_missing": {
+          "distinct": 2,
+          "auc": 0.50249646418235,
+          "negative_mean": 0.07502817610241216,
+          "positive_mean": 0.0800211044671122
+        }
+      }
+    },
+    "validation": {
+      "eligible": 96018,
+      "positive": 1970,
+      "features": {
+        "amount_vnd": {
+          "distinct": 3598,
+          "auc": 0.4977237781592897,
+          "negative_mean": 539666.8509697176,
+          "positive_mean": 529404.5685279188
+        },
+        "sender_count_24h": {
+          "distinct": 5,
+          "auc": 0.500279776673063,
+          "negative_mean": 0.22831958149030282,
+          "positive_mean": 0.23401015228426397
+        },
+        "sender_vnd_24h": {
+          "distinct": 2312,
+          "auc": 0.5004374156926887,
+          "negative_mean": 121723.69428376999,
+          "positive_mean": 160761.42131979697
+        },
+        "recipient_count_24h": {
+          "distinct": 1252,
+          "auc": 0.5025147111400508,
+          "negative_mean": 169.19511313371896,
+          "positive_mean": 160.53959390862943
+        },
+        "pair_count_30d": {
+          "distinct": 5,
+          "auc": 0.4961997292018937,
+          "negative_mean": 0.03655580129295679,
+          "positive_mean": 0.029441624365482234
+        },
+        "device_seen_30d": {
+          "distinct": 2,
+          "auc": 0.493786167944482,
+          "negative_mean": 0.5276560905069752,
+          "positive_mean": 0.5152284263959391
+        },
+        "payee_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_close": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_no_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_unavailable": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 1.0,
+          "positive_mean": 1.0
+        },
+        "history_missing": {
+          "distinct": 2,
+          "auc": 0.5000145675693414,
+          "negative_mean": 0.0004784790745151412,
+          "positive_mean": 0.0005076142131979696
+        }
+      }
+    },
+    "calibration": {
+      "eligible": 95977,
+      "positive": 1950,
+      "features": {
+        "amount_vnd": {
+          "distinct": 3726,
+          "auc": 0.5072941569156487,
+          "negative_mean": 534787.5078434917,
+          "positive_mean": 528847.1794871795
+        },
+        "sender_count_24h": {
+          "distinct": 5,
+          "auc": 0.4915828159560279,
+          "negative_mean": 0.22910440618120329,
+          "positive_mean": 0.20923076923076922
+        },
+        "sender_vnd_24h": {
+          "distinct": 2418,
+          "auc": 0.49230107936809203,
+          "negative_mean": 124935.7524966233,
+          "positive_mean": 119488.71794871795
+        },
+        "recipient_count_24h": {
+          "distinct": 1234,
+          "auc": 0.49719693988606106,
+          "negative_mean": 135.1339189807183,
+          "positive_mean": 129.01384615384615
+        },
+        "pair_count_30d": {
+          "distinct": 4,
+          "auc": 0.4995342254393378,
+          "negative_mean": 0.015506184393844321,
+          "positive_mean": 0.014871794871794871
+        },
+        "device_seen_30d": {
+          "distinct": 2,
+          "auc": 0.5007420399977857,
+          "negative_mean": 0.5267210482095568,
+          "positive_mean": 0.5282051282051282
+        },
+        "payee_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_close": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_no_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_unavailable": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 1.0,
+          "positive_mean": 1.0
+        },
+        "history_missing": {
+          "distinct": 2,
+          "auc": 0.5002245045272048,
+          "negative_mean": 6.381145841088198e-05,
+          "positive_mean": 0.0005128205128205128
+        }
+      }
+    }
+  },
+  "validation_prevalence": 0.020516986398383636,
+  "validation_brier_at_calibration_prevalence": 0.020096079515135853,
+  "validation_models": {
+    "B0": {
+      "raw": {
+        "ap": 0.020939056303024593,
+        "auc": 0.5088537438707181,
+        "distinct": 8,
+        "first_positive": {
+          "above": 13,
+          "tied_fp": 120,
+          "tied_tp": 1
+        }
+      },
+      "exported": {
+        "ap": 0.020516986398383636,
+        "auc": 0.5,
+        "distinct": 1,
+        "first_positive": {
+          "above": 0,
+          "tied_fp": 94048,
+          "tied_tp": 1970
+        }
+      },
+      "calibration": "constant_prevalence",
+      "slope": 0.0,
+      "min": 0.020317367702678772,
+      "max": 0.020317367702678772,
+      "brier": 0.020096079515135853,
+      "thresholds": {
+        "0.001": {
+          "budget": 94,
+          "threshold": 0.020317367702678776,
+          "excluded_tied_fp": 94048,
+          "excluded_tied_tp": 1970,
+          "fp": 0,
+          "tp": 0
+        },
+        "0.01": {
+          "budget": 940,
+          "threshold": 0.020317367702678776,
+          "excluded_tied_fp": 94048,
+          "excluded_tied_tp": 1970,
+          "fp": 0,
+          "tp": 0
+        }
+      }
+    },
+    "B1": {
+      "raw": {
+        "ap": 0.021089469648444464,
+        "auc": 0.5048586621930178,
+        "distinct": 48818,
+        "first_positive": {
+          "above": 12,
+          "tied_fp": 0,
+          "tied_tp": 1
+        }
+      },
+      "exported": {
+        "ap": 0.021089469648444464,
+        "auc": 0.5048586621930178,
+        "distinct": 48818,
+        "first_positive": {
+          "above": 12,
+          "tied_fp": 0,
+          "tied_tp": 1
+        }
+      },
+      "calibration": "platt",
+      "slope": 0.9346759779204219,
+      "min": 0.01898185774169098,
+      "max": 0.02206322891125701,
+      "brier": 0.020095917519139892,
+      "thresholds": {
+        "0.001": {
+          "budget": 94,
+          "threshold": 0.02162301820672294,
+          "excluded_tied_fp": 1,
+          "excluded_tied_tp": 0,
+          "fp": 94,
+          "tp": 2
+        },
+        "0.01": {
+          "budget": 940,
+          "threshold": 0.021294655962318054,
+          "excluded_tied_fp": 1,
+          "excluded_tied_tp": 0,
+          "fp": 940,
+          "tp": 21
+        }
+      }
+    },
+    "B2": {
+      "raw": {
+        "ap": 0.021144909223548763,
+        "auc": 0.5062389353400705,
+        "distinct": 2849,
+        "first_positive": {
+          "above": 1,
+          "tied_fp": 0,
+          "tied_tp": 1
+        }
+      },
+      "exported": {
+        "ap": 0.021144909223548763,
+        "auc": 0.5062389353400705,
+        "distinct": 2849,
+        "first_positive": {
+          "above": 1,
+          "tied_fp": 0,
+          "tied_tp": 1
+        }
+      },
+      "calibration": "platt",
+      "slope": 0.9332145058662962,
+      "min": 0.01497724148381531,
+      "max": 0.04544776919140436,
+      "brier": 0.02009650951358589,
+      "thresholds": {
+        "0.001": {
+          "budget": 94,
+          "threshold": 0.027517005952161718,
+          "excluded_tied_fp": 1,
+          "excluded_tied_tp": 0,
+          "fp": 94,
+          "tp": 1
+        },
+        "0.01": {
+          "budget": 940,
+          "threshold": 0.02438570544641027,
+          "excluded_tied_fp": 7,
+          "excluded_tied_tp": 0,
+          "fp": 937,
+          "tp": 19
+        }
+      }
+    }
+  }
+}
