@@ -6,6 +6,34 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CheckSignalsTest {
     @Test
+    void distinguishesEducationalTopicsFromRequests() {
+        for (var topic : new String[]{"Bài học về OTP", "Bai giang ve ma xac minh", "Tìm hiểu về O.T.P!"}) {
+            assertTrue(CheckSignals.extract(topic).path("uncertain").asBoolean(), topic);
+        }
+        for (var request : new String[]{"Hỏi OTP", "Bài học về OTP, gửi mã cho tôi",
+                "Tìm hiểu OTP https://demo.invalid", "Bài giảng về OTP 123456"}) {
+            var result = CheckSignals.extract(request);
+            assertFalse(result.path("uncertain").asBoolean(), request);
+            assertEquals("OTP", result.path("codes").get(0).asText());
+        }
+    }
+
+    @Test
+    void distinguishesDepositsToUnfamiliarRecipients() {
+        for (var deposit : new String[]{"Đặt cọc cho người lạ", "Gui coc cho nguoi moi quen",
+                "Người lạ yêu cầu đặt cọc"}) {
+            var result = CheckSignals.extract(deposit);
+            assertEquals("[\"TRANSFER\"]", result.path("codes").toString(), deposit);
+            assertFalse(result.path("uncertain").asBoolean());
+        }
+        for (var neutral : new String[]{"Đặt cọc tại quầy", "Người lạ đến quầy", "Đặt cọc cho người làm"}) {
+            assertTrue(CheckSignals.extract(neutral).path("codes").isEmpty(), neutral);
+        }
+        assertEquals("[\"TRANSFER\",\"URGENCY\"]", CheckSignals.extract("Đặt cọc gấp cho người lạ").path("codes").toString());
+        assertTrue(CheckSignals.extract("Đừng gửi tiền cọc cho người lạ").path("uncertain").asBoolean());
+    }
+
+    @Test
     void emitsOnlyDistinctSafeCodes() {
         var message = "Khẩn cấp, chuyển khoản 5.000.000đ. Gửi OTP 123456, mật khẩu và OTP qua https://x.invalid/private";
         var result = CheckSignals.extract(message);
