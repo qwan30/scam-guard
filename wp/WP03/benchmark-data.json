@@ -1,0 +1,39 @@
+{
+  "archived_fixture": {
+    "world_sha256": "d9df511c18812b25f714c49798459c2f198fa5bc436203c2d2293cdebadd4e7c",
+    "publication_sha256": "d3ffcf528c54386f983681b891ca2e2a4ea2e55cb470fdcb1d9add1e46aa8b2d",
+    "runtime_sha256": "08223a8c48322c261651e1aa77f6a7fda1aa016df73511dbfcb956b6c53f223c",
+    "accounts": 50000,
+    "attempts": 1000000,
+    "images": 2200,
+    "counts": {
+      "train": 600000,
+      "late": 24828,
+      "missing_evidence": 800288,
+      "validation": 100000,
+      "calibration": 100000,
+      "final": 200000
+    },
+    "eligible_before_next_split": {
+      "train": 255873,
+      "validation": 0,
+      "calibration": 0
+    }
+  },
+  "verified_transfer_links": 1000000,
+  "synthetic_replay": {
+    "rows": 20000,
+    "release_sha256": "10122287ddffbe524e782f2bbcd8c1b75756ca2721399359d46f4942e24c98ae",
+    "events": [
+      "checksum",
+      "staged",
+      "released",
+      "revoked"
+    ],
+    "revoked_rows": 20000,
+    "ingestions": 2,
+    "edges_before_correction": 40000,
+    "corrected_descendants": 2
+  },
+  "scale_maturity": "BLOCKED"
+}
