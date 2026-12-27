@@ -1,0 +1,367 @@
+{
+  "source_sha256": "d6593f51765db15cc12198ab8b4adce6f13eef163b4e3f8a08bbb941759a2610",
+  "model_seed": 137,
+  "excluded": {
+    "train/unknown": 479,
+    "train/revoked": 1,
+    "validation/unknown": 75,
+    "calibration/unknown": 84
+  },
+  "splits": {
+    "train": {
+      "eligible": 11520,
+      "positive": 243,
+      "features": {
+        "amount_vnd": {
+          "distinct": 1823,
+          "auc": 0.5192507346793849,
+          "negative_mean": 552102.3321805445,
+          "positive_mean": 659168.7242798354
+        },
+        "sender_count_24h": {
+          "distinct": 5,
+          "auc": 0.5113264516326796,
+          "negative_mean": 0.26992994590759956,
+          "positive_mean": 0.2880658436213992
+        },
+        "sender_vnd_24h": {
+          "distinct": 1081,
+          "auc": 0.5111085931487339,
+          "negative_mean": 137902.01294670568,
+          "positive_mean": 126967.07818930042
+        },
+        "recipient_count_24h": {
+          "distinct": 37,
+          "auc": 0.4665125600707365,
+          "negative_mean": 3.1828500487718365,
+          "positive_mean": 2.4526748971193415
+        },
+        "pair_count_30d": {
+          "distinct": 10,
+          "auc": 0.4913062787398949,
+          "negative_mean": 0.12503325352487363,
+          "positive_mean": 0.1111111111111111
+        },
+        "device_seen_30d": {
+          "distinct": 2,
+          "auc": 0.5072780060365412,
+          "negative_mean": 0.8455262924536667,
+          "positive_mean": 0.8600823045267489
+        },
+        "payee_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_close": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_no_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_unavailable": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 1.0,
+          "positive_mean": 1.0
+        },
+        "history_missing": {
+          "distinct": 2,
+          "auc": 0.4897710515339318,
+          "negative_mean": 0.0739558393189678,
+          "positive_mean": 0.053497942386831275
+        }
+      }
+    },
+    "validation": {
+      "eligible": 1925,
+      "positive": 45,
+      "features": {
+        "amount_vnd": {
+          "distinct": 805,
+          "auc": 0.4824113475177305,
+          "negative_mean": 528291.4893617021,
+          "positive_mean": 518022.22222222225
+        },
+        "sender_count_24h": {
+          "distinct": 4,
+          "auc": 0.5020744680851065,
+          "negative_mean": 0.24308510638297873,
+          "positive_mean": 0.24444444444444444
+        },
+        "sender_vnd_24h": {
+          "distinct": 303,
+          "auc": 0.4980082742316785,
+          "negative_mean": 118465.4255319149,
+          "positive_mean": 98266.66666666667
+        },
+        "recipient_count_24h": {
+          "distinct": 34,
+          "auc": 0.4762174940898345,
+          "negative_mean": 3.6611702127659576,
+          "positive_mean": 3.4444444444444446
+        },
+        "pair_count_30d": {
+          "distinct": 4,
+          "auc": 0.5040425531914894,
+          "negative_mean": 0.04148936170212766,
+          "positive_mean": 0.044444444444444446
+        },
+        "device_seen_30d": {
+          "distinct": 2,
+          "auc": 0.5120862884160757,
+          "negative_mean": 0.5313829787234042,
+          "positive_mean": 0.5555555555555556
+        },
+        "payee_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_close": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_no_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_unavailable": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 1.0,
+          "positive_mean": 1.0
+        },
+        "history_missing": {
+          "distinct": 2,
+          "auc": 0.49946808510638296,
+          "negative_mean": 0.0010638297872340426,
+          "positive_mean": 0.0
+        }
+      }
+    },
+    "calibration": {
+      "eligible": 1916,
+      "positive": 30,
+      "features": {
+        "amount_vnd": {
+          "distinct": 835,
+          "auc": 0.45327854365500175,
+          "negative_mean": 529496.8186638388,
+          "positive_mean": 431800.0
+        },
+        "sender_count_24h": {
+          "distinct": 4,
+          "auc": 0.5313803464121597,
+          "negative_mean": 0.22693531283138918,
+          "positive_mean": 0.3
+        },
+        "sender_vnd_24h": {
+          "distinct": 315,
+          "auc": 0.5382378932484976,
+          "negative_mean": 146504.24178154825,
+          "positive_mean": 207500.0
+        },
+        "recipient_count_24h": {
+          "distinct": 27,
+          "auc": 0.43989042064333683,
+          "negative_mean": 2.423117709437964,
+          "positive_mean": 0.6666666666666666
+        },
+        "pair_count_30d": {
+          "distinct": 3,
+          "auc": 0.49204665959703076,
+          "negative_mean": 0.016436903499469777,
+          "positive_mean": 0.0
+        },
+        "device_seen_30d": {
+          "distinct": 2,
+          "auc": 0.552350653941322,
+          "negative_mean": 0.5286320254506893,
+          "positive_mean": 0.6333333333333333
+        },
+        "payee_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_close": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_no_match": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        },
+        "payee_unavailable": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 1.0,
+          "positive_mean": 1.0
+        },
+        "history_missing": {
+          "distinct": 1,
+          "auc": 0.5,
+          "negative_mean": 0.0,
+          "positive_mean": 0.0
+        }
+      }
+    }
+  },
+  "validation_prevalence": 0.023376623376623377,
+  "validation_brier_at_calibration_prevalence": 0.022889739868614617,
+  "validation_models": {
+    "B0": {
+      "raw": {
+        "ap": 0.02308309467566891,
+        "auc": 0.49433215130023644,
+        "distinct": 5,
+        "first_positive": {
+          "above": 0,
+          "tied_fp": 71,
+          "tied_tp": 1
+        }
+      },
+      "exported": {
+        "ap": 0.023376623376623377,
+        "auc": 0.5,
+        "distinct": 1,
+        "first_positive": {
+          "above": 0,
+          "tied_fp": 1880,
+          "tied_tp": 45
+        }
+      },
+      "calibration": "constant_prevalence",
+      "slope": 0.0,
+      "min": 0.01565762004175366,
+      "max": 0.01565762004175366,
+      "brier": 0.02288973986861462,
+      "thresholds": {
+        "0.001": {
+          "budget": 1,
+          "threshold": 0.015657620041753664,
+          "excluded_tied_fp": 1880,
+          "excluded_tied_tp": 45,
+          "fp": 0,
+          "tp": 0
+        },
+        "0.01": {
+          "budget": 18,
+          "threshold": 0.015657620041753664,
+          "excluded_tied_fp": 1880,
+          "excluded_tied_tp": 45,
+          "fp": 0,
+          "tp": 0
+        }
+      }
+    },
+    "B1": {
+      "raw": {
+        "ap": 0.026581370035106883,
+        "auc": 0.505112293144208,
+        "distinct": 1661,
+        "first_positive": {
+          "above": 42,
+          "tied_fp": 0,
+          "tied_tp": 1
+        }
+      },
+      "exported": {
+        "ap": 0.026581370035106883,
+        "auc": 0.505112293144208,
+        "distinct": 1661,
+        "first_positive": {
+          "above": 42,
+          "tied_fp": 0,
+          "tied_tp": 1
+        }
+      },
+      "calibration": "platt",
+      "slope": 1.0128566911551489,
+      "min": 0.010594125387432835,
+      "max": 0.020795341968348806,
+      "brier": 0.02289244023127292,
+      "thresholds": {
+        "0.001": {
+          "budget": 1,
+          "threshold": 0.020211926320885948,
+          "excluded_tied_fp": 1,
+          "excluded_tied_tp": 0,
+          "fp": 1,
+          "tp": 0
+        },
+        "0.01": {
+          "budget": 18,
+          "threshold": 0.01922530658822537,
+          "excluded_tied_fp": 1,
+          "excluded_tied_tp": 0,
+          "fp": 18,
+          "tp": 0
+        }
+      }
+    },
+    "B2": {
+      "raw": {
+        "ap": 0.02463729469436938,
+        "auc": 0.4989657210401891,
+        "distinct": 832,
+        "first_positive": {
+          "above": 56,
+          "tied_fp": 0,
+          "tied_tp": 1
+        }
+      },
+      "exported": {
+        "ap": 0.02463729469436938,
+        "auc": 0.4989657210401891,
+        "distinct": 832,
+        "first_positive": {
+          "above": 56,
+          "tied_fp": 0,
+          "tied_tp": 1
+        }
+      },
+      "calibration": "platt",
+      "slope": 0.12557787928786573,
+      "min": 0.013269775223828419,
+      "max": 0.01883851473994989,
+      "brier": 0.022889425846500475,
+      "thresholds": {
+        "0.001": {
+          "budget": 1,
+          "threshold": 0.018807333153820775,
+          "excluded_tied_fp": 1,
+          "excluded_tied_tp": 0,
+          "fp": 1,
+          "tp": 0
+        },
+        "0.01": {
+          "budget": 18,
+          "threshold": 0.018134850051659903,
+          "excluded_tied_fp": 7,
+          "excluded_tied_tp": 0,
+          "fp": 16,
+          "tp": 0
+        }
+      }
+    }
+  }
+}
