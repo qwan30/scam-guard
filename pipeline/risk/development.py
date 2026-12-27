@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 import hashlib
+from itertools import tee
 import json
 from pathlib import Path
 import tempfile
@@ -23,6 +24,10 @@ WINDOWS = {
     "calibration": (123, 132, 162),
 }
 COUNTS = {"train": 12000, "validation": 2000, "calibration": 2000}
+PROFILES = {
+    "development-gaps-v1": COUNTS,
+    "development-gaps-1m-v1": {k: n * 50 for k, n in COUNTS.items()},
+}
 
 
 def pinned(path, expected):
@@ -32,30 +37,42 @@ def pinned(path, expected):
     return data
 
 
+def _records(path, expected):
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+            raise ValueError("digest mismatch")
+        stream.seek(0)
+        digest = hashlib.sha256()
+        for line in stream:
+            digest.update(line)
+            yield decode(line)
+        if digest.hexdigest() != expected:
+            raise ValueError("digest mismatch")
+
+
 def prepare(root, pin):
     meta = decode(pinned(root / "manifest.json", pin))
     if (
         set(meta) != {"profile", "generator", "tenant_id", "sha256", "cutoff"}
-        or meta["profile"] != "development-gaps-v1"
+        or meta["profile"] not in PROFILES
         or stamp(meta["cutoff"]) != START + 162 * DAY
         or str(UUID(meta["tenant_id"])) != meta["tenant_id"]
         or set(meta["sha256"]) != {"attempts.jsonl", "outcomes.jsonl"}
     ):
         raise ValueError("development manifest")
     attempts, truth = (
-        list(map(decode, pinned(root / name, meta["sha256"][name]).splitlines()))
+        _records(root / name, meta["sha256"][name])
         for name in ("attempts.jsonl", "outcomes.jsonl")
     )
     counts = Counter()
     excluded = Counter()
     chunks = {s: ([], []) for s in WINDOWS}
-    seen = set()
+    features_input, events = tee(attempts)
     for (key, features), event, outcome in zip(
-        rows(attempts), attempts, truth, strict=True
+        rows(features_input), events, truth, strict=True
     ):
         if (
-            key in seen
-            or key != event["intent_id"]
+            key != event["intent_id"]
             or key != outcome["intent_id"]
             or event["tenant_id"] != meta["tenant_id"]
             or type(event.get("schema_version")) is not int
@@ -63,7 +80,6 @@ def prepare(root, pin):
             or set(outcome) != {"intent_id", "label", "known_at", "split"}
         ):
             raise ValueError("identity or schema")
-        seen.add(key)
         at = stamp(event["event_time"])
         split = outcome["split"]
         if split not in WINDOWS:
@@ -87,7 +103,7 @@ def prepare(root, pin):
         x, y = chunks[split]
         x.append(features)
         y.append(int(label == "positive"))
-    if counts != COUNTS:
+    if counts != PROFILES[meta["profile"]]:
         raise ValueError("incomplete development cohort")
     return [(np.asarray(x), np.asarray(y)) for x, y in chunks.values()], dict(excluded)
 
@@ -95,7 +111,7 @@ def prepare(root, pin):
 def train(root, pin, output, seed):
     data, excluded = prepare(root, pin)
     report = dict(
-        profile="development-gaps-v1",
+        profile=decode(pinned(root / "manifest.json", pin))["profile"],
         source_sha256=pin,
         seed=seed,
         excluded=excluded,

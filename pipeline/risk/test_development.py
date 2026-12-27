@@ -70,6 +70,16 @@ def test_reproduce_without_oracle(dataset, tmp_path):
         train(root, pin, tmp_path / "first", 137)
 
 
+def test_scaled_profile_requires_full_cohort(dataset, tmp_path):
+    root = shutil.copytree(dataset, tmp_path / "input")
+    manifest = root / "manifest.json"
+    meta = json.loads(manifest.read_bytes())
+    meta["profile"] = "development-gaps-1m-v1"
+    manifest.write_text(json.dumps(meta), encoding="utf8")
+    with pytest.raises(ValueError, match="incomplete development cohort"):
+        prepare(root, digest(manifest))
+
+
 @pytest.mark.parametrize(
     "filename,changes,error",
     [
