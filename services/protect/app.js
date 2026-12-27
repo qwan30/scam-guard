@@ -94,7 +94,12 @@ function render(data){
       else if(data.incidentPending) el("support-result").textContent=unknownIncident;
     }
     const actions=new Set(tx.allowed_actions || []);
-    el("notice").textContent=tx.state==="RETRY_REQUIRED"?"Chưa thể kiểm tra giao dịch. Tiền chưa chuyển.":tx.user_notice?.title || "";
+    el("notice").textContent=tx.user_notice?.title || "";
+    if(tx.state==="RETRY_REQUIRED"){
+      el("notice").textContent=tx.user_notice?.message_key==="INSUFFICIENT_FUNDS_AFTER_REVIEW"
+        ? "Số dư không đủ khi xác nhận sau khi duyệt. Tiền chưa chuyển. Hãy kiểm tra số dư rồi chọn Đánh giá lại hoặc hủy giao dịch."
+        : "Chưa thể kiểm tra giao dịch. Tiền chưa chuyển.";
+    }
     if(tx.user_notice?.recommended_next_steps?.includes("VERIFY_INDEPENDENTLY")){
       el("notice").textContent+=" Hãy gọi cho người nhận qua số bạn đã biết để xác minh số tiền và tài khoản.";
     }

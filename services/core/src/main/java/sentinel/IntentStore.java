@@ -174,8 +174,19 @@ final class IntentStore {
                 body.put("decision_id",i.decision.toString()).putNull("action").putNull("expires_at")
                     .put("operational_status","RETRY_REQUIRED");
                 body.putArray("allowed_actions").add("RETRY").add("CANCEL").add("STATUS");
-                body.putObject("user_notice").put("title","Retry required").put("message_key","RETRY_REQUIRED")
-                        .putArray("recommended_next_steps").add("RETRY");
+                boolean funds = db.queryForObject("""
+                        select exists(select from wallet_results where tenant_id=? and principal_id=?
+                            and transfer_id=? and version=? and error_code='INSUFFICIENT_FUNDS_AFTER_REVIEW')
+                        """,Boolean.class,a.tenant(),a.user(),i.id,i.revision);
+                var notice = body.putObject("user_notice");
+                if (funds) {
+                    notice.put("title","Số dư không đủ khi xác nhận sau khi duyệt. Tiền chưa chuyển.")
+                            .put("message_key","INSUFFICIENT_FUNDS_AFTER_REVIEW")
+                            .putArray("recommended_next_steps").add("RETRY").add("CANCEL");
+                } else {
+                    notice.put("title","Retry required").put("message_key","RETRY_REQUIRED")
+                            .putArray("recommended_next_steps").add("RETRY");
+                }
                 yield body;
             }
             default -> {

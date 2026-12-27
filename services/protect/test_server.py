@@ -453,3 +453,63 @@ def test_expired_report_upload_releases_draft_for_new_attempt():
     assert not wallet.reports
     assert wallet.perform("report-submit", data)["id"] == rid
     assert "evidence_ids" not in wallet.core.call_args.args[1][2]
+
+
+@pytest.mark.parametrize("next_state", ["EXPIRED", "HELD", "RETRY_REQUIRED"])
+def test_funds_rejection_reads_current_transfer_without_reconfirming(next_state):
+    wallet = Wallet("https://127.0.0.1:9000/api/v1", "test")
+    transfer, decision = str(uuid4()), str(uuid4())
+    wallet.active = dict(id=transfer, wasHeld=True)
+    released = reply(
+        200,
+        state="ALLOW_READY",
+        decision_id=decision,
+        intent_version=1,
+        allowed_actions=["CONFIRM"],
+    )
+    released.headers["X-Control-Nonce"] = str(uuid4())
+    retry = reply(
+        200,
+        state="RETRY_REQUIRED",
+        decision_id=decision,
+        user_notice={"message_key": "INSUFFICIENT_FUNDS_AFTER_REVIEW"},
+    )
+    retry.headers["ETag"] = '"3"'
+    changed = reply(
+        200,
+        state=next_state,
+        decision_id=str(uuid4()) if next_state == "RETRY_REQUIRED" else decision,
+    )
+    changed.headers["ETag"] = '"5"'
+    wallet.core = Mock(
+        side_effect=[
+            released,
+            reply(422, error_code="INSUFFICIENT_FUNDS_AFTER_REVIEW"),
+            retry,
+            retry,
+            changed,
+        ]
+    )
+    rejected = wallet.perform("confirm", dict(id=transfer, version='"2"'))
+    assert rejected["transfer"] == retry.json()
+    assert rejected["version"] == '"3"'
+    assert wallet.pending is None
+    assert wallet.perform("open", {}) == rejected
+    assert wallet.perform("refresh", {})["transfer"] == changed.json()
+    assert [c.args[0] for c in wallet.core.call_args_list] == [
+        "/transfers/" + transfer + suffix for suffix in ("", "/confirm", "", "", "")
+    ]
+
+
+def test_missing_confirm_reply_does_not_imply_insufficient_funds_or_repeat_payment():
+    wallet = Wallet("https://127.0.0.1:9000/api/v1", "test")
+    wallet.active = dict(id=str(uuid4()), wasHeld=True)
+    decision = str(uuid4())
+    wallet.pending = ("confirm", (str(uuid4()), '"1"', dict(decision_id=decision)))
+    wallet.core = Mock(
+        return_value=reply(200, state="RETRY_REQUIRED", decision_id=decision)
+    )
+    retry = wallet.perform("open", {})
+    assert retry["transfer"]["state"] == "RETRY_REQUIRED"
+    assert "user_notice" not in retry["transfer"] and wallet.pending is None
+    wallet.core.assert_called_once_with("/transfers/" + wallet.active["id"])

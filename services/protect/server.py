@@ -757,7 +757,14 @@ class Wallet:
                 code = response.json()["error_code"]
                 if response.status_code < 500 and code != "OPERATION_IN_PROGRESS":
                     self.pending = None
-                return {"error": code}
+                if (
+                    action == "confirm"
+                    and response.status_code == 422
+                    and code == "INSUFFICIENT_FUNDS_AFTER_REVIEW"
+                ):
+                    self.completion = None
+                else:
+                    return {"error": code}
             if action in ("warning-acknowledgements", "step-up"):
                 result = response.json()
                 self.completion = (result["decision_id"], result["completion_id"])

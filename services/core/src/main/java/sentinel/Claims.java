@@ -11,6 +11,9 @@ final class Claims {
     record Key(String scope, String digest, String request, UUID target, long fence) {}
     record Result(UUID transfer, int status, long version, ObjectNode body, String error, String context, boolean replayed) {
         static Result error(UUID transfer, String code) {
+            return error(transfer,code,0);
+        }
+        static Result error(UUID transfer, String code, long version) {
             int status = switch (code) {
                 case "RESOURCE_EXPIRED", "IDEMPOTENCY_REPLAY_EXPIRED" -> 410;
                 case "VERSION_CONFLICT" -> 412;
@@ -18,7 +21,7 @@ final class Claims {
                      "INSUFFICIENT_FUNDS_AFTER_REVIEW","CONTROL_INCOMPLETE" -> 422;
                 default -> 409;
             };
-            return new Result(transfer, status, 0, null, code, null, false);
+            return new Result(transfer, status, version, null, code, null, false);
         }
     }
 
