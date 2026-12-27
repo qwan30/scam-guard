@@ -34,18 +34,24 @@ def test_reject_invalid_schedule(worker, args):
     worker.assert_not_called()
 
 
-def test_shutdown_finishes_active_batch(worker, monkeypatch):
+@pytest.mark.parametrize("expire", [False, True])
+def test_shutdown_finishes_active_batch(worker, monkeypatch, expire):
     handlers = {}
     monkeypatch.setattr(signal, "signal", handlers.__setitem__)
     sys.argv.extend(["--interval", "1"])
+    monkeypatch.setenv("REQUEST_DSN", "requests")
+    if expire:
+        sys.argv.append("--expire-requests")
 
-    def finish(*_):
+    def finish(*_, expire_requests):
         handlers[signal.SIGTERM](signal.SIGTERM, None)
         return 1
 
     worker.side_effect = finish
     notifications.main()
-    worker.assert_called_once_with("private", UUID(int=1), 100)
+    worker.assert_called_once_with(
+        "requests" if expire else "private", UUID(int=1), 100, expire_requests=expire
+    )
 
 
 def test_database_error_does_not_leak_dsn_or_report_success(worker, capsys):
@@ -65,14 +71,17 @@ def test_idle_shutdown_does_not_wait_full_interval(worker):
     previous = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
     sys.argv.extend(["--interval", "3", "--cycles", "2"])
     timer = Timer(0.15, _thread.interrupt_main)
-    worker.side_effect = lambda *_: timer.start()
+    worker.side_effect = lambda *_, expire_requests: timer.start()
     try:
         started = time.monotonic()
         notifications.main()
         assert time.monotonic() - started < 1.5
-        worker.assert_called_once()
+        worker.assert_called_once_with(
+            "private", UUID(int=1), 100, expire_requests=False
+        )
     finally:
-        timer.cancel()
-        timer.join()
+        if timer.ident is not None:
+            timer.cancel()
+            timer.join()
         for sig, handler in previous.items():
             signal.signal(sig, handler)
