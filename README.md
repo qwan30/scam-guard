@@ -45,3 +45,11 @@ For a separate sandbox host, apply [Flyway migrations](services/core/src/main/re
 Use the repository Python 3.12 environment with the dependencies from `pipeline/batch/requirements.txt` and `pipeline/risk/requirements.txt`. From the repository root run `make train-baseline` or `mingw32-make train-baseline` on Windows. The command runs offline. Its JSON result identifies the folder under `build/risk-baseline` and the SHA-256 of the candidate manifest. The development data is synthetic. Keep it local.
 
 The command regenerates development rows with seed 42 and fits B0, B1 and B2 with seed 137. It checks a fixed development manifest after normalizing line endings, then verifies all seven files before publication. Matching output is reusable. A conflicting folder stops publication and stays untouched. See the [development evidence](wp/WP05/baseline-cli.txt) for the parity and shadow commands. The target leaves payment policy unchanged.
+
+## Protect browser checks
+
+Use the Python environment above with Chrome installed and the additional packages in [requirements-test.txt](services/protect/requirements-test.txt) and [evidence requirements](pipeline/evidence/requirements.txt). Build the [local decoder and fixtures](pipeline/evidence/isolated/README.md) first. Check the decoder ID against its recorded inventory. A mismatch blocks the demo checks.
+
+Run `make test-e2e` from a clean repository root. On Windows use `mingw32-make test-e2e PYTHON=.venv/Scripts/python.exe`. Run one invocation at a time and leave the checkout and Maven targets unchanged. The command builds Core once and uses separate temporary PostgreSQL databases, local wallets and headless Chrome. It checks 37 results across 11 Protect suites. The result at `build/test-e2e.json` records the commit, dirty flag, file and JAR hashes, packaged migration count, image IDs and per-suite failures. Accept only a fresh file with an exit code of zero and a clean candidate.
+
+For diagnosis rerun the named script with Python, e.g. `python -X utf8 tests/wallet/run_protect_checks.py`. Keep raw output and server logs private. See the [scope and review](wp/WP10/progress.md#protect-browser-command) before citing results.

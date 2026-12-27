@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "suites": {
+    "protect": {
+      "expected": 9,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "protect_funds": {
+      "expected": 3,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "protect_payee": {
+      "expected": 2,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "protect_restart": {
+      "expected": 1,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "protect_incident": {
+      "expected": 2,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "protect_appeal": {
+      "expected": 3,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "protect_report": {
+      "expected": 2,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "protect_request": {
+      "expected": 3,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "protect_checks": {
+      "expected": 5,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "report_attachment": {
+      "expected": 1,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    },
+    "demo_checks": {
+      "expected": 6,
+      "exit": 0,
+      "missing": [],
+      "status": "PASS"
+    }
+  },
+  "commit": "c96e0c2b623d5d79306d7df3f445e4686b213e1f",
+  "dirty": false,
+  "source_sha256": "3f60518e0a2e198ca58e888cd0c641aafc6576608aa5ca27329b68c5958a1716",
+  "jar_sha256": "16d86b9d7dbcc6e52aa107ffc46ed0ae3b59d0f679ddf29282dad062c104e4ec",
+  "migrations": 54,
+  "images": {
+    "scamguard-decoder:v1": "sha256:45ae3d21eff44bc2ec3ad128f09e72de8ead0293193774ba54992c4794e55531",
+    "scamguard-decoder:fixtures": "sha256:501d151c83201627c77298d65ac67117870d22cce8aca5fb5d1648f758ff399d"
+  }
+}
