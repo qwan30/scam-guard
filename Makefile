@@ -37,3 +37,7 @@ reconcile:
 .PHONY: train-baseline
 train-baseline:
 	@$(PYTHON) -X utf8 -m pipeline.risk.baseline
+
+.PHONY: benchmark-data
+benchmark-data:
+	@$(PYTHON) -X utf8 -m research.benchmark_data
