@@ -82,7 +82,7 @@ class CaseController {
             page.put("has_more", rows.size()>limit);
             page.put("next_cursor", rows.size()>limit ? cursors.encode(scope,rows.get(limit-1).position()) : null);
             tx.checkTime();
-            return new Reply(200,page,1,null,false);
+            return WalletReads.representation(page);
         }));
     }
 

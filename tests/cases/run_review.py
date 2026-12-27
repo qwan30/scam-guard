@@ -71,12 +71,14 @@ def shared_case(w, author, token, peer):
         assert check(attempt, 409)["error_code"] == "STATE_CONFLICT"
 
     guard_handover()
-    pending = check(w.call("/review-requests?limit=1", token=peer), 200)
+    first_page = w.call("/review-requests?limit=1", token=peer)
+    pending = check(first_page, 200)
     assert pending["has_more"]
-    following = check(
-        w.call("/review-requests?limit=1&cursor=" + pending["next_cursor"], token=peer),
-        200,
+    next_page = w.call(
+        "/review-requests?limit=1&cursor=" + pending["next_cursor"], token=peer
     )
+    following = check(next_page, 200)
+    assert first_page.headers["ETag"] != next_page.headers["ETag"]
     both = pending["items"] + following["items"]
     assert {item["intent_id"] for item in both} == {first, second}
     for item in sorted(both, key=lambda item: item["intent_id"] != first):
