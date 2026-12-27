@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,6 +27,31 @@ class DeletionController {
         this.claims = claims;
         this.db = db;
         this.json = json;
+    }
+
+    @GetMapping("/internal/protect/deletions")
+    ResponseEntity<ObjectNode> history(@AuthenticationPrincipal Actor actor, HttpServletRequest request)
+            throws IOException {
+        validate(request,Set.of("cursor"));
+        String cursor = request.getParameter("cursor");
+        if (cursor != null && !cursor.matches("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")) {
+            throw new Fault("MALFORMED_REQUEST");
+        }
+        UUID after = cursor == null ? null : UUID.fromString(cursor);
+        return response(request,tx.read(actor,() -> {
+            String raw = db.queryForObject("select wallet_receipt_page(?)",String.class,after);
+            tx.checkTime();
+            if (raw == null) throw new Fault("RESOURCE_NOT_FOUND");
+            return WalletReads.representation(parse(raw));
+        }));
+    }
+
+    private ObjectNode parse(String raw) {
+        try {
+            return (ObjectNode)json.readTree(raw);
+        } catch (IOException invalid) {
+            throw new IllegalStateException(invalid);
+        }
     }
 
     @GetMapping("/api/v1/deletion-requests/{id}")
@@ -69,12 +95,8 @@ class DeletionController {
             if ("VERSION_CONFLICT".equals(code) || "STATE_CONFLICT".equals(code))
                 return Claims.Result.error(null,code);
             if (!"OK".equals(code)) throw new Fault(code);
-            try {
-                var body = (ObjectNode)json.readTree(row.getString("representation"));
-                return new Claims.Result(null,cmd==null ? 200 : 202,body.required("version").asLong(),body,null,null,false);
-            } catch (IOException invalid) {
-                throw new IllegalStateException(invalid);
-            }
+            var body = parse(row.getString("representation"));
+            return new Claims.Result(null,cmd==null ? 200 : 202,body.required("version").asLong(),body,null,null,false);
         },args);
     }
 }

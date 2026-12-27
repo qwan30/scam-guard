@@ -125,7 +125,7 @@ final class WalletReads {
                 .put("posted_at", row.getTimestamp("posted_at").toInstant().toString());
     }
 
-    private static Reply representation(ObjectNode body) {
+    static Reply representation(ObjectNode body) {
         long tag = 1 + Long.parseLong(WalletHash.digest(body.toString()), 0, 13, 16);
         return new Reply(200, body, tag, null, false);
     }

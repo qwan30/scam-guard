@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 import ssl
 import time
 
+import requests
+
 from run_upload import (
     DIGEST,
     PNG,
@@ -126,6 +128,7 @@ def run(w):
     unused = initiate()
     stored = initiate()
     assert put(w, stored["upload_url"]).status_code == 204
+    extra = initiate()
     withdraw = w.call(f"/consents/{consent}/withdraw", key=uid(), tag='"1"')
     assert expect(withdraw, 200)["status"] == "WITHDRAWN"
     rejected(put(w, unused["upload_url"]))
@@ -143,6 +146,47 @@ def run(w):
         check_receipt(w, expect(w.call(route), 200), outsiders)
     assert receipt_id(cap) == receipt["id"]
     check_receipt(w, receipt, outsiders)
+
+    def page(query="", token=None):
+        return requests.get(
+            w.url.removesuffix("/api/v1") + "/internal/protect/deletions" + query,
+            headers={
+                "Authorization": "Bearer " + (token or w.token()),
+                "X-Request-ID": uid(),
+            },
+            timeout=15,
+            verify=w.verify,
+        )
+
+    first = page()
+    assert first.status_code == 200, first.status_code
+    assert first.headers["Cache-Control"] == "no-store"
+    rows = first.json()["items"]
+    assert len(rows) == 5
+    cursor = first.json()["next_cursor"]
+    assert cursor == rows[-1]["id"]
+    second = page("?cursor=" + cursor).json()
+    assert len(second["items"]) == 1 and second["next_cursor"] is None
+    rows += second["items"]
+    assert {r["id"] for r in rows} == {
+        receipt_id(i) for i in (cap, pending, race, unused, stored, extra)
+    }
+    for row in rows:
+        assert row == expect(w.call("/deletion-requests/" + row["id"]), 200)
+    for token in outsiders:
+        assert page(token=token).json() == {"items": [], "next_cursor": None}
+        assert page("?cursor=" + cursor, token).status_code == 404
+    for query in (
+        "?cursor=no",
+        "?cursor=" + cursor + "&cursor=" + cursor,
+        "?owner=" + U,
+    ):
+        bad = page(query)
+        assert bad.status_code == 400, (query, bad.status_code)
+    assert page("?cursor=" + uid()).status_code == 404
+    print(
+        "PASS owner-only deletion history, keyset pagination, cursor isolation and exact public receipt parity"
+    )
     print("PASS logical deletion, replay, owner receipts and withdrawal fencing")
 
 

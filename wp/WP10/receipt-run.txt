@@ -1,0 +1,45 @@
+WP10 FR-09 K6 owner receipts on b00f18c SHA256
+services/core/target/wallet-1.0.0.jar ad4bd1cfad2316becd908514a825b8402d01dc74c5684a94951faf582c3ea4da
+docs/contract-index.json a66580fa7f9efe43ad3dc911f3f062829fff19bc4b39b2258ec290fa24e0501f
+services/core/src/main/java/sentinel/DeletionController.java 6e43f8eaa23967fc99402aa8acfa78dcac868f3b7b0432b18c50c7995c6b47c7
+services/core/src/main/java/sentinel/WalletReads.java b9255575097d441d7891c7e836a395b48fea8ab446d7719104f5aee201e9ab4b
+services/core/src/main/resources/db/migration/V51__receipt_history.sql ac2f155b58d7f22d077044187ad7568e5aba3d604ae45cb2881749e79b7f7502
+services/protect/app.js 0f0443d95ed0a0de906dfa9de031985442dbf14a297d8355d61bdecbae473643
+services/protect/checks.js 6264894f752727e84584652e981542e9127a51bdd89a0a66dca3e801ef3e9d62
+services/protect/index.html d6160cbddcd2ad589473f57b4c8a2df48f97379f1800c2015b08a24491ab41d1
+services/protect/server.py 94e13cfa38cdc039bc6819309318e348a6499e073ca9eadfb530566d2e9f9bbb
+services/protect/style.css 9a052cfde86027db77fde4039d3e64e229e1d350f4be1cd907d3a82528346072
+services/protect/test_recovery.py e57dfc631ac4e0369ef697fb7148d2f42d25d195dedd84579bf3b3138f3627c9
+tests/evidence/run_delete.py c0c1648485b48f929dc20cc49e9612fd8d3cf495d3d3baafc8b4507419cc2793
+tests/wallet/run_demo_checks.py ebd8f5c4da041eeb34199cffe34e51d7c60214c69ad3462a0e44084a9871e18e
+
+All 51 packaged SQL migrations match source bytes.
+Docker PostgreSQL 16.13, TLS Core and Chrome. Staged file hashes use Git line endings.
+
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+python -m pytest -q services/protect
+53 passed in 4.57s
+
+python tests/evidence/run_delete.py
+Flyway validated postgres V51
+PASS owner-only deletion history, keyset pagination, cursor isolation and exact public receipt parity
+PASS logical deletion, replay, owner receipts and withdrawal fencing
+
+python tests/wallet/run_demo_checks.py
+Flyway validated postgres V51
+PASS demo automatic mixed check with isolated OCR and scoped check worker
+PASS Chrome owner history after reload, backup warning, no evidence identifier and lost response recovery
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS demo withdrawal, online image and OCR erasure, owner receipt BACKUP_PENDING and unchanged payments
+PASS stopped demo rejects new HTTP requests after worker failure and suppresses exception details
+
+python tests/db/run.py
+Flyway validated clean V51
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+Flyway validated upgrade V1
+Flyway validated upgrade V51
+psql:<stdin>:103: NOTICE:  PostgreSQL passed 55 decisions and 12 replays
+PASS PostgreSQL clean, upgrade and restore

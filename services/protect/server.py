@@ -571,6 +571,22 @@ class Wallet:
         return result
 
     def perform(self, action, data):
+        if action == "deletions":
+            cursor = data.get("cursor", "")
+            if not isinstance(cursor, str) or (
+                cursor
+                and not re.fullmatch(
+                    r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", cursor
+                )
+            ):
+                return {"error": "MALFORMED_REQUEST"}
+            response = self.core(
+                "/internal/protect/deletions" + ("?cursor=" + cursor if cursor else "")
+            )
+            if response.status_code == 404:
+                return {"error": "RESOURCE_NOT_FOUND"}
+            response.raise_for_status()
+            return response.json()
         if action in (
             "check-status",
             "check-submit",
@@ -849,6 +865,10 @@ class Handler(BaseHTTPRequestHandler):
                         {k: v for k, v in item.items() if k != "reason"}
                         for item in self.server.wallet.appeals.values()
                     ]
+                if data["action"] == "deletions" and "error" in result:
+                    return self.reply(
+                        404 if result["error"] == "RESOURCE_NOT_FOUND" else 400, result
+                    )
                 return self.reply(200, result)
         except (
             requests.RequestException,

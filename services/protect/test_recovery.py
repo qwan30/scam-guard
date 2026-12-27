@@ -105,3 +105,42 @@ def test_missing_checkpoint_is_not_a_new_session(tmp_path):
     db.close()
     with pytest.raises(ValueError, match="Missing recovery"):
         gateway(URL, "test", state_path=path, state_key=key)
+
+
+def test_deletion_history_rejects_invalid_paging_before_core():
+    import requests
+    from threading import Thread
+
+    with gateway(URL, "test") as app, requests.Session() as client:
+        client.trust_env = False
+        app.wallet.core = Mock()
+        task = Thread(target=app.serve_forever)
+        task.start()
+        try:
+            client.headers["Origin"] = app.origin
+            assert (
+                client.post(
+                    app.origin + "/start", json=dict(code=app.start), timeout=3
+                ).status_code
+                == 200
+            )
+            for cursor in ("no", str(uuid4()).upper() + "X", "a&owner=1", 1, None):
+                response = client.post(
+                    app.origin + "/wallet",
+                    json=dict(action="deletions", cursor=cursor),
+                    timeout=3,
+                )
+                assert response.status_code == 400
+                assert response.json() == {"error": "MALFORMED_REQUEST"}
+            app.wallet.core.assert_not_called()
+            app.wallet.core.return_value.status_code = 404
+            response = client.post(
+                app.origin + "/wallet",
+                json=dict(action="deletions", cursor=str(uuid4())),
+                timeout=3,
+            )
+            assert response.status_code == 404
+            assert response.json() == {"error": "RESOURCE_NOT_FOUND"}
+        finally:
+            app.shutdown()
+            task.join()

@@ -35,8 +35,8 @@ summary{cursor:pointer;font-weight:650}
 #timeline{padding-left:1.3rem}
 #timeline li{margin:.75rem 0}
 
-#appeal-receipts{padding:0;list-style:none;overflow-wrap:anywhere}
-#appeal-receipts li{margin:.8rem 0;padding-top:.8rem;border-top:1px solid #ccded9}
+#deletion-list,#appeal-receipts{padding:0;list-style:none;overflow-wrap:anywhere}
+#deletion-list li,#appeal-receipts li{margin:.8rem 0;padding-top:.8rem;border-top:1px solid #ccded9}
 
 #supplement{width:min(31rem,92%);max-width:100%;padding:clamp(1rem,5vw,2rem);border:0;border-radius:1.4rem;color:inherit;overscroll-behavior:contain}
 #supplement::backdrop{background:#102c30a8}

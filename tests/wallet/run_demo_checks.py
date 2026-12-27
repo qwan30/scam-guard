@@ -56,6 +56,12 @@ def exercise(w, terminate):
     ):
         page = browser.new_page()
         page.goto(server.origin + "/#" + server.start)
+        expect(page.locator("#title")).to_have_text("Tạo giao dịch", timeout=15000)
+        page.locator("#deletion-panel summary").click()
+        expect(page.locator("#deletion-status")).to_contain_text(
+            "Chưa có yêu cầu xóa ảnh"
+        )
+        page.locator("#deletion-panel summary").click()
         page.locator("#check-panel summary").click()
         page.locator("#check-text").fill("Gửi mã OTP để chuyển khoản")
         page.locator("#check-image").set_input_files(
@@ -100,6 +106,25 @@ def exercise(w, terminate):
         assert (
             w.sql(f"select count(*) from evidence_results where evidence_id='{eid}'")
             == "0"
+        )
+        page.reload()
+        expect(page.locator("#title")).to_have_text("Tạo giao dịch", timeout=15000)
+        page.locator("#deletion-panel summary").click()
+        history = page.locator("#deletion-list li")
+        expect(history).to_have_count(1)
+        expect(history).to_contain_text(rid)
+        expect(history).to_contain_text("Đã xóa trực tuyến")
+        expect(history).to_contain_text("Bản sao lưu vẫn đang chờ xóa")
+        expect(history).to_contain_text("Thời điểm sớm nhất")
+        expect(history).not_to_contain_text(eid)
+        page.route("**/wallet", lambda route: route.abort(), times=1)
+        page.locator("#deletion-latest").click()
+        expect(page.locator("#deletion-status")).to_contain_text("Chưa tải được")
+        expect(history).to_have_count(0)
+        page.locator("#deletion-latest").click()
+        expect(history).to_contain_text(rid)
+        print(
+            "PASS Chrome owner history after reload, backup warning, no evidence identifier and lost response recovery"
         )
         assert payments(w) == before
         check_journal(w)

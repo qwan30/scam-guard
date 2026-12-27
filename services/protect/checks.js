@@ -169,3 +169,60 @@
   panel.ontoggle=visibility;
   document.addEventListener("visibilitychange",visibility);
 })();
+
+(() => {
+  const panel=el("deletion-panel");
+  const latest=el("deletion-latest");
+  const older=el("deletion-older");
+  const status=el("deletion-status");
+  const list=el("deletion-list");
+  const states=new Map([
+    ["RECEIVED","Đã nhận yêu cầu xóa."],
+    ["ACCESS_REVOKED","Đã thu hồi quyền truy cập. Đang chờ xóa."],
+    ["ENUMERATING","Đang xác định các bản cần xóa."],
+    ["PURGING","Đang xóa dữ liệu."],
+    ["VERIFYING","Đang xác minh kết quả xóa."],
+    ["PARTIAL","Chưa xóa hết. Hệ thống sẽ thử lại."],
+    ["BLOCKED","Cần xem xét thêm. Hãy liên hệ hỗ trợ qua kênh chính thức."],
+    ["COMPLETED_ONLINE","Đã xóa trực tuyến. Bản sao lưu vẫn đang chờ xóa."],
+    ["COMPLETED","Đã hoàn tất yêu cầu xóa."]
+  ]);
+  let revision=0;
+  async function show(cursor=""){
+    const request=++revision;
+    list.replaceChildren();
+    status.textContent="";
+    older.hidden=true;
+    if(!panel.open || document.hidden) return;
+    latest.disabled=true;
+    status.textContent="Đang tải biên nhận…";
+    try{
+      const page=await post("/wallet",{action:"deletions",cursor});
+      if(request!==revision) return;
+      const rows=page.items.map(item=>{
+        const row=document.createElement("li");
+        row.textContent=states.get(item.status) || "Chưa rõ kết quả xóa.";
+        const detail=document.createElement("small");
+        detail.textContent="Mã biên nhận "+item.id+" · Cập nhật "+time(item.updated_at);
+        row.append(detail);
+        if(item.status==="COMPLETED_ONLINE"){
+          const backup=document.createElement("p");
+          backup.textContent="Thời điểm sớm nhất có thể hoàn tất là "+time(item.eligible_completion_at)+". Hãy kiểm tra lại sau thời điểm này.";
+          row.append(backup);
+        }
+        return row;
+      });
+      list.append(...rows);
+      status.textContent=rows.length ? "Có "+rows.length+" biên nhận trên trang này." : "Chưa có yêu cầu xóa ảnh.";
+      older.hidden=!page.next_cursor;
+      older.onclick=()=>show(page.next_cursor);
+      if(cursor) status.focus();
+    }catch{
+      if(request===revision) status.textContent="Chưa tải được biên nhận. Hãy cập nhật lại.";
+    }finally{
+      if(request===revision) latest.disabled=false;
+    }
+  }
+  panel.ontoggle=latest.onclick=()=>show();
+  document.addEventListener("visibilitychange",()=>show());
+})();
