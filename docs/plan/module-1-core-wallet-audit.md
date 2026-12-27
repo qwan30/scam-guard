@@ -8,6 +8,10 @@
 
 **Suy luận (inferred).** Trước đây bộ kiểm thử có thể báo đạt dù thiếu số dư lưu sẵn của một người dùng. Thay đổi chỉ tăng khả năng phát hiện lỗi khi kiểm thử. Không sửa dữ liệu ví hay logic chuyển tiền, cũng chưa có bằng chứng người dùng bị trừ tiền sai vì lỗi này.
 
+## Dữ liệu thử duyệt HOLD
+
+**Đã đo (measured).** Lần chạy đầu sau khi sửa phép đối chiếu ghi `PASS missing snapshot rejected`, sau đó dừng ở `ERROR:  REEVALUATION_REQUIRED` trong `check_tag_grant()`. [Dữ liệu thử](../../tests/wallet/review.sql) thiếu mã quyết định khi đề xuất duyệt. Sau khi lấy `current_decision_id` của đúng tenant và intent như V14, V49 vẫn kiểm tra quyền và kết quả là `PASS amount and ownership, expiry, authority change, scoped review release and revocation`. Đây là kiểm thử bằng dữ liệu SQL, chưa kiểm tra giao diện nhân viên duyệt.
+
 ## Tiêu chí và tác động
 
 | Tiêu chí | Kết quả quan sát | Ý nghĩa cho người dùng |
@@ -21,6 +25,8 @@
 **Chưa đủ bằng chứng.** NFR-16 chưa đo p95 tạo/đánh giá ≤400 ms và ghi sổ ≤300 ms. NFR-20 có 50 migration được Flyway xác thực, chưa đo bao phủ nhánh ≥80% hoặc rollback độc lập. FR-45 và NFR-19 cần kiểm tra đối soát nhà cung cấp và xử lý sai lệch ở WP12. Kiểm tra outbox không chứng minh broker giao đúng một lần. Báo cáo này không đóng Gate B.
 
 ## Chạy lại
+
+Lượt cuối trả mã 0 và in 12 dòng PASS, gồm hai lần kiểm tra sổ cái trước và sau sự cố. Hai mốc cuối về khôi phục là `PASS JVM crash before commit, lost reply after commit, restart and one posting` và `PASS restart, pagination, receipt replay`.
 
 Dùng Docker, Java, Maven và môi trường Python của dự án từ thư mục gốc. Các lệnh tương ứng phần build và chạy ví của [Makefile](../../Makefile).
 
