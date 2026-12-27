@@ -83,3 +83,9 @@ def test_calibration_cannot_reverse_rank():
     assert model["validation_ap"] == pytest.approx(sample(2)[1].mean())
     assert model["selection_ap"] > model["validation_ap"]
     np.testing.assert_allclose(predict(model, x), (1 - y).mean())
+
+
+def test_boolean_is_not_a_model_version():
+    model = fit("B0", sample(1), sample(2), sample(3), 42)
+    with pytest.raises(ValueError, match="schema"):
+        predict(model | {"schema": True}, sample(4)[0])

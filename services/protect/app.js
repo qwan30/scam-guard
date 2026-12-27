@@ -96,7 +96,8 @@ function render(data){
     const actions=new Set(tx.allowed_actions || []);
     el("notice").textContent=tx.state==="RETRY_REQUIRED"?"Chưa thể kiểm tra giao dịch. Tiền chưa chuyển.":tx.user_notice?.title || "";
     if(tx.user_notice?.recommended_next_steps?.includes("VERIFY_INDEPENDENTLY")){
-      el("notice").textContent+=" Hãy gọi cho người nhận qua số bạn đã biết để xác minh số tiền và tài khoản.";
+      const title=el("notice").textContent.trim().replace(/([^.!?…])$/u,"$1.");
+      el("notice").textContent=(title+" Hãy gọi cho người nhận qua số bạn đã biết để xác minh số tiền và tài khoản.").trim();
     }
     if(actions.has("CONFIRM")){
       if(tx.state==="ALLOW_READY"){

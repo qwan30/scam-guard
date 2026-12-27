@@ -1,5 +1,7 @@
 # Sentinel AI · Kế hoạch triển khai toàn bộ sandbox
 
+**Rà soát trên PostgreSQL V50** · [Kết luận theo 5 mô-đun và 13 vấn đề người dùng](09-sandbox-audit.md) · [49 FR, 22 NFR, 10 hành trình và 13 tiêu chí UI](10-acceptance-matrix.md) · [Kết quả kiểm thử](../../wp/verification/results.txt)
+
 **Cập nhật 16/12/2026** · Dự án ScamGuard AI · Sản phẩm Sentinel AI · [SPEC hiện hành](../../SPEC.md#review-1)
 
 **WP01 đã qua Gate A trên bản 9da883df.** [WP02](../../wp/WP02/exit.md) đã có dịch vụ Core, sổ cái và kiểm thử giao dịch. [Bản rà soát trước WP02](06-pre-wp02.md) giữ nguyên quyết định về sản phẩm, dữ liệu và chi phí. Tiếp tục WP03, thiết kế đo WP13 và kiểm tra tích hợp WP14. Các cổng B–E chưa đạt.

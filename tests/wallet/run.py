@@ -370,6 +370,24 @@ def boundaries(w):
     )
 
 
+def missing_snapshot(w):
+    checks = Path(__file__).with_name("invariants.sql").read_text()
+    w.sql(checks)
+    try:
+        w.sql(f"""
+            BEGIN;
+            DELETE FROM account_balance_snapshots
+            WHERE tenant_id='{T}' AND account_id='{PAYER}';
+            {checks}
+            ROLLBACK;
+        """)
+    except AssertionError as error:
+        assert "balance snapshot mismatch" in str(error), error
+    else:
+        raise AssertionError("missing snapshot accepted")
+    print("PASS missing snapshot rejected")
+
+
 def check_journal(w):
     w.sql(Path(__file__).with_name("invariants.sql").read_text())
     events = w.sql("select row_to_json(o) from outbox o")
@@ -554,6 +572,7 @@ def expired_replay(w):
 
 
 def run(w):
+    missing_snapshot(w)
     check(w.call("/me"), 200)
     check(w.call("/wallet/accounts"), 200)
     first, key, receipt = races(w)

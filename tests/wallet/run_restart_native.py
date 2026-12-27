@@ -18,11 +18,16 @@ from sandbox import CORE, HERE, Sandbox, migrate, configure_tls
 
 class NativeWallet(Sandbox):
     def sql(self, statement):
+        def field(value):
+            if isinstance(value, bool):
+                return "t" if value else "f"
+            return "" if value is None else str(value)
+
         with self.pg.cursor() as cursor:
             cursor.execute(statement)
             if not cursor.description:
                 return ""
-            return "\n".join("|".join(str(value) for value in row) for row in cursor)
+            return "\n".join("|".join(map(field, row)) for row in cursor)
 
 
 def run(folder, exercise=None):
@@ -94,6 +99,9 @@ def run(folder, exercise=None):
                 WALLET_HMAC_KEY=base64.b64encode(secrets.token_bytes(32)).decode(),
             )
             wallet = NativeWallet(pg, env)
+            assert (
+                wallet.sql("SELECT true, false, NULL, 1, 0, 'True'") == "t|f||1|0|True"
+            )
             if exercise:
                 wallet.verify = configure_tls(env, folder)
             try:
