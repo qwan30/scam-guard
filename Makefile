@@ -1,12 +1,18 @@
 PYTHON ?= python
-.PHONY: gate-a test regenerate wp02 review-integration
+E2E_MAKE := $(MAKE)
+.PHONY: gate-a test regenerate wp02 review-integration wallet-build test-e2e
 
 gate-a test:
 	$(PYTHON) gate_a.py
 
-wp02:
+wallet-build:
 	mvn -B -ntp -f tests/db/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies
 	mvn -B -ntp -f services/core/pom.xml clean package
+
+test-e2e:
+	@$(PYTHON) -X utf8 -u tests/wallet/browser_suite.py "$(E2E_MAKE)"
+
+wp02: wallet-build
 	$(PYTHON) -X utf8 tests/wallet/run.py
 	osv-scanner scan source -L services/core/pom.xml
 
