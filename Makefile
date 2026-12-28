@@ -1,5 +1,5 @@
 PYTHON ?= $(if $(wildcard .venv/Scripts/python.exe),.venv/Scripts/python.exe,$(if $(wildcard .venv/bin/python),.venv/bin/python,python))
-.PHONY: gate-a test regenerate wp02 wp09 review-integration
+.PHONY: gate-a test regenerate wp02 wp09 benchmark-agents review-integration
 
 gate-a test:
 	$(PYTHON) gate_a.py
@@ -12,6 +12,9 @@ wp02:
 
 wp09:
 	$(PYTHON) -m pytest -q pipeline/agents
+
+benchmark-agents:
+	$(PYTHON) -m pipeline.agents.benchmark
 
 review-integration: wp02
 	$(PYTHON) -X utf8 tests/api/run.py
