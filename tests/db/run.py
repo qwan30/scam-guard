@@ -125,6 +125,7 @@ def exercise(container, port, password):
         sql(db, HERE / "checks.sql")
         check_events(container, db)
         sql(db, HERE / "fences.sql")
+        sql(db, HERE / "investigation.sql")
         sql(db, HERE / "associations.sql")
         sql(db, HERE / "wallet.sql")
         vectors = HERE.parent / "decision/vectors.sql"
