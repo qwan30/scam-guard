@@ -1016,6 +1016,14 @@
       "test": "RC-T01/04/05/06/09",
       "version": "V54"
     },
+    "services/core/src/main/resources/db/migration/V55__investigation_runtime.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "a303f91b057f9a651dba23dc98c318316f1443968a3846dd3bbdec396402149f",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V55"
+    },
     "services/core/src/main/resources/db/migration/V5__operations_and_privacy.sql": {
       "gate": "A",
       "owner": "WP02/03/04/08/12",
