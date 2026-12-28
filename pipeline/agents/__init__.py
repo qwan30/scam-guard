@@ -7,6 +7,7 @@ from .runtime import (
     SourceRef,
     TypedReadGateway,
 )
+from .store import DurableRun, InvestigationStoreError, PostgresInvestigationStore
 
 __all__ = [
     "AgentRun",
@@ -16,4 +17,7 @@ __all__ = [
     "InvestigationRuntime",
     "SourceRef",
     "TypedReadGateway",
+    "DurableRun",
+    "InvestigationStoreError",
+    "PostgresInvestigationStore",
 ]

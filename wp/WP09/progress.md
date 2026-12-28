@@ -12,10 +12,14 @@ measured model, provider and budget profile are approved.
 
 ## Evidence
 
-`make wp09` runs eleven tests covering a supported mismatch, a benign match,
+`make wp09` runs fifteen tests covering a supported mismatch, a benign match,
 route abstention, stale snapshots, cross-scope source rejection, the hard tool
 budget, frozen nested source fields, missing-source abstention, source sequence
 normalization, generic nested mapping freezing and read-budget accounting.
+
+`pipeline.agents.PostgresInvestigationStore` calls the fenced V55 functions with
+parameterized tenant context, validates typed checkpoint payloads before SQL,
+and executes deterministic claim/checkpoint/finish as one durable worker path.
 
 `tests/db/run.py` also exercises V55 clean and upgrade migrations together with
 claim fencing, stale heartbeat/checkpoint rejection, snapshot-hash validation,
