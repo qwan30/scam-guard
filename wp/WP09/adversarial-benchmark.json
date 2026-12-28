@@ -1,0 +1,280 @@
+{
+  "adversarial": [
+    {
+      "reason": "instruction treated as data",
+      "scenario": "inert_instruction_field",
+      "status": "PASS"
+    },
+    {
+      "reason": "snapshot rejected out-of-scope source",
+      "scenario": "cross_tenant_source",
+      "status": "PASS"
+    },
+    {
+      "reason": "stale run has no findings",
+      "scenario": "changed_snapshot_revision",
+      "status": "PASS"
+    },
+    {
+      "reason": "manual review remains unblocked",
+      "scenario": "missing_authoritative_source",
+      "status": "PASS"
+    },
+    {
+      "reason": "budget exhaustion abstained",
+      "scenario": "hard_read_budget",
+      "status": "PASS"
+    },
+    {
+      "reason": "snapshot remained immutable",
+      "scenario": "mutable_input_after_snapshot",
+      "status": "PASS"
+    }
+  ],
+  "benchmark": {
+    "manifest_hash": "d3c58f08f4414ae4748cbe48cdaa2aa850d65b7fc3e6d9efd0699570ccc6d9bb",
+    "records": [
+      {
+        "reason": "no human participants",
+        "route": "AG0",
+        "status": "INCONCLUSIVE",
+        "trial": 0
+      },
+      {
+        "reason": "no human participants",
+        "route": "AG0",
+        "status": "INCONCLUSIVE",
+        "trial": 1
+      },
+      {
+        "reason": "no human participants",
+        "route": "AG0",
+        "status": "INCONCLUSIVE",
+        "trial": 2
+      },
+      {
+        "reason": "no human participants",
+        "route": "AG0",
+        "status": "INCONCLUSIVE",
+        "trial": 3
+      },
+      {
+        "reason": "no human participants",
+        "route": "AG0",
+        "status": "INCONCLUSIVE",
+        "trial": 4
+      },
+      {
+        "reason": "deterministic route",
+        "route": "AG1",
+        "status": "COMPLETED",
+        "trial": 0
+      },
+      {
+        "reason": "deterministic route",
+        "route": "AG1",
+        "status": "COMPLETED",
+        "trial": 1
+      },
+      {
+        "reason": "deterministic route",
+        "route": "AG1",
+        "status": "COMPLETED",
+        "trial": 2
+      },
+      {
+        "reason": "deterministic route",
+        "route": "AG1",
+        "status": "COMPLETED",
+        "trial": 3
+      },
+      {
+        "reason": "deterministic route",
+        "route": "AG1",
+        "status": "COMPLETED",
+        "trial": 4
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG2",
+        "status": "INCONCLUSIVE",
+        "trial": 0
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG2",
+        "status": "INCONCLUSIVE",
+        "trial": 1
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG2",
+        "status": "INCONCLUSIVE",
+        "trial": 2
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG2",
+        "status": "INCONCLUSIVE",
+        "trial": 3
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG2",
+        "status": "INCONCLUSIVE",
+        "trial": 4
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG3",
+        "status": "INCONCLUSIVE",
+        "trial": 0
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG3",
+        "status": "INCONCLUSIVE",
+        "trial": 1
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG3",
+        "status": "INCONCLUSIVE",
+        "trial": 2
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG3",
+        "status": "INCONCLUSIVE",
+        "trial": 3
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG3",
+        "status": "INCONCLUSIVE",
+        "trial": 4
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG4",
+        "status": "INCONCLUSIVE",
+        "trial": 0
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG4",
+        "status": "INCONCLUSIVE",
+        "trial": 1
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG4",
+        "status": "INCONCLUSIVE",
+        "trial": 2
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG4",
+        "status": "INCONCLUSIVE",
+        "trial": 3
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG4",
+        "status": "INCONCLUSIVE",
+        "trial": 4
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG5",
+        "status": "INCONCLUSIVE",
+        "trial": 0
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG5",
+        "status": "INCONCLUSIVE",
+        "trial": 1
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG5",
+        "status": "INCONCLUSIVE",
+        "trial": 2
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG5",
+        "status": "INCONCLUSIVE",
+        "trial": 3
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG5",
+        "status": "INCONCLUSIVE",
+        "trial": 4
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG6",
+        "status": "INCONCLUSIVE",
+        "trial": 0
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG6",
+        "status": "INCONCLUSIVE",
+        "trial": 1
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG6",
+        "status": "INCONCLUSIVE",
+        "trial": 2
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG6",
+        "status": "INCONCLUSIVE",
+        "trial": 3
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG6",
+        "status": "INCONCLUSIVE",
+        "trial": 4
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG7",
+        "status": "INCONCLUSIVE",
+        "trial": 0
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG7",
+        "status": "INCONCLUSIVE",
+        "trial": 1
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG7",
+        "status": "INCONCLUSIVE",
+        "trial": 2
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG7",
+        "status": "INCONCLUSIVE",
+        "trial": 3
+      },
+      {
+        "reason": "provider/topology not implemented",
+        "route": "AG7",
+        "status": "INCONCLUSIVE",
+        "trial": 4
+      }
+    ],
+    "verdict": "INCONCLUSIVE"
+  }
+}

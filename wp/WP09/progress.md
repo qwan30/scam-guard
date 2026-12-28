@@ -25,8 +25,18 @@ and executes deterministic claim/checkpoint/finish as one durable worker path.
 claim fencing, stale heartbeat/checkpoint rejection, snapshot-hash validation,
 idempotent task replay, terminal immutability and tenant-scoped access.
 
+`pipeline.agents.adversarial` runs six deterministic negative cases covering
+inert instruction fields, cross-tenant sources, stale snapshots, missing
+authoritative sources, hard read budgets and post-snapshot input mutation. The
+suite passes in [the recorded run](adversarial-benchmark.json). The same
+artifact records 40 AG0–AG7 trial records, five per route. Only the five AG1
+records execute locally. AG0 and AG2–AG7 are explicitly `INCONCLUSIVE` because human
+participants, a model provider and the required topology are not available.
+
 ## Limits
 
-This slice does not claim Gate D. It has no LLM provider, human review UI, or
-AG0–AG7 benchmark. Findings remain read-only advisory output and cannot change
-risk, policy or ledger state.
+This slice does not claim Gate D. It has no LLM provider or human review UI.
+Findings remain read-only advisory output and cannot change risk, policy or
+ledger state. The benchmark harness is present for repeatability, but its
+verdict remains `INCONCLUSIVE` until the unavailable routes and independent
+assessment are supplied.

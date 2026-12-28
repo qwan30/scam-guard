@@ -7,7 +7,7 @@
 | A · Contract Alpha | **PASS** on [9da883df](../evidence/A/9da883df80b92c68ca2b9f05aacfb99860aa1368/local-01/manifest.json). User approved the sandbox ADRs and K1–K7 on 2026-12-16. Independent reviewers accepted the corrected contract scope. |
 | B · Financial Safety | **IN_PROGRESS**. [Integrated sandbox evidence](../wp/validation/README.md) covers payment controls, concurrent retries, grant expiry and revocation, replay and reconciliation. Technical review of those cases is separate from formal approval of the [full checklist](plan/04-validation-release.md). |
 | C · Data and evaluation | **IN_PROGRESS**. [Frozen synthetic B0–B2 evaluation](../wp/validation/aggregate.json) failed the joint targets. Data rights, independent external labels and the remaining mandatory comparisons are open. |
-| D · Investigation | NOT_STARTED. Requires actual agents, independent assessment and negative safety tests. |
+| D · Investigation | NOT_STARTED. The deterministic worker boundary and six-case adversarial suite pass locally. The recorded 40-trial AG0–AG7 harness is `INCONCLUSIVE` because provider, topology, human participants and independent assessment are unavailable. |
 | E · Operational release | NOT_STARTED. Requires combined workloads, recovery and the complete dossier. |
 | Real pilot | BLOCKED_REAL_PILOT. No external access, real customers or payment authority. |
 
