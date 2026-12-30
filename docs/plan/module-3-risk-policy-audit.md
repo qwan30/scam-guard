@@ -4,7 +4,11 @@
 
 ## Kết quả đo (measured)
 
+<<<<<<< HEAD
 Trên bản gốc giải nén bằng `git archive` với hai tệp kiểm thử mới, chạy `python -B -m pytest -q pipeline/risk -k "boolean_is_not or attempts" --tb=line`. Cả hai ca trả về `Failed: DID NOT RAISE ValueError`, tổng kết `2 failed, 22 deselected in 28.69s`. Python coi true bằng 1. Sau khi yêu cầu phiên bản là số nguyên 1 ở cả đầu vào huấn luyện và đầu vào dự đoán, cả hai ca đều từ chối true. Kiểm tra này cũng loại 1.0. Không đổi ngưỡng hay chính sách Java.
+=======
+Trên bản gốc giải nén bằng `git archive` với hai tệp kiểm thử mới, chạy `python -B -m pytest -q pipeline/risk -k "boolean_is_not or attempts" --tb=line`. Cả hai ca trả về `Failed: DID NOT RAISE ValueError`, tổng kết `2 failed, 22 deselected in 11.62s`. Python coi true bằng 1. Sau khi yêu cầu phiên bản là số nguyên 1 ở cả đầu vào huấn luyện và đầu vào dự đoán, cả hai ca đều từ chối true. Kiểm tra này cũng loại 1.0. Không đổi ngưỡng hay chính sách Java.
+>>>>>>> codex/verify-risk
 
 - `python -B -m pytest -q pipeline/risk pipeline/graph pipeline/evidence --tb=line` → `64 passed in 46.97s`.
 - `mvn -o -f services/core/pom.xml "-Dtest=RiskCandidateTest,RiskPolicyTest,CheckSignalsTest" test` → `Tests run: 24, Failures: 0, Errors: 0, Skipped: 0` (2, 18, 4 theo thứ tự).
@@ -19,9 +23,13 @@ Dùng dữ liệu của `test_reproduce_without_oracle` (16.000 lượt mô ph�
 
 **Cả ba phát hiện 0/45 ở cả hai ngưỡng.** Đây là tập dùng chọn ngưỡng, chưa đo trên tập cuối. Các FP này là lượt vượt ngưỡng mô phỏng. Chưa đo số giao dịch thực bị cảnh báo, giữ hoặc từ chối.
 
+<<<<<<< HEAD
 **Kiểm tra bổ sung sau vòng riêng của M3.** [Bộ tích hợp](../../wp/verification/results.txt) chạy Chrome, TLS, PostgreSQL và OCR với ảnh giả lập. Luồng hỗn hợp dùng dữ liệu OCR tổng hợp. Kafka phát lại 33 sự kiện mà không thay đổi biên nhận và ghi sổ. Kết quả này chứng minh hành vi vận hành trong mẫu. Chưa có đánh giá độ chính xác trên khách hàng.
 
 ## Đánh giá nghiệm thu của vòng riêng M3 (inferred)
+=======
+## Đánh giá nghiệm thu (inferred)
+>>>>>>> codex/verify-risk
 
 | Phạm vi | Trạng thái và phần còn thiếu |
 |---|---|
