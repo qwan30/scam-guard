@@ -1,9 +1,6 @@
 """Method path principal request success response command. * denotes cursor pages."""
 
 ROUTES = """
-POST /consents CONSUMER ConsentGrant 201 Consent consent.grant
-GET /consents/{id} CONSUMER - 200 Consent -
-POST /consents/{id}/withdraw CONSUMER - 200 Consent consent.withdraw
 GET /me CONSUMER - 200 Profile -
 GET /wallet/accounts CONSUMER - 200 Account* -
 GET /wallet/transactions CONSUMER - 200 Transaction* -
@@ -63,9 +60,6 @@ GET /cases/{id}/intents ANALYST - 200 IntentLink* -
 GET /cases/{id}/reports ANALYST - 200 Report* -
 POST /cases/{id}/exports ANALYST ExportRequest 202 Job export.enqueue
 POST /cases/{id}/evidence-requests ANALYST RequestEvidence 201 EvidenceRequest evidence_request.request
-GET /cases/{id}/review-requests ANALYST - 200 Review* -
-GET /review-requests REVIEWER - 200 PendingProposal* -
-GET /review-requests/{id} REVIEWER - 200 PendingProposal -
 POST /cases/{id}/review-requests ANALYST ReviewScope 201 Review review_request.open
 POST /review-requests/{id}/proposals ANALYST Proposal 200 Review review_request.propose
 POST /cases/{id}/dispositions ANALYST Proposal 200 Review review_request.propose

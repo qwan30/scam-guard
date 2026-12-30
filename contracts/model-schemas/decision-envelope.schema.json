@@ -8,15 +8,15 @@
     },
     "tenant_id": {
       "type": "string",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
     },
     "decision_id": {
       "type": "string",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
     },
     "intent_id": {
       "type": "string",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
     },
     "intent_version": {
       "type": "integer",
@@ -271,7 +271,7 @@
       "anyOf": [
         {
           "type": "string",
-          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
         },
         {
           "type": "null"
@@ -366,7 +366,7 @@
           "expires_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": ":[0-5][0-9](?:\\.[0-9]{1,3})?Z$"
+            "pattern": "Z$"
           },
           "completion_condition": {
             "enum": [
@@ -572,7 +572,7 @@
             "expires_at": {
               "type": "string",
               "format": "date-time",
-              "pattern": ":[0-5][0-9](?:\\.[0-9]{1,3})?Z$"
+              "pattern": "Z$"
             }
           },
           "required": [
@@ -622,14 +622,14 @@
     "evaluated_at": {
       "type": "string",
       "format": "date-time",
-      "pattern": ":[0-5][0-9](?:\\.[0-9]{1,3})?Z$"
+      "pattern": "Z$"
     },
     "expires_at": {
       "anyOf": [
         {
           "type": "string",
           "format": "date-time",
-          "pattern": ":[0-5][0-9](?:\\.[0-9]{1,3})?Z$"
+          "pattern": "Z$"
         },
         {
           "type": "null"
@@ -658,7 +658,7 @@
       "anyOf": [
         {
           "type": "string",
-          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
         },
         {
           "type": "null"
@@ -721,7 +721,7 @@
           "expires_at": {
             "type": "string",
             "format": "date-time",
-            "pattern": ":[0-5][0-9](?:\\.[0-9]{1,3})?Z$"
+            "pattern": "Z$"
           }
         }
       }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "key": "0000000000000001",
-  "other_key": "0000000000000002",
+  "key": "synthetic-operation-0001",
+  "other_key": "synthetic-operation-0002",
   "lease_seconds": 30,
   "replay_seconds": 604800,
   "retry_seconds": 86400,
