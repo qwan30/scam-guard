@@ -95,28 +95,24 @@ def test_million_profile_export(tmp_path, monkeypatch):
 )
 def test_bad_export(tmp_path, change, reason):
     import json
-    from uuid import uuid4
     from research.benchmark_audit import audit_development, GENERATOR, digest
 
-    fixture_id = str(uuid4())
+    key = "983d27d4-0bae-444f-aefc-91b0cb745492"
     at = "2025-01-01T00:00:00Z"
     tx = dict(
         schema_version=1,
-        tenant_id=fixture_id,
-        intent_id=fixture_id,
-        sender_id=fixture_id,
-        recipient_id=fixture_id,
+        tenant_id=key,
+        intent_id=key,
+        sender_id=key,
+        recipient_id=key,
         amount_vnd=1000,
-        device_id=fixture_id,
+        device_id=key,
         evidence_id=None,
         event_time=at,
         available_at=at,
     )
     outcome = dict(
-        intent_id=fixture_id,
-        label="negative",
-        known_at="2025-01-31T00:00:00Z",
-        split="train",
+        intent_id=key, label="negative", known_at="2025-01-31T00:00:00Z", split="train"
     )
     outcome.update(change)
     files = {}
@@ -126,7 +122,7 @@ def test_bad_export(tmp_path, change, reason):
     meta = dict(
         profile="development-gaps-1m-v1",
         generator=digest(GENERATOR),
-        tenant_id=fixture_id,
+        tenant_id=key,
         cutoff="2025-06-12T00:00:00Z",
         sha256=files,
     )
