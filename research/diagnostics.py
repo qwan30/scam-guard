@@ -86,9 +86,13 @@ def diagnose(root, pin, seed):
             for split, (matrix, labels) in zip(WINDOWS, data, strict=True)
         },
         "validation_prevalence": float(y.mean()),
+<<<<<<< HEAD
         "validation_brier_at_calibration_prevalence": float(
             np.mean((cy.mean() - y) ** 2)
         ),
+=======
+        "validation_brier_at_calibration_prevalence": float(np.mean((cy.mean() - y) ** 2)),
+>>>>>>> codex/v52-diagnose
         "validation_models": models,
     }
 
