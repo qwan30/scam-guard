@@ -16,6 +16,7 @@ def test_plan_examples():
     data = report()
     assert data["measured"]["cost_vnd"] is None
     scenarios = data["monthly_assumptions"]
+<<<<<<< HEAD
     for name, net in zip(
         ("low", "base", "high", "half_compute", "double_reviews"),
         (-13540000, -7600000, 64160000, -6100000, -12100000),
@@ -32,3 +33,14 @@ def test_plan_examples():
         True,
         True,
     ]
+=======
+    for name, net in zip(("low", "base", "high", "half_compute", "double_reviews"),
+                         (-13540000, -7600000, 64160000, -6100000, -12100000), strict=True):
+        assert scenarios[name]["net_vnd"] == pytest.approx(net)
+    assert scenarios["base"]["break_even_share"] == pytest.approx(13.6 / 30)
+    assert scenarios["base"]["break_even_coverage"] == pytest.approx(13.6 / 60)
+    assert monthly(0, .1, .6, .5, .2, 5, .2)["break_even_share"] is None
+    assert capacity(200)["minimum_staff"] == 10
+    assert capacity(200)["backlog_growth_hour"] == pytest.approx(45.7528)
+    assert [x["margin_breached"] for x in data["completion_assumptions"]] == [False, True, True]
+>>>>>>> codex/v52-value
