@@ -50,12 +50,15 @@ class RiskCandidateTest {
     }
 
     @Test
-    void excludesNegativeLogitTieAtPythonThreshold() {
-        var model = load(TREE.replace("\"offset\":0", "\"offset\":-3")
-                .replace("0.9", "0.04742587317756679").replace("0.6", "0.04"));
-        long[] x = {5000,0,0,0,0,0,1,0,0,0,0};
-        assertEquals(0.04742587317756678, model.predict(x));
-        assertTrue(model.predict(x) < model.threshold("0.001"));
+    void excludesValidationTiesAtBothInclusiveThresholds() {
+        var model = load(BASE.replace("\"slope\":1,\"offset\":0",
+            "\"slope\":0.2887705056072821,\"offset\":-4.5486748218971895")
+            .replace("0.9", "0.032496306697319816").replace("0.6", "0.032496306697319816"));
+        long[] x = {5000000,0,0,0,0,0,0,0,0,1,0};
+        assertEquals(Math.nextDown(model.threshold("0.001")), model.predict(x));
+        assertTrue(model.predict(x) < model.threshold("0.01"));
+        x[0] = 20000000;
+        assertTrue(model.predict(x) >= model.threshold("0.001"));
     }
 
     @Test

@@ -13,9 +13,8 @@ from playwright.sync_api import expect, sync_playwright
 from run import check, check_journal
 from run_evidence_requests import Worker, login
 from run_incidents import payments
-from run_restart_native import run
 from run_upload import PNG
-from sandbox import T, U
+from sandbox import T, U, sandbox
 from pipeline.evidence.checks import CheckWorker
 from pipeline.evidence.worker import derive
 from services.protect.server import gateway
@@ -286,5 +285,5 @@ def exercise(w):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
-    with TemporaryDirectory() as folder:
-        run(Path(folder), exercise)
+    with sandbox(tls=True) as wallet:
+        exercise(wallet)

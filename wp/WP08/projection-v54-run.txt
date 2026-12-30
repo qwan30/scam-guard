@@ -1,0 +1,54 @@
+WP08/11/12 RC-T09 report membership and page validators on 2fd11be SHA256
+services/core/target/wallet-1.0.0.jar 251e6bd11ace5874165b432664b7236f3a4e68bcdf185ff509f6dd2a7e22a9b5
+services/core/src/main/java/sentinel/CaseController.java e898295ab0d1243343dbffb1108a82adeeb4786747d0e52d68e47df33bc47389
+services/core/src/main/java/sentinel/ReconciliationController.java 075849d8688e4ce581866726976a26dd32a320da7a484c7d652e1904f8cc08b0
+services/core/src/main/java/sentinel/ReportController.java c2fbff8790ef1fb840e4641a25e79d01322997715d9468b67c7fadf4591be0d6
+services/core/src/main/java/sentinel/ReviewController.java 0833b16b703f8ae409ef72a1ad1dc8877c91bb7dc6cd59513025a209fba6efe5
+tests/cases/run_cases.py 6c69c759e4c7ff5beea59f802695146a469ab46271ba111e5657e61f8039079b
+tests/cases/run_review.py 341d5f169019bbf0e89e47a99e973d116368095a3a4102dbd8807f371c5fe985
+tests/wallet/run_admin.py 0296ddd30d14b07019a478a23acc170e8f84545cb4d4120f57d2d3b77dbb1e86
+tests/wallet/run_report_projection.py 98f62e06bc9286d103bf776680f34faa34f25d483ee04c84309c7a91c6fade2c
+
+All 54 packaged SQL migrations match source bytes.
+Docker PostgreSQL 16.13, TLS report reads and loopback HTTP staff reads. Staged file hashes use Git line endings.
+
+mvn -B -ntp -f services/core/pom.xml clean package
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+python tests/wallet/run_report_projection.py
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS RC-T09 live reassociation, old analyst denied, new triage, scoped pagination, history and restart reconstruction without posting
+PASS changed report membership invalidates the prior page validator
+
+python tests/cases/run_cases.py
+Flyway validated postgres V54
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS actual HOLD queue, cursor, assignment, replay, stale version, intent scope and role withdrawal
+
+python tests/wallet/run_admin.py
+Flyway validated postgres V54
+PASS reconciliation admin detail, pagination, minimal fields, tenant isolation and revoked grant
+
+python tests/cases/run_review.py
+Flyway validated postgres V54
+PASS independent shared-case release and denial with paginated reviewer inbox
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS scoped human proposal, independent approval, fresh evaluation, confirmation and consumption
+PASS DENY without release grant
+PASS REQUEST_MORE without release grant
+PASS cancellation fences approval
+PASS concurrent cancellation vs independent approval ALLOW_READY
+PASS STALE approval denied
+PASS EXPIRED approval denied
+PASS available funds rechecked after human approval
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+
+python tests/wallet/run_reports.py
+Flyway validated postgres V54
+PASS report races, owner isolation, cross-key dedup and concurrent quota with retry guidance
+PASS concurrent tag insertion forces rollback before revocation and fresh lock plan
+PASS revoked report invalidates seeded verified tag and advances tag authority
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS G12 assigned case list, source checks, independent review, withdrawal, terminal revocation, original replay and unchanged payments

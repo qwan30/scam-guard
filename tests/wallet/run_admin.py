@@ -36,10 +36,13 @@ def verify_admin(w):
     assert w.call(route, request, key=uid()).status_code == 404
     assert w.call(route, request | {"as_of": "invalid"}, key=uid()).status_code == 400
     assert w.call(route, request, method="POST").status_code == 400
-    page = w.call(listing + "?limit=2").json()
+    first_page = w.call(listing + "?limit=2")
+    page = first_page.json()
     assert page["has_more"] and len(page["items"]) == 2
     more = listing + "?cursor=" + page["next_cursor"]
-    last = w.call(more).json()
+    next_page = w.call(more)
+    last = next_page.json()
+    assert first_page.headers["ETag"] != next_page.headers["ETag"]
     assert not last["has_more"] and last["next_cursor"] is None
     items = page["items"] + last["items"]
     assert len(items) == len({item["id"] for item in items}) == 3

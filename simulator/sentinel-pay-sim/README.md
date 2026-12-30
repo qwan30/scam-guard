@@ -36,3 +36,7 @@ python -m pipeline.batch.playback build/dev/runtime --manifest-sha256 $pin --rat
 Send binary standard output to an isolated lab consumer. Use a byte-preserving pipe or subprocess capture for digest comparisons. Standard error carries the completion report. A nonzero exit or missing completion report means discard the partial run and restart under a fresh scope. The CLI uses local temporary disk for validated Parquet and the ordered SQLite queue. It reads no oracle or scenario files. Keep the private generator root unmounted.
 
 The scheduler targets an average number of attempts per second after validation. It catches up after delays and preserves the raw transfer lines, including duplicates. Availability time sets ordering, with original line number breaking ties. Arrival pacing does not change the simulated timestamps. This local simulator tool does not grant dataset rights. Use the signed registry for released datasets and the authorized broker relay for Core events.
+
+## Continuous development history
+
+[continuous.py](continuous.py) generates a separate 162-day development cohort. See [commands and limitations](../../wp/WP13/continuous.md). Only runtime contains the transfer and account export. Keep the parent directory and its seed and labels private. It contains no final evaluation cohort. The 90-day workload and the original CPU demo are unchanged.

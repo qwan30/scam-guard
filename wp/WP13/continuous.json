@@ -1,0 +1,79 @@
+{
+  "development_code": "ee9e3f25eb89789f12e55906397d3a896fbc2ec5",
+  "java_correction": "92a8e88206b5b9284a750cd3bd682d1b0f7ebdf7",
+  "jar_sha256": "1f3a0688514a03ed42f757d2fba9a0eb8d2b241296218d6001160c95ffa7aaab",
+  "development": {
+    "profile": "continuous-v1",
+    "size": "scale",
+    "seed": 271828,
+    "generator": "5ee1c5dd3e4d217620167b1820860df4a1af3d47356a530b52e8df1d30bf6e4e",
+    "base": "e86d9441747ba722064f9c98ef825e9b561abccc80207b1d1f2eed335856387e",
+    "cutoff": "2025-06-12T00:00:00Z",
+    "runtime_sha256": "61430a8506077691cba7aba5a1aec64b2c2f6b527e4b045fd9a9417b91330687",
+    "outcomes_sha256": "54eaf7a4cc1f9c9af18f80200a9c7a5fb601341f3a7e93aa850b64068b3709ca"
+  },
+  "candidates_sha256": "f84b903a89b3a47b0cf6ac7f9c64ab7483d2884106af73691d8f5381ad589cf8",
+  "training": {
+    "accounts": 50000,
+    "attempts": 1000000,
+    "cutoff": "2025-06-12T00:00:00Z",
+    "eligible": {
+      "calibration": 53080,
+      "train": 318269,
+      "validation": 52998
+    },
+    "excluded": {
+      "calibration/revoked": 270,
+      "calibration/unknown": 2205,
+      "history_only": 555555,
+      "train/revoked": 1691,
+      "train/unknown": 13374,
+      "validation/revoked": 250,
+      "validation/unknown": 2308
+    },
+    "prior_sender_24h": {
+      "calibration": 6143,
+      "train": 44417,
+      "validation": 6779
+    },
+    "profile": "continuous-v1",
+    "runtime_sha256": "61430a8506077691cba7aba5a1aec64b2c2f6b527e4b045fd9a9417b91330687",
+    "seed": 137,
+    "sha256": {
+      "B0": "a8329620ef36ff25a82fc818949666f08c70ae48bdd0dc89e3be426c7463eeb8",
+      "B1": "5a06037e1153c85325c60f3df8741cb7ef68f20964490896e2174cb8fdd0271c",
+      "B2": "e60d9c7aa7261c98221ab2def889d1a13d9a994fc0a325d931a29293b7b4df41"
+    },
+    "source_sha256": "bc5447dd534433499460392331464443cbb1f912cd5608482d90cb4b02f69776",
+    "supervised": {
+      "calibration": 55555,
+      "train": 333334,
+      "validation": 55556
+    }
+  },
+  "python": [
+    "48 passed, 2 subtests passed in 92.74s (0:01:32)"
+  ],
+  "java": [
+    "[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS"
+  ],
+  "parity": [
+    "PASS B0 424347 rows, scores and both operating points",
+    "PASS B1 424347 rows, scores and both operating points",
+    "PASS B2 424347 rows, scores and both operating points",
+    "PASS B0-probe 1024 rows, scores and both operating points"
+  ],
+  "shadow": [
+    "Flyway validated postgres V54",
+    "PASS changed directory fences the original confirmation and requires a new decision with withdrawn payee input excluded",
+    "PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas",
+    "PASS isolated B0/B1/B2 shadow scoring, exact window inputs, missing device, payee withdrawal, replay, tenant and posting isolation"
+  ],
+  "original_demo": [
+    "PASS B0 15361 rows, scores and both operating points",
+    "PASS B1 15361 rows, scores and both operating points",
+    "PASS B2 15361 rows, scores and both operating points",
+    "PASS B0-probe 1024 rows, scores and both operating points"
+  ]
+}

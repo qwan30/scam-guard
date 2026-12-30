@@ -23,12 +23,13 @@ def run(w):
     for _ in range(2):
         assert create(w, 4).json()["state"] == "HELD"
     assert w.call("/cases").status_code == 403
-    page = check(w.call("/cases?limit=1", token=token), 200)
+    first_page = w.call("/cases?limit=1", token=token)
+    page = check(first_page, 200)
     assert page["has_more"]
     case = page["items"][0]
-    second = check(
-        w.call("/cases?limit=1&cursor=" + page["next_cursor"], token=token), 200
-    )
+    next_page = w.call("/cases?limit=1&cursor=" + page["next_cursor"], token=token)
+    second = check(next_page, 200)
+    assert first_page.headers["ETag"] != next_page.headers["ETag"]
     assert second["items"][0]["id"] != case["id"] and not second["has_more"]
     path = "/cases/" + case["id"]
     assert w.call(path + "/intents", token=token).status_code == 404

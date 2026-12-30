@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 import numpy as np
 
-from pipeline.risk.development import prepare
+from pipeline.risk import continuous, development
 from pipeline.risk.models import predict
 
 
@@ -20,7 +20,14 @@ def run(dataset, candidates, pin):
     raw = (candidates / "manifest.json").read_bytes()
     assert hashlib.sha256(raw).hexdigest() == pin
     manifest = json.loads(raw)
-    data, _ = prepare(dataset, manifest["source_sha256"])
+    if manifest["profile"] == "continuous-v1":
+        data, report = continuous.prepare(dataset, manifest["source_sha256"])
+        assert report == {
+            k: v for k, v in manifest.items() if k not in {"seed", "sha256"}
+        }
+    else:
+        assert manifest["profile"] == "development-gaps-v1"
+        data, _ = development.prepare(dataset, manifest["source_sha256"])
     x = np.concatenate([values for values, _ in data])
     lines = "".join(",".join(map(str, row)) + "\n" for row in x)
     with TemporaryDirectory() as temp:
@@ -76,6 +83,8 @@ def run(dataset, candidates, pin):
             raw = path.read_bytes()
             assert hashlib.sha256(raw).hexdigest() == digest
             model = json.loads(raw)
+            assert model["name"] == name.removesuffix("-probe")
+            assert model["seed"] == manifest["seed"]
             expected = predict(model, x)
             result = subprocess.run(
                 ["java", "-cp", cp, "sentinel.ScoreParity", path, digest],

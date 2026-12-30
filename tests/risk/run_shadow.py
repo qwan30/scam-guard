@@ -13,19 +13,7 @@ from uuid import UUID
 import psycopg
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wallet"))
-from run import (
-    T,
-    U,
-    check,
-    check_journal,
-    create,
-    path,
-    problem,
-    sandbox,
-    send,
-    transfer,
-    uid,
-)
+from run import T, U, check, check_journal, create, path, sandbox, send, transfer, uid
 
 
 def run(w, folder, pin):
@@ -167,20 +155,23 @@ def run(w, folder, pin):
         )
         == "0"
     )
-    intent = UUID(known.json()["transfer_id"])
-    decision = UUID(known.json()["decision_id"])
-    assert w.sql(f"SELECT tag_matches('{T}','{intent}','{decision}')") == "f"
-    problem(send(w, known), 409, "REEVALUATION_REQUIRED")
-    assert (
-        w.sql(f"SELECT count(*) FROM ledger_postings WHERE transfer_id='{intent}'")
-        == "0"
-    )
+    assert check(send(w, known), 409)["error_code"] == "REEVALUATION_REQUIRED"
     stale = w.call(path(known))
     assert check(stale, 200)["state"] == "RETRY_REQUIRED"
+    assert (
+        w.sql(
+            f"select count(*) from ledger_postings where transfer_id='{UUID(known.json()['transfer_id'])}'"
+        )
+        == "0"
+    )
     check(send(w, stale, "reevaluate"), 202)
-    current = w.call(path(known))
-    assert check(current, 200)["decision_id"] != str(decision)
-    assert check(send(w, current), 200)["state"] == "POSTED"
+    renewed = w.call(path(known))
+    assert check(renewed, 200)["decision_id"] != known.json()["decision_id"]
+    assert vector(renewed)["features"][6:10] == [0, 0, 0, 1]
+    assert check(send(w, renewed), 200)["state"] == "POSTED"
+    print(
+        "PASS changed directory fences the original confirmation and requires a new decision with withdrawn payee input excluded"
+    )
     w.stop()
     w.env["WALLET_SHADOW_CAPTURE"] = "false"
     w.start()

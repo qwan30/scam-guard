@@ -116,7 +116,7 @@ class ReportController {
             page.put("next_cursor",rows.size()>limit ? cursors.encode(scope,new WalletReads.Position(now,
                     UUID.fromString(rows.get(limit-1).path("id").asText()))) : null);
             tx.checkTime();
-            return new Reply(200,page,1,null,false);
+            return WalletReads.representation(page);
         }));
     }
 }

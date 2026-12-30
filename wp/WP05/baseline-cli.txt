@@ -1,0 +1,29 @@
+WP05/WP15 CPU development CLI on 9f917d5 SHA256
+services/core/target/wallet-1.0.0.jar 251e6bd11ace5874165b432664b7236f3a4e68bcdf185ff509f6dd2a7e22a9b5
+Makefile 1be754f6d642039c4eb0a6767b1c41e01b1a2d34966fa2c93cc4dbb3e8c8d587
+pipeline/risk/baseline.py 68ef7532084ce03cbc2077d5c521957d0b1c92ea0786ebb1e839be2145a04619
+pipeline/risk/test_baseline.py 29cca9d6c175f9e6135bb822b5b055632369de593ed7d6229603ed5a3c9541d3
+tests/risk/run_shadow.py d503ac10bea7f389c5f6b6aac65807ffe68a5a80f3e16bc9719f72e425a7ea5c
+
+All 54 packaged SQL migrations match source bytes.
+Docker PostgreSQL 16.13, TLS Core and Java/Python score comparison. Staged file hashes use Git line endings.
+
+python -X utf8 -m pytest -q pipeline/risk simulator/sentinel-pay-sim
+30 passed, 2 subtests passed in 64.19s (0:01:04)
+
+python -X utf8 -m tests.risk.parity build/risk-baseline/1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d/development build/risk-baseline/1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d/candidates 1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d
+PASS B0 15361 rows, scores and both operating points
+PASS B1 15361 rows, scores and both operating points
+PASS B2 15361 rows, scores and both operating points
+PASS B0-probe 1024 rows, scores and both operating points
+
+python -X utf8 tests/risk/run_shadow.py build/risk-baseline/1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d/candidates 1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d
+Flyway validated postgres V54
+PASS changed directory fences the original confirmation and requires a new decision with withdrawn payee input excluded
+PASS ledger, snapshots, contiguous sequences, authorizations, audit, receipts and outbox schemas
+PASS isolated B0/B1/B2 shadow scoring, exact window inputs, missing device, payee withdrawal, replay, tenant and posting isolation
+
+mingw32-make -s train-baseline (two executions)
+{"bundle": "build/risk-baseline/1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d", "manifest_sha256": "1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d"}
+{"bundle": "build/risk-baseline/1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d", "manifest_sha256": "1cd55a40bbd0f8638eea701983c8044713852b61fe88422826b2ca282365919d"}
+{"eligible": {"calibration": 1916, "train": 11520, "validation": 1925}, "excluded": {"calibration/unknown": 84, "train/revoked": 1, "train/unknown": 479, "validation/unknown": 75}, "profile": "development-gaps-v1", "seed": 137, "sha256": {"B0": "44010d9142c9d261f107498dfb952ba65737f2bce20f18d6601ac23edf408678", "B1": "4f99dfa0719e28db1618c161ddb55285283a6f4c6fbe69b3dbbb46e2679dd627", "B2": "feadb6a9ee61f4cbf89f6ae3fa9e8c181ced8feb37391a70f5bc07c74171d6ff"}, "source_sha256": "e8fb8c56eb900fa5ac156dec648e828dd504bc11f3d9a96d55c0737ff6d227f8"}

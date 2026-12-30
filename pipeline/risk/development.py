@@ -113,13 +113,18 @@ def train(root, pin, output, seed):
     report = dict(
         profile=decode(pinned(root / "manifest.json", pin))["profile"],
         source_sha256=pin,
-        seed=seed,
         excluded=excluded,
         eligible={s: len(y) for s, (_, y) in zip(WINDOWS, data, strict=True)},
-        sha256={},
     )
+    return fit_candidates(data, report, output, seed)
+
+
+def fit_candidates(data, report, output, seed):
+    report = dict(report, seed=seed, sha256={})
+    if any(p.is_symlink() or p.is_junction() for p in output.parents):
+        raise ValueError("linked parent")
     output.parent.mkdir(parents=True, exist_ok=True)
-    if output.exists():
+    if output.exists() or output.is_symlink() or output.is_junction():
         raise FileExistsError(output)
     with tempfile.TemporaryDirectory(dir=output.parent) as staging:
         folder = Path(staging) / "candidates"
