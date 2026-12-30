@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
-from sandbox import DockerUnavailable, PAYER, T, U, sandbox, uid
+from sandbox import PAYER, T, U, sandbox, uid
 
 OPENAPI = yaml.safe_load(
     (Path(__file__).resolve().parents[2] / "contracts/openapi/openapi.yaml").read_text(
@@ -23,15 +23,10 @@ OPENAPI = yaml.safe_load(
 )
 
 
-def transfer(n=1, amount=5000, payer_account=None):
-    recipient = (
-        f"60000000-0000-4000-8000-{n:012d}"
-        if n >= 101
-        else f"40000000-0000-4000-8000-{n:012d}"
-    )
+def transfer(n=1, amount=5000):
     return dict(
-        payer_account_id=payer_account or PAYER,
-        recipient_id=recipient,
+        payer_account_id=PAYER,
+        recipient_id=f"40000000-0000-4000-8000-{n:012d}",
         amount_minor=amount,
         currency="VND",
         client_reference=uid(),
@@ -42,7 +37,7 @@ def check(response, status):
     assert response.status_code == status, (response.status_code, response.text[:530])
     route = urlsplit(response.url).path.removeprefix("/api/v1")
     route = re.sub(
-        r"/(transfers|cases|risk/decisions|review-requests|consents|me/notifications|incidents|appeals|reports|scam-checks|deletion-requests|evidence-requests)/[0-9a-f-]{36}",
+        r"/(transfers|cases|risk/decisions|review-requests|consents|me/notifications|incidents|appeals|reports|scam-checks|evidence-requests)/[0-9a-f-]{36}",
         r"/\1/{id}",
         route,
     )
@@ -387,7 +382,7 @@ def missing_snapshot(w):
             ROLLBACK;
         """)
     except AssertionError as error:
-        assert "account balance invariant failed" in str(error), error
+        assert "balance snapshot mismatch" in str(error), error
     else:
         raise AssertionError("missing snapshot accepted")
     print("PASS missing snapshot rejected")
@@ -602,15 +597,8 @@ def run(w):
     print("PASS restart, pagination, receipt replay")
 
 
-def main():
+if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable assertions")
-    try:
-        with sandbox() as wallet:
-            run(wallet)
-    except DockerUnavailable as failure:
-        raise SystemExit(str(failure)) from None
-
-
-if __name__ == "__main__":
-    main()
+    with sandbox() as wallet:
+        run(wallet)
