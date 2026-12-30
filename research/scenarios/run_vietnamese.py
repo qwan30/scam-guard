@@ -26,8 +26,13 @@ PAIRS = (
         ("Cảnh báo lộ mật khẩu", UNKNOWN),
         ("Hỏi mật khẩu", ("SUSPICIOUS", "VERIFY_PASSWORD")),
     ),
+<<<<<<< HEAD
     ("education", ("Bài học về OTP", UNKNOWN), ("Hỏi OTP", OTP)),
     ("deposit", ("Đặt cọc tại quầy", QUIET), ("Đặt cọc cho người lạ", TRANSFER)),
+=======
+    ("education", ("Bài học về OTP", OTP), ("Hỏi OTP", OTP)),
+    ("deposit", ("Đặt cọc tại quầy", QUIET), ("Đặt cọc cho người lạ", QUIET)),
+>>>>>>> codex/v52-scenarios
     ("fragment", ("Biên nhận", QUIET), ("…", UNKNOWN)),
     (
         "link",
