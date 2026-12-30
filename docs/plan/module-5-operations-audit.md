@@ -2,9 +2,13 @@
 
 Kiểm tra cục bộ tại `1201fb5`. **FAIL cho quyết định phát hành** vì kiểm tra hợp đồng thất bại và chưa có hồ sơ E. [Sổ phát hành](../release-gates.md) ghi A đạt ở bản cũ, B đang thực hiện, C–E chưa bắt đầu. Kết quả này không sửa trạng thái lịch sử.
 
+<<<<<<< HEAD
 **Cập nhật trên nhánh tích hợp.** Đã sửa 29 checksum sai do xuống dòng, giữ nguyên nội dung SQL. 17/17 kiểm thử hợp đồng đạt. Bộ đối soát trên PostgreSQL 16.13 và kiểm tra phân quyền admin đã qua. Tại bản tích hợp, hai bài kiểm tra hợp đồng host và shadow đã qua, gồm sáu cặp cùng dữ liệu giữ nguyên quyết định host. Chưa thử trên hệ thống đối tác. Các phép thử chạy lại không thay thế hồ sơ B–E. Xem [bằng chứng](../../wp/verification/results.txt) và [kết luận chung](09-sandbox-audit.md).
 
 ## Tiêu chí nghiệm thu tại mốc gốc (AC)
+=======
+## Tiêu chí nghiệm thu (AC)
+>>>>>>> codex/verify-ops
 
 | Phạm vi | AC và kết quả | Tác động đo được |
 |---|---|---|
@@ -39,4 +43,8 @@ python -m pytest -q pipeline/test_provider.py pipeline/test_reconcile.py pipelin
 18 passed in 13.11s
 ```
 
+<<<<<<< HEAD
 Hai lần chạy trùng 17 ca pipeline. Lần thứ hai thay bộ hợp đồng bằng kiểm tra dữ liệu đánh giá. Phép thử `tests/contract/test_alpha.py::test_drift_and_duplicate` đã qua khi kiểm tra lại bản tích hợp.
+=======
+Hai lần chạy trùng 17 ca pipeline. Lần thứ hai thay bộ hợp đồng bằng kiểm tra dữ liệu đánh giá nên không chứng minh lỗi chỉ mục đã hết. Cần chạy lại `tests/contract/test_alpha.py::test_drift_and_duplicate` sau khi cập nhật chỉ mục.
+>>>>>>> codex/verify-ops
