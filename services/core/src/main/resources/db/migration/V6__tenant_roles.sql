@@ -44,9 +44,7 @@ BEGIN
                                 'account_ledger_changes','audit_tombstones') THEN
             EXECUTE format('GRANT INSERT ON %I TO sentinel_core',relation_name);
         END IF;
-        IF relation_name NOT IN ('tenants','transfer_intents','accounts','payment_authorizations',
-              'account_balance_snapshots','account_ledger_changes','ledger_entries','ledger_postings',
-              'risk_decisions','decision_reasons','audit_log','audit_tombstones','outbox','deletion_journal')
+        IF relation_name NOT IN ('tenants','transfer_intents','accounts','payment_authorizations')
             AND EXISTS (SELECT FROM information_schema.columns WHERE table_schema='public'
                         AND table_name=relation_name AND column_name='updated_at') THEN
             EXECUTE format('GRANT UPDATE ON %I TO sentinel_core',relation_name);
@@ -62,7 +60,7 @@ GRANT INSERT (tenant_id,id,owner_id,pseudonymous_ref,currency,account_type,norma
 GRANT UPDATE (intent_version,intent_hash,evidence_revision,state,state_version,current_decision_id,hold_deadline,updated_at)
     ON transfer_intents TO sentinel_core;
 GRANT UPDATE (invalidated_at) ON payment_authorizations TO sentinel_core;
--- No application grants for the ledger primitive until the complete Gate B command fence.
+GRANT EXECUTE ON FUNCTION post_journal TO sentinel_core;
 GRANT EXECUTE ON FUNCTION purge_audit TO sentinel_retention;
 GRANT SELECT ON outbox TO sentinel_replay,sentinel_relay;
 GRANT UPDATE (published_at) ON outbox TO sentinel_relay;

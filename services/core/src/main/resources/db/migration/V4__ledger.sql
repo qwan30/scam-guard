@@ -165,9 +165,9 @@ BEGIN
         INSERT INTO ledger_entries(tenant_id,id,posting_id,account_id,account_posting_seq,direction,amount_minor,currency)
             VALUES (tenant,gen_random_uuid(),posting,acct.id,acct.ledger_seq+1,side,amount,unit);
         INSERT INTO outbox(tenant_id,producer_source,aggregate_type,aggregate_id,aggregate_version,
-            event_type,schema_version,partition_key,causation_id,correlation_id,trace_id,payload,occurred_at,available_at)
+            event_type,schema_version,partition_key,correlation_id,trace_id,payload,occurred_at,available_at)
         VALUES (tenant,'/sentinel/core','account',acct.id,acct.ledger_seq+1,
-            'account.ledger.changed.v1',1,format('["%s","%s"]',tenant,acct.id),operation,operation,trace,
+            'account.ledger.changed.v1',1,format('["%s","%s"]',tenant,acct.id),operation,trace,
             jsonb_build_object('posting_id',posting,'account_id',acct.id,'account_posting_seq',acct.ledger_seq+1,
                                'net_delta_minor',delta,'currency',unit),stamp,stamp);
     END LOOP;
@@ -185,10 +185,10 @@ BEGIN
             WHERE tenant_id=tenant AND id=operation;
     END IF;
     INSERT INTO outbox(tenant_id,producer_source,aggregate_type,aggregate_id,aggregate_version,
-        event_type,schema_version,partition_key,causation_id,correlation_id,trace_id,payload,occurred_at,available_at)
+        event_type,schema_version,partition_key,correlation_id,trace_id,payload,occurred_at,available_at)
     VALUES (tenant,'/sentinel/core','transfer',operation,coalesce(intent.state_version+1,1),
-        'payments.posted.v1',1,format('["%s","%s"]',tenant,operation),operation,operation,trace,
-        jsonb_build_object('transfer_or_operation_id',operation,'posting_id',posting,'amount_minor',amount,'currency',unit,
+        'payments.posted.v1',1,format('["%s","%s"]',tenant,operation),operation,trace,
+        jsonb_build_object('posting_id',posting,'amount_minor',amount,'currency',unit,
                            'payer_ref',debit,'recipient_ref',credit),stamp,stamp);
 END
 $$;
