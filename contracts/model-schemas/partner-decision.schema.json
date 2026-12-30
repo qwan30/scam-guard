@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sentinel.invalid/partner-decision.schema.json",
+  "type": "object",
+  "properties": {
+    "assessment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "operational_status": {
+      "enum": [
+        "OK",
+        "DEGRADED",
+        "RETRY_REQUIRED",
+        "UNAVAILABLE"
+      ]
+    },
+    "action": {
+      "anyOf": [
+        {
+          "enum": [
+            "ALLOW",
+            "WARN",
+            "STEP_UP",
+            "HOLD",
+            "DENY"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason_categories": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "PAYEE",
+          "BEHAVIOUR",
+          "CONTENT",
+          "VERIFICATION",
+          "TECHNICAL",
+          "POLICY"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 0
+    }
+  },
+  "required": [
+    "assessment_id",
+    "operational_status",
+    "action",
+    "expires_at",
+    "reason_categories"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operational_status": {
+            "enum": [
+              "OK",
+              "DEGRADED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "enum": [
+              "ALLOW",
+              "WARN",
+              "STEP_UP",
+              "HOLD",
+              "DENY"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operational_status": {
+            "enum": [
+              "RETRY_REQUIRED",
+              "UNAVAILABLE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
