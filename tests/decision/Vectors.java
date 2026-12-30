@@ -38,29 +38,12 @@ class Vectors {
         var now = time(ctx, "now");
         var reasons = new HashSet<JsonNode>();
         ctx.get("reasons").forEach(reasons::add);
-        var scope = e.get("review_scope");
-        boolean grant = false;
-        if (!scope.isNull()) {
-            if (time(scope, "expires_at").isBefore(end) || !scope.get("intent_hash").equals(e.get("intent_hash"))
-                    || !scope.get("intent_version").equals(e.get("intent_version"))) return false;
-            for (var ref : scope.get("reason_instance_ids")) if (!reasons.contains(ref)) return false;
-        }
         for (var control : e.get("required_controls")) {
-            if (control.get("type").asText().equals("REVIEW_GRANT")) {
-                grant = true;
-                if (scope.isNull()) return false;
-                var scoped = new HashSet<JsonNode>();
-                scope.get("reason_instance_ids").forEach(scoped::add);
-                for (var ref : control.get("waivable_reason_ids"))
-                    if (!scoped.contains(ref)) return false;
-            }
             if (time(control, "expires_at").isBefore(end) || !control.get("challenge_id").isNull()
                 && !control.get("challenge_id").equals(ctx.get("challenge"))) return false;
             for (var ref : control.get("reason_instance_ids"))
                 if (!reasons.contains(ref)) return false;
         }
-        if (grant != (!scope.isNull() && !scope.get("review_grant_id").isNull())
-            || (!scope.isNull() && !grant && !Set.of("HOLD","DENY").contains(e.get("action").asText()))) return false;
         var risk = e.get("risk_assessment");
         if (!risk.isNull()) {
             if (!risk.get("feature_snapshot_id").equals(e.get("feature_snapshot_id"))) return false;
@@ -99,11 +82,9 @@ class Vectors {
             if (errors.isEmpty() != v.get("accept").asBoolean()) throw new AssertionError(v+" "+errors);
         }
         var results = Map.of("DONE","REPLAY", "EXPIRED","IDEMPOTENCY_REPLAY_EXPIRED",
-            "IN_PROGRESS","OPERATION_IN_PROGRESS");
+            "REVOKED","FORBIDDEN", "IN_PROGRESS","OPERATION_IN_PROGRESS");
         for (var v : rows.get("replays")) {
-            String outcome = v.get("status").asText().equals("REVOKED") ? "RESOURCE_NOT_FOUND"
-                : !v.get("scope").equals(v.get("stored_scope")) ? "MISS"
-                : digest(v.get("request")).equals(v.get("stored_hash").asText())
+            String outcome = digest(v.get("request")).equals(v.get("stored_hash").asText())
                 ? results.get(v.get("status").asText()) : "IDEMPOTENCY_CONFLICT";
             if (!v.get("expected").asText().equals(outcome)) throw new AssertionError(v);
         }

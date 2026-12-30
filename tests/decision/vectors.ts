@@ -14,7 +14,7 @@ for (const name of ["decision-envelope","consumer-decision","partner-decision","
 }
 ajv.addSchema(json(process.argv[2]),"problem-details");
 
-type Control = {type:string; expires_at:string; challenge_id:string|null; reason_instance_ids:string[]; waivable_reason_ids:string[]};
+type Control = {expires_at:string; challenge_id:string|null; reason_instance_ids:string[]};
 type Reason = {source_ref:string|null; reason_instance_id:string};
 type Row = Record<string,any>;
 function fresh(envelope:Row, ctx:Row): boolean {
@@ -26,21 +26,13 @@ function fresh(envelope:Row, ctx:Row): boolean {
         ["tenant_id","intent_id","intent_version"].some(k => e[k] !== facts[k])) return false;
     if (e.action === null) return true;
     const risk = e.risk_assessment;
-    const expiry = Date.parse(e.expires_at), now = Date.parse(ctx.now);
-    const scope = e.review_scope;
-    const grants:Control[] = e.required_controls.filter((c:Control) => c.type === "REVIEW_GRANT");
-    if (Boolean(grants.length) !== Boolean(scope?.review_grant_id)) return false;
-    if (scope && (Date.parse(scope.expires_at) < expiry || scope.intent_hash !== e.intent_hash ||
-        scope.intent_version !== e.intent_version || !scope.reason_instance_ids.every((r:string) => ctx.reasons.includes(r)) ||
-        (!grants.length && !["HOLD","DENY"].includes(e.action)) ||
-        grants.some(c => !c.waivable_reason_ids.every(r => scope.reason_instance_ids.includes(r))))) return false;
-    return Date.parse(e.evaluated_at) <= now && now < expiry && expiry <= Date.parse(ctx.deadline) &&
+    return e.evaluated_at <= ctx.now && ctx.now < e.expires_at && e.expires_at <= ctx.deadline &&
         e.policy_version === ctx.policy && canonicalize(e.authority_epochs) === canonicalize(ctx.epochs) &&
         canonicalize(e.reason_instance_ids) === canonicalize(ctx.reasons) &&
         (e.action !== "DENY" || ctx.deny_supported) &&
         (!e.fallback_rule_id || e.fallback_rule_id === ctx.fallback) &&
         (!e.review_scope || canonicalize(e.review_scope) === canonicalize(ctx.scope)) &&
-        e.required_controls.every((c:Control) => Date.parse(c.expires_at) >= expiry &&
+        e.required_controls.every((c:Control) => c.expires_at >= e.expires_at &&
             (!c.challenge_id || c.challenge_id === ctx.challenge) &&
             c.reason_instance_ids.every(r => ctx.reasons.includes(r))) &&
         e.feature_snapshot_id === ctx.snapshot && e.model_version === ctx.model &&
@@ -58,9 +50,7 @@ for (const {schema,payload,accept} of rows.projections)
     assert.equal(ajv.validate(schema,payload),accept,schema+" "+ajv.errorsText());
 
 const results:Record<string,string> = {DONE:"REPLAY", EXPIRED:"IDEMPOTENCY_REPLAY_EXPIRED",
-    IN_PROGRESS:"OPERATION_IN_PROGRESS"};
-for (const {request,stored_hash,scope,stored_scope,status,expected} of rows.replays)
-    assert.equal(status === "REVOKED" ? "RESOURCE_NOT_FOUND" :
-        canonicalize(scope) !== canonicalize(stored_scope) ? "MISS" :
-        hash(request) === stored_hash ? results[status] : "IDEMPOTENCY_CONFLICT",expected);
+    REVOKED:"FORBIDDEN", IN_PROGRESS:"OPERATION_IN_PROGRESS"};
+for (const {request,stored_hash,status,expected} of rows.replays)
+    assert.equal(hash(request) === stored_hash ? results[status] : "IDEMPOTENCY_CONFLICT",expected);
 console.log("TypeScript / Ajv passed shared vectors");

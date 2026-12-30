@@ -3,14 +3,6 @@
   <groupId>invalid.sentinel</groupId>
   <artifactId>decision-contract</artifactId>
   <version>1.0.0</version>
-  <dependencyManagement>
-    <dependencies>
-      <dependency>
-        <groupId>com.fasterxml.jackson</groupId><artifactId>jackson-bom</artifactId><version>2.21.7</version>
-        <type>pom</type><scope>import</scope>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
   <dependencies>
     <dependency>
       <groupId>com.networknt</groupId><artifactId>json-schema-validator</artifactId><version>1.5.6</version>
