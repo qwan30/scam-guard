@@ -8,12 +8,33 @@ from redis import Redis
 from pipeline.features.windows import Attempt, offline, online, project
 
 IMAGE = "redis@sha256:7aec734b2bb298a1d769fd8729f13b8514a41bf90fcdd1f38ec52267fbaa8ee6"
+_DOCKER_UNAVAILABLE = False
+DOCKER_UNAVAILABLE_MESSAGE = "Docker Linux engine unavailable; start Docker Desktop before running feature integration"
+
+
+@pytest.fixture(scope="session")
+def docker_ready():
+    global _DOCKER_UNAVAILABLE
+    if _DOCKER_UNAVAILABLE:
+        pytest.fail(DOCKER_UNAVAILABLE_MESSAGE)
+    try:
+        subprocess.run(
+            ["docker", "info"],
+            check=True,
+            timeout=5,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        _DOCKER_UNAVAILABLE = True
+        pytest.fail(DOCKER_UNAVAILABLE_MESSAGE)
+    return True
 
 
 @pytest.fixture
-def cache():
+def cache(docker_ready):
     def docker(*args):
-        return subprocess.check_output(["docker", *args], text=True).strip()
+        return subprocess.check_output(["docker", *args], text=True, timeout=10).strip()
 
     container = docker("run", "-d", "--rm", "-p", "127.0.0.1::6379", IMAGE)
     try:
@@ -22,7 +43,13 @@ def cache():
             assert client.ping()
             yield client
     finally:
-        docker("stop", "-t", "1", container)
+        subprocess.run(
+            ["docker", "stop", "-t", "1", container],
+            check=False,
+            timeout=5,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
 
 
 def test_cutoffs(cache):

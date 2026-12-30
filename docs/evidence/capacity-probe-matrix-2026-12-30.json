@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-30",
+  "command": "tests/wallet/run_capacity_probe.py with CAPACITY_RATE and CAPACITY_CLIENTS",
+  "environment": "disposable PostgreSQL 16.13, packaged Spring Boot Core, Hikari pool 64, 32 distinct payer fixtures",
+  "measurements": [
+    {"offered_requests": 1, "clients": 1, "p50_ms": 125, "p95_ms": 125, "p99_ms": 125, "within_400ms": "1/1"},
+    {"offered_requests": 32, "clients": 32, "p50_ms": 438, "p95_ms": 672, "p99_ms": 687, "within_400ms": "11/32"},
+    {"offered_requests": 200, "clients": 32, "p50_ms": 3860, "p95_ms": 5114, "p99_ms": 5140, "within_400ms": "0/200"}
+  ],
+  "interpretation": "Single-request service time is near the target, while concurrent queueing saturates the sandbox well below the proposed 200 RPS target. No production SLO claim is made."
+}

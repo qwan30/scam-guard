@@ -1,5 +1,53 @@
 "use strict";
 (() => {
+  const form=el("url-scan-form");
+  const input=el("url-scan-input");
+  const submit=el("url-scan-submit");
+  const result=el("url-scan-result");
+  if(!form || !input || !submit || !result) return;
+  const labels={
+    ALLOW_WITH_CAUTION:"Chưa thấy tín hiệu rõ ràng. Vẫn nên tự xác minh người gửi.",
+    REVIEW:"Có tín hiệu đáng ngờ. Không mở liên kết nếu bạn chưa xác minh nguồn gửi.",
+    BLOCK:"Đã phát hiện tín hiệu nguy hiểm. Không mở liên kết này."
+  };
+  const errors={
+    INVALID_URL:"Liên kết không hợp lệ hoặc trỏ đến địa chỉ nội bộ."
+  };
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(!input.value.trim()) return;
+    submit.disabled=true;
+    form.setAttribute("aria-busy","true");
+    result.dataset.state="PENDING";
+    result.textContent="Đang kiểm tra liên kết…";
+    const label=submit.textContent;
+    submit.textContent="Đang kiểm tra…";
+    try{
+      const data=await post("/wallet",{action:"url-scan",url:input.value.trim()});
+      if(data.error){
+        result.dataset.state=data.error;
+        result.textContent=errors[data.error] || "Không thể kiểm tra liên kết. Hãy thử lại.";
+        result.focus({preventScroll:true});
+        return;
+      }
+      if(!labels[data.action] || !Number.isInteger(data.score)) throw Error();
+      const reasons=data.reasons?.length ? " Lý do: "+data.reasons.join("; "):"";
+      result.dataset.state=data.action;
+      result.textContent=labels[data.action]+" Điểm "+data.score+"/100."+reasons;
+      result.focus({preventScroll:true});
+    }catch{
+      result.dataset.state="ERROR";
+      result.textContent="Không thể kiểm tra liên kết. Hãy kiểm tra lại định dạng URL.";
+      result.focus({preventScroll:true});
+    }finally{
+      form.setAttribute("aria-busy","false");
+      submit.disabled=false;
+      submit.textContent=label;
+    }
+  };
+})();
+
+(() => {
   const check=id=>el("check-"+id);
   const panel=check("panel");
   const form=check("form");
@@ -8,6 +56,7 @@
   const consent=check("consent");
   const status=check("status");
   const warning=check("warning");
+  if(!panel || !form || !text || !image || !consent || !status || !warning) return;
   const states=new Map([
     ["EMPTY","Chưa gửi nội dung."],
     ["RETRY","Gửi lại đúng nội dung ban đầu và xác nhận lại sự đồng ý."],
@@ -51,6 +100,7 @@
   const linkStatus=check("link-status");
   function hideLink(message=""){
     linkRevision++;
+    if(!link || !linkStatus) return;
     link.hidden=true;
     link.onclick=null;
     if(linkStatus.textContent!==message) linkStatus.textContent=message;
@@ -92,6 +142,7 @@
     check("advice").textContent="";
     check("reference").textContent="";
     check("result").removeAttribute("data-state");
+    check("result").removeAttribute("data-tone");
     status.textContent="";
   }
   function renderCheck(data){
@@ -118,19 +169,21 @@
     check("cancel").hidden=!["QUEUED","PROCESSING"].includes(state);
     check("new").hidden=state!=="WITHDRAWN";
     check("refresh").hidden=["EMPTY","WITHDRAWN"].includes(state);
+    check("result").dataset.state=ready ? data.label : state;
     if(ready){
       if(["IMAGE","MIXED"].includes(data.source)){
         source=data;
         imageGeneration=data.generation;
         showLink();
       }
-      check("result").dataset.state=data.label;
+      check("result").dataset.tone=data.label;
       check("advice").textContent=advice.get(data.advice_key)+
         " Chưa xác minh danh tính người gửi. Hãy tự tìm kênh chính thức để liên hệ. Không dùng số điện thoại hay liên kết trong tin nhắn.";
     }
     if(data.id) check("reference").textContent=sources.get(data.source)+" · Mã kiểm tra "+data.id;
     status.textContent=message;
     warning.textContent=data.error ? problems.get(data.error) || "Hãy cập nhật trạng thái để kiểm tra lại." : "";
+    status.dataset.state=state;
   }
   async function request(step,automatic=false){
     if(sending || !panel.open || document.hidden) return;
@@ -141,6 +194,7 @@
     const withdrawingImage=step==="withdraw" && Boolean(imageGeneration);
     const command={action:"check-"+step,generation};
     const focus=document.activeElement;
+    panel.setAttribute("aria-busy","true");
     panel.querySelectorAll("input,textarea,button:not(#check-link)").forEach(node=>node.disabled=true);
     if(!automatic){
       clearResult();
@@ -195,6 +249,7 @@
         if(transfer || busy) evidenceChanged();
       }
       sending=false;
+      panel.setAttribute("aria-busy","false");
       panel.querySelectorAll("input,textarea,button:not(#check-link)").forEach(node=>node.disabled=false);
       check("submit").disabled=true;
       if(before!==revision) request("status");

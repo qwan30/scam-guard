@@ -1,15 +1,270 @@
 from unittest.mock import Mock
 from uuid import uuid4
+from http.client import HTTPConnection
+from threading import Thread
+import time
 
 import pytest
+import requests
 
-from services.protect.server import Wallet, RECIPIENTS
+from services.protect.server import (
+    Gateway,
+    Handler,
+    RECIPIENTS,
+    Wallet,
+    parse_ca_setting,
+    gateway,
+    parse_session_duration,
+)
 
 
 def reply(http_status, **body):
     response = Mock(status_code=http_status, headers={"ETag": '"2"'})
     response.json.return_value = body
     return response
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        (None, True),
+        ("true", True),
+        ("1", True),
+        ("false", False),
+        ("0", False),
+        ("C:/certs/core.pem", "C:/certs/core.pem"),
+    ],
+)
+def test_parse_ca_setting_accepts_boolean_values_and_bundle_paths(raw, expected):
+    assert parse_ca_setting(raw) == expected
+
+
+def test_parse_ca_setting_rejects_empty_value():
+    with pytest.raises(ValueError):
+        parse_ca_setting("  ")
+
+
+@pytest.mark.parametrize("raw", ["0", "-1", "nan", "inf", "bad"])
+def test_parse_session_duration_rejects_invalid_values(raw):
+    with pytest.raises(ValueError):
+        parse_session_duration(raw, "SESSION", 10)
+
+
+def test_static_assets_accept_cache_busting_query_strings():
+    server = Gateway(("127.0.0.1", 0), Handler)
+    worker = Thread(target=server.serve_forever)
+    worker.start()
+    try:
+        host, port = server.server_address
+        response = requests.get(f"http://{host}:{port}/style.css?v=20261229", timeout=2)
+        assert response.status_code == 200
+        assert response.headers["Content-Type"].startswith("text/css")
+    finally:
+        server.shutdown()
+        worker.join(timeout=2)
+        server.server_close()
+
+
+def test_metrics_expose_bounded_request_labels_and_trace_header():
+    server = gateway("http://127.0.0.1:9000/api/v1", "test")
+    server.wallet.perform = Mock(return_value={})
+    worker = Thread(target=server.serve_forever)
+    worker.start()
+    try:
+        response = requests.get(server.origin + "/metrics", timeout=2)
+        assert response.status_code == 200
+        assert response.headers["Content-Type"].startswith("text/plain")
+        assert len(response.headers["X-Request-ID"]) == 32
+        assert "protect_requests_total" in response.text
+        response = requests.get(server.origin + "/metrics", timeout=2)
+        assert 'route="/metrics"' in response.text
+    finally:
+        server.shutdown()
+        worker.join(timeout=2)
+        server.server_close()
+
+
+def test_core_calls_reuse_request_trace_id_with_new_span():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    wallet.trace_id = "a" * 32
+    wallet.session.request = Mock(return_value=reply(200))
+    wallet.core("/wallet")
+    headers = wallet.session.request.call_args.kwargs["headers"]
+    assert headers["X-Request-ID"] == "a" * 32
+    assert headers["traceparent"].startswith("00-" + "a" * 32 + "-")
+
+
+def test_bootstrap_rotates_cookie_and_rejects_previous_session():
+    server = gateway("http://127.0.0.1:9000/api/v1", "test")
+    server.wallet.perform = Mock(return_value={})
+    worker = Thread(target=server.serve_forever)
+    worker.start()
+    try:
+        old_cookie = server.cookie
+        response = requests.post(
+            server.origin + "/start",
+            headers={"Origin": server.origin},
+            json={"code": server.start},
+            timeout=2,
+        )
+        assert response.status_code == 200
+        new_cookie = response.cookies["protect"]
+        assert new_cookie != old_cookie
+        assert new_cookie == server.cookie
+
+        stale = requests.post(
+            server.origin + "/wallet",
+            cookies={"protect": old_cookie},
+            data=b"{bad",
+            headers={
+                "Origin": server.origin,
+                "Content-Type": "application/json",
+            },
+            timeout=2,
+        )
+        assert stale.status_code == 403
+        assert stale.json() == {"error": "AUTHENTICATION_REQUIRED"}
+
+        valid = requests.post(
+            server.origin + "/wallet",
+            headers={"Origin": server.origin},
+            cookies={"protect": new_cookie},
+            json={"action": "open"},
+            timeout=2,
+        )
+        assert valid.status_code == 200
+        server.wallet.perform.assert_called_once_with("open", {"action": "open"})
+    finally:
+        server.shutdown()
+        worker.join(timeout=2)
+        server.server_close()
+
+
+def test_idle_expiry_rejects_cookie_and_requires_fresh_bootstrap():
+    server = gateway(
+        "http://127.0.0.1:9000/api/v1",
+        "test",
+        session_idle_seconds=1,
+        session_absolute_seconds=10,
+    )
+    server.wallet.perform = Mock(return_value={})
+    worker = Thread(target=server.serve_forever)
+    worker.start()
+    try:
+        bootstrap = requests.post(
+            server.origin + "/start",
+            headers={"Origin": server.origin},
+            json={"code": server.start},
+            timeout=2,
+        )
+        cookie = bootstrap.cookies["protect"]
+        server.session_last_seen = time.monotonic() - 2
+        expired = requests.post(
+            server.origin + "/wallet",
+            headers={
+                "Origin": server.origin,
+                "Content-Type": "application/json",
+            },
+            cookies={"protect": cookie},
+            json={"action": "open"},
+            timeout=2,
+        )
+        assert expired.status_code == 403
+        assert expired.json() == {"error": "AUTHENTICATION_REQUIRED"}
+        assert server.start
+        assert server.cookie != cookie
+
+        reauth = requests.post(
+            server.origin + "/start",
+            headers={"Origin": server.origin},
+            json={"code": server.start},
+            timeout=2,
+        )
+        assert reauth.status_code == 200
+        assert reauth.cookies["protect"] == server.cookie
+    finally:
+        server.shutdown()
+        worker.join(timeout=2)
+        server.server_close()
+
+
+def test_absolute_expiry_wins_over_recent_activity():
+    server = gateway(
+        "http://127.0.0.1:9000/api/v1",
+        "test",
+        session_idle_seconds=1,
+        session_absolute_seconds=2,
+    )
+    server.wallet.perform = Mock(return_value={})
+    worker = Thread(target=server.serve_forever)
+    worker.start()
+    try:
+        bootstrap = requests.post(
+            server.origin + "/start",
+            headers={"Origin": server.origin},
+            json={"code": server.start},
+            timeout=2,
+        )
+        cookie = bootstrap.cookies["protect"]
+        server.session_started_at = time.monotonic() - 3
+        server.session_last_seen = time.monotonic()
+        expired = requests.post(
+            server.origin + "/wallet",
+            headers={
+                "Origin": server.origin,
+                "Content-Type": "application/json",
+            },
+            cookies={"protect": cookie},
+            json={"action": "open"},
+            timeout=2,
+        )
+        assert expired.status_code == 403
+        assert expired.json() == {"error": "AUTHENTICATION_REQUIRED"}
+        assert server.start
+    finally:
+        server.shutdown()
+        worker.join(timeout=2)
+        server.server_close()
+
+
+def test_malformed_content_length_closes_authenticated_connection():
+    server = gateway("http://127.0.0.1:9000/api/v1", "test")
+    worker = Thread(target=server.serve_forever)
+    worker.start()
+    connection = HTTPConnection(*server.server_address, timeout=2)
+    try:
+        connection.putrequest("POST", "/wallet")
+        connection.putheader("Origin", server.origin)
+        connection.putheader("Content-Type", "application/json")
+        connection.putheader("Cookie", "protect=" + server.cookie)
+        connection.putheader("Content-Length", "invalid")
+        connection.endheaders()
+        response = connection.getresponse()
+        assert response.status == 400
+        assert response.getheader("Connection") == "close"
+        response.read()
+    finally:
+        connection.close()
+        server.shutdown()
+        worker.join(timeout=2)
+        server.server_close()
+
+
+def test_url_scan_is_local_and_returns_reasons():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    result = wallet.perform(
+        "url-scan", {"action": "url-scan", "url": "http://bit.ly/example"}
+    )
+    assert result["action"] == "REVIEW"
+    assert result["verdict"] == "SUSPICIOUS"
+    assert any(reason.startswith("SHORTENER:") for reason in result["reasons"])
+
+
+def test_url_scan_rejects_private_target_without_network_call():
+    wallet = Wallet("http://127.0.0.1:9000/api/v1", "test")
+    assert wallet.perform(
+        "url-scan", {"action": "url-scan", "url": "http://127.0.0.1/"}
+    ) == {"error": "INVALID_URL"}
 
 
 @pytest.mark.parametrize(

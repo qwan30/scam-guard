@@ -616,11 +616,51 @@
       "test": "RC-T05",
       "version": "1"
     },
+    "docs/runbooks/backup-restore-verification.md": {
+      "gate": "A",
+      "owner": "WP14",
+      "section": "17",
+      "sha256": "a3a625755ce4cfcfa29a0dae932a6ad691f90922491193096a16b02a91aa145a",
+      "test": "A5",
+      "version": "1"
+    },
+    "docs/runbooks/dependency-release-gate.md": {
+      "gate": "A",
+      "owner": "WP14",
+      "section": "17",
+      "sha256": "6a2782b08f95746ac0c92d90b0ca361ed82ca5470a43e7ce97d1307a00992fbf",
+      "test": "A5",
+      "version": "1"
+    },
+    "docs/runbooks/rollback.md": {
+      "gate": "A",
+      "owner": "WP14",
+      "section": "17",
+      "sha256": "403b2a43eac97e270d8f5e1c856de820a296c263fc46d3151dd7cc7d3da1efba",
+      "test": "A5",
+      "version": "1"
+    },
+    "docs/runbooks/session-rotation.md": {
+      "gate": "A",
+      "owner": "WP14",
+      "section": "17",
+      "sha256": "19953d542067e011b10452c61f7564c2d75330c7719da02cecaddf42d519950b",
+      "test": "A5",
+      "version": "1"
+    },
     "docs/runbooks/slo-map.yaml": {
       "gate": "A",
       "owner": "WP14",
       "section": "17",
       "sha256": "6b1b894c6b4d2be1ffef7da63294efd275576c083e79f51f3005d03dff93cb2d",
+      "test": "A5",
+      "version": "1"
+    },
+    "docs/runbooks/telemetry.md": {
+      "gate": "A",
+      "owner": "WP14",
+      "section": "17",
+      "sha256": "f4b081b7b23682d1450f016c31c995e544fde70ffb357f9c4143e0ed082b3981",
       "test": "A5",
       "version": "1"
     },
@@ -1023,6 +1063,14 @@
       "sha256": "a303f91b057f9a651dba23dc98c318316f1443968a3846dd3bbdec396402149f",
       "test": "RC-T01/04/05/06/09",
       "version": "V55"
+    },
+    "services/core/src/main/resources/db/migration/V56__wallet_owner_lookup.sql": {
+      "gate": "A",
+      "owner": "WP02/03/04/08/12",
+      "section": "A2.1",
+      "sha256": "32680993c83ca29dad9d3f70fe8f83f0fa8469533330ee24c7e1ea8ff55942de",
+      "test": "RC-T01/04/05/06/09",
+      "version": "V56"
     },
     "services/core/src/main/resources/db/migration/V5__operations_and_privacy.sql": {
       "gate": "A",

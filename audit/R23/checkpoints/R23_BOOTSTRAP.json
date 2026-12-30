@@ -1,0 +1,14 @@
+{
+  "revision": "R23",
+  "state": "FINAL_REPORT",
+  "timestamp": "2026-12-28T12:45:51.5955943Z",
+  "commit": "ee34c835a16c0439f9f2a72a1fddc605641b6170",
+  "status": "blocked",
+  "blockers": [
+    "R23-B001",
+    "R23-B002",
+    "R23-B003"
+  ],
+  "gate_a": "PASS",
+  "paper_lean_audit": "INCONCLUSIVE"
+}

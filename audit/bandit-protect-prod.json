@@ -1,0 +1,1584 @@
+{
+  "errors": [],
+  "generated_at": "2026-12-28T18:06:23Z",
+  "metrics": {
+    "_totals": {
+      "CONFIDENCE.HIGH": 72,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 72,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 1980,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/protect\\payee.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 132,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/protect\\scam.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 205,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/protect\\server.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 926,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/protect\\test_payee.py": {
+      "CONFIDENCE.HIGH": 17,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 17,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 121,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/protect\\test_recovery.py": {
+      "CONFIDENCE.HIGH": 15,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 15,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 129,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/protect\\test_scam.py": {
+      "CONFIDENCE.HIGH": 40,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 40,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 213,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/protect\\url_scan.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 254,
+      "nosec": 0,
+      "skipped_tests": 0
+    }
+  },
+  "results": [
+    {
+      "code": "38         )\n39         assert wallet.perform(\"payee-status\", {})[\"active\"]\n40         with pytest.raises(Timeout):\n",
+      "col_offset": 8,
+      "end_col_offset": 59,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 39,
+      "line_range": [
+        39
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "41             wallet.perform(\"payee-withdraw\", data)\n42         assert wallet.perform(\"payee-status\", {})[\"status\"] == \"WITHDRAWN\"\n43         assert wallet.core.call_args_list[1].args == (\n",
+      "col_offset": 8,
+      "end_col_offset": 74,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 42,
+      "line_range": [
+        42
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "42         assert wallet.perform(\"payee-status\", {})[\"status\"] == \"WITHDRAWN\"\n43         assert wallet.core.call_args_list[1].args == (\n44             \"/internal/protect/cancel-payee-grant\",\n45             (grant, None, None),\n46         )\n47         assert wallet.perform(\"payee-verify\", data)[\"error\"] == \"STALE_CHECK\"\n",
+      "col_offset": 8,
+      "end_col_offset": 9,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 43,
+      "line_range": [
+        43,
+        44,
+        45,
+        46
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "46         )\n47         assert wallet.perform(\"payee-verify\", data)[\"error\"] == \"STALE_CHECK\"\n48         assert wallet.core.call_count == 3\n",
+      "col_offset": 8,
+      "end_col_offset": 77,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 47,
+      "line_range": [
+        47
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "47         assert wallet.perform(\"payee-verify\", data)[\"error\"] == \"STALE_CHECK\"\n48         assert wallet.core.call_count == 3\n49 \n",
+      "col_offset": 8,
+      "end_col_offset": 42,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 48,
+      "line_range": [
+        48
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "59     for bad in (dict(consent=1), dict(id=\"other\"), dict(generation=None)):\n60         assert w.perform(\"payee-verify\", dict(data, **bad))[\"error\"]\n61     w.pending = (\"confirm\", ())\n",
+      "col_offset": 8,
+      "end_col_offset": 68,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 60,
+      "line_range": [
+        60
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "61     w.pending = (\"confirm\", ())\n62     assert w.perform(\"payee-verify\", data)[\"error\"]\n63     w.core.assert_not_called()\n",
+      "col_offset": 4,
+      "end_col_offset": 51,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 62,
+      "line_range": [
+        62
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "87     first = w.core.call_args\n88     assert first.args[1][2] == dict(consent_id=consent, method=\"MOCK_DIRECTORY\")\n89     assert w.perform(\"payee-verify\", data)[\"status\"] == \"CLOSE_MATCH\"\n",
+      "col_offset": 4,
+      "end_col_offset": 80,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 88,
+      "line_range": [
+        88
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "88     assert first.args[1][2] == dict(consent_id=consent, method=\"MOCK_DIRECTORY\")\n89     assert w.perform(\"payee-verify\", data)[\"status\"] == \"CLOSE_MATCH\"\n90     assert w.core.call_args_list[-2] == first\n",
+      "col_offset": 4,
+      "end_col_offset": 69,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 89,
+      "line_range": [
+        89
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "89     assert w.perform(\"payee-verify\", data)[\"status\"] == \"CLOSE_MATCH\"\n90     assert w.core.call_args_list[-2] == first\n91     assert w.perform(\"payee-verify\", data)[\"error\"] == \"STALE_CHECK\"\n",
+      "col_offset": 4,
+      "end_col_offset": 45,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 90,
+      "line_range": [
+        90
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "90     assert w.core.call_args_list[-2] == first\n91     assert w.perform(\"payee-verify\", data)[\"error\"] == \"STALE_CHECK\"\n92     assert w.perform(\"payee-status\", target)[\"status\"] == \"EXPIRED\"\n",
+      "col_offset": 4,
+      "end_col_offset": 68,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 91,
+      "line_range": [
+        91
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "91     assert w.perform(\"payee-verify\", data)[\"error\"] == \"STALE_CHECK\"\n92     assert w.perform(\"payee-status\", target)[\"status\"] == \"EXPIRED\"\n93     assert w.completion is w.pending is None\n",
+      "col_offset": 4,
+      "end_col_offset": 67,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 92,
+      "line_range": [
+        92
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "92     assert w.perform(\"payee-status\", target)[\"status\"] == \"EXPIRED\"\n93     assert w.completion is w.pending is None\n94 \n",
+      "col_offset": 4,
+      "end_col_offset": 44,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 93,
+      "line_range": [
+        93
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "122         result = w.perform(\"payee-verify\", data)\n123     assert (\n124         result[\"active\"]\n125         and result[\"status\"] == \"EXISTING\"\n126         and original not in str(result)\n127     )\n128     assert w.perform(\"payee-withdraw\", data)[\"error\"] == \"STALE_CHECK\"\n",
+      "col_offset": 4,
+      "end_col_offset": 5,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 123,
+      "line_range": [
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "127     )\n128     assert w.perform(\"payee-withdraw\", data)[\"error\"] == \"STALE_CHECK\"\n129     assert w.perform(\"payee-withdraw\", result)[\"status\"] == \"WITHDRAWN\"\n",
+      "col_offset": 4,
+      "end_col_offset": 70,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 128,
+      "line_range": [
+        128
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "128     assert w.perform(\"payee-withdraw\", data)[\"error\"] == \"STALE_CHECK\"\n129     assert w.perform(\"payee-withdraw\", result)[\"status\"] == \"WITHDRAWN\"\n130     assert w.core.call_args_list[-2].args[0] == f\"/consents/{original}/withdraw\"\n",
+      "col_offset": 4,
+      "end_col_offset": 71,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 129,
+      "line_range": [
+        129
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "129     assert w.perform(\"payee-withdraw\", result)[\"status\"] == \"WITHDRAWN\"\n130     assert w.core.call_args_list[-2].args[0] == f\"/consents/{original}/withdraw\"\n",
+      "col_offset": 4,
+      "end_col_offset": 80,
+      "filename": "services/protect\\test_payee.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 130,
+      "line_range": [
+        130
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "32     for value in (token, original, str(nonce), \"synthetic-digest\", \"IMPERSONATION\"):\n33         assert value.encode() not in path.read_bytes()\n34     for endpoint, identity, secret in [\n",
+      "col_offset": 8,
+      "end_col_offset": 54,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 33,
+      "line_range": [
+        33
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "41     with gateway(URL, token, state_path=path, state_key=key) as app:\n42         assert app.cookie != original\n43         assert app.wallet.reports == wallet.reports\n",
+      "col_offset": 8,
+      "end_col_offset": 37,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 42,
+      "line_range": [
+        42
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "42         assert app.cookie != original\n43         assert app.wallet.reports == wallet.reports\n44         assert app.wallet.appeals == wallet.appeals\n",
+      "col_offset": 8,
+      "end_col_offset": 51,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 43,
+      "line_range": [
+        43
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "43         assert app.wallet.reports == wallet.reports\n44         assert app.wallet.appeals == wallet.appeals\n45         assert app.wallet.supplements == wallet.supplements\n",
+      "col_offset": 8,
+      "end_col_offset": 51,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 44,
+      "line_range": [
+        44
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "44         assert app.wallet.appeals == wallet.appeals\n45         assert app.wallet.supplements == wallet.supplements\n46         assert app.wallet.completion[1] == \"completion\"\n",
+      "col_offset": 8,
+      "end_col_offset": 59,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 45,
+      "line_range": [
+        45
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "45         assert app.wallet.supplements == wallet.supplements\n46         assert app.wallet.completion[1] == \"completion\"\n47     db = sqlite3.connect(path)\n",
+      "col_offset": 8,
+      "end_col_offset": 55,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 46,
+      "line_range": [
+        46
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "71         retry = app.wallet.session.request.call_args.kwargs\n72         assert retry[\"headers\"][\"Idempotency-Key\"] == sent[\"headers\"][\"Idempotency-Key\"]\n73         assert retry[\"json\"] == sent[\"json\"]\n",
+      "col_offset": 8,
+      "end_col_offset": 88,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 72,
+      "line_range": [
+        72
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "72         assert retry[\"headers\"][\"Idempotency-Key\"] == sent[\"headers\"][\"Idempotency-Key\"]\n73         assert retry[\"json\"] == sent[\"json\"]\n74 \n",
+      "col_offset": 8,
+      "end_col_offset": 44,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 73,
+      "line_range": [
+        73
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "92             thread.join(2)\n93             assert not thread.is_alive()\n94             assert idle.recv(1) == b\"\"\n",
+      "col_offset": 12,
+      "end_col_offset": 40,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 93,
+      "line_range": [
+        93
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "93             assert not thread.is_alive()\n94             assert idle.recv(1) == b\"\"\n95 \n",
+      "col_offset": 12,
+      "end_col_offset": 38,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 94,
+      "line_range": [
+        94
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "120             client.headers[\"Origin\"] = app.origin\n121             assert (\n122                 client.post(\n123                     app.origin + \"/start\", json=dict(code=app.start), timeout=3\n124                 ).status_code\n125                 == 200\n126             )\n127             for cursor in (\"no\", str(uuid4()).upper() + \"X\", \"a&owner=1\", 1, None):\n",
+      "col_offset": 12,
+      "end_col_offset": 13,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 121,
+      "line_range": [
+        121,
+        122,
+        123,
+        124,
+        125,
+        126
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "132                 )\n133                 assert response.status_code == 400\n134                 assert response.json() == {\"error\": \"MALFORMED_REQUEST\"}\n",
+      "col_offset": 16,
+      "end_col_offset": 50,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 133,
+      "line_range": [
+        133
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "133                 assert response.status_code == 400\n134                 assert response.json() == {\"error\": \"MALFORMED_REQUEST\"}\n135             app.wallet.core.assert_not_called()\n",
+      "col_offset": 16,
+      "end_col_offset": 72,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 134,
+      "line_range": [
+        134
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "141             )\n142             assert response.status_code == 404\n143             assert response.json() == {\"error\": \"RESOURCE_NOT_FOUND\"}\n",
+      "col_offset": 12,
+      "end_col_offset": 46,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 142,
+      "line_range": [
+        142
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "142             assert response.status_code == 404\n143             assert response.json() == {\"error\": \"RESOURCE_NOT_FOUND\"}\n144         finally:\n",
+      "col_offset": 12,
+      "end_col_offset": 69,
+      "filename": "services/protect\\test_recovery.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 143,
+      "line_range": [
+        143
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "41     data.update(payload)\n42     assert wallet.perform(\"check-submit\", data)[\"error\"] == \"INVALID_CHECK\"\n43     assert wallet.perform(\"check-status\", {})[\"status\"] == \"EMPTY\"\n",
+      "col_offset": 4,
+      "end_col_offset": 75,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 42,
+      "line_range": [
+        42
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "42     assert wallet.perform(\"check-submit\", data)[\"error\"] == \"INVALID_CHECK\"\n43     assert wallet.perform(\"check-status\", {})[\"status\"] == \"EMPTY\"\n44     wallet.core.assert_not_called()\n",
+      "col_offset": 4,
+      "end_col_offset": 66,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 43,
+      "line_range": [
+        43
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "58         w = app.wallet\n59         assert TEXT not in repr(w.scam)\n60         w.session.request = Mock(\n",
+      "col_offset": 8,
+      "end_col_offset": 39,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 59,
+      "line_range": [
+        59
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "65         )\n66         assert w.perform(\"check-status\", {})[\"status\"] == \"RETRY\"\n67         assert (\n",
+      "col_offset": 8,
+      "end_col_offset": 65,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 66,
+      "line_range": [
+        66
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "66         assert w.perform(\"check-status\", {})[\"status\"] == \"RETRY\"\n67         assert (\n68             w.perform(\"check-submit\", dict(data, text=\"different\"))[\"error\"]\n69             == \"FILE_MISMATCH\"\n70         )\n71         assert w.perform(\"check-submit\", data)[\"status\"] == \"QUEUED\"\n",
+      "col_offset": 8,
+      "end_col_offset": 9,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 67,
+      "line_range": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "70         )\n71         assert w.perform(\"check-submit\", data)[\"status\"] == \"QUEUED\"\n72         assert (\n",
+      "col_offset": 8,
+      "end_col_offset": 68,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 71,
+      "line_range": [
+        71
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "71         assert w.perform(\"check-submit\", data)[\"status\"] == \"QUEUED\"\n72         assert (\n73             w.session.request.call_args_list[0].kwargs[\"headers\"][\"Idempotency-Key\"]\n74             == original\n75         )\n76 \n",
+      "col_offset": 8,
+      "end_col_offset": 9,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 72,
+      "line_range": [
+        72,
+        73,
+        74,
+        75
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "86         w.perform(\"check-withdraw\", gen)\n87     assert w.perform(\"check-status\", {})[\"status\"] == \"WITHDRAWN\"\n88     assert w.core.call_args.args[0] == \"/internal/protect/cancel-evidence-grant\"\n",
+      "col_offset": 4,
+      "end_col_offset": 65,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 87,
+      "line_range": [
+        87
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "87     assert w.perform(\"check-status\", {})[\"status\"] == \"WITHDRAWN\"\n88     assert w.core.call_args.args[0] == \"/internal/protect/cancel-evidence-grant\"\n89     assert w.perform(\"check-new\", gen)[\"generation\"] != gen[\"generation\"]\n",
+      "col_offset": 4,
+      "end_col_offset": 80,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 88,
+      "line_range": [
+        88
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "88     assert w.core.call_args.args[0] == \"/internal/protect/cancel-evidence-grant\"\n89     assert w.perform(\"check-new\", gen)[\"generation\"] != gen[\"generation\"]\n90     assert w.perform(\"check-submit\", data)[\"error\"] == \"STALE_CHECK\"\n",
+      "col_offset": 4,
+      "end_col_offset": 73,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 89,
+      "line_range": [
+        89
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "89     assert w.perform(\"check-new\", gen)[\"generation\"] != gen[\"generation\"]\n90     assert w.perform(\"check-submit\", data)[\"error\"] == \"STALE_CHECK\"\n91     assert w.core.call_count == 3\n",
+      "col_offset": 4,
+      "end_col_offset": 68,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 90,
+      "line_range": [
+        90
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "90     assert w.perform(\"check-submit\", data)[\"error\"] == \"STALE_CHECK\"\n91     assert w.core.call_count == 3\n92 \n",
+      "col_offset": 4,
+      "end_col_offset": 33,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 91,
+      "line_range": [
+        91
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "111     )\n112     assert w.perform(\"check-submit\", data)[\"status\"] == \"SCANNING\"\n113     assert TEXT not in repr(w.scam) and IMAGE[\"content\"] not in repr(w.scam)\n",
+      "col_offset": 4,
+      "end_col_offset": 66,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 112,
+      "line_range": [
+        112
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "112     assert w.perform(\"check-submit\", data)[\"status\"] == \"SCANNING\"\n113     assert TEXT not in repr(w.scam) and IMAGE[\"content\"] not in repr(w.scam)\n114     assert w.perform(\"check-status\", {})[\"status\"] == \"RETRY\"\n",
+      "col_offset": 4,
+      "end_col_offset": 76,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 113,
+      "line_range": [
+        113
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "113     assert TEXT not in repr(w.scam) and IMAGE[\"content\"] not in repr(w.scam)\n114     assert w.perform(\"check-status\", {})[\"status\"] == \"RETRY\"\n115     assert (\n",
+      "col_offset": 4,
+      "end_col_offset": 61,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 114,
+      "line_range": [
+        114
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "114     assert w.perform(\"check-status\", {})[\"status\"] == \"RETRY\"\n115     assert (\n116         w.perform(\n117             \"check-status\", dict(generation=data[\"generation\"], text=\"different\")\n118         )[\"error\"]\n119         == \"FILE_MISMATCH\"\n120     )\n121     assert (\n",
+      "col_offset": 4,
+      "end_col_offset": 5,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 115,
+      "line_range": [
+        115,
+        116,
+        117,
+        118,
+        119,
+        120
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "120     )\n121     assert (\n122         w.perform(\"check-status\", dict(generation=data[\"generation\"], text=TEXT))[\n123             \"status\"\n124         ]\n125         == \"QUEUED\"\n126     )\n127     assert w.core.call_args_list[-2].args[1][2][\"evidence_ids\"] == [w.scam[\"eid\"]]\n",
+      "col_offset": 4,
+      "end_col_offset": 5,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 121,
+      "line_range": [
+        121,
+        122,
+        123,
+        124,
+        125,
+        126
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "126     )\n127     assert w.core.call_args_list[-2].args[1][2][\"evidence_ids\"] == [w.scam[\"eid\"]]\n128 \n",
+      "col_offset": 4,
+      "end_col_offset": 82,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 127,
+      "line_range": [
+        127
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "143     )\n144     assert w.perform(\"check-submit\", data)[\"status\"] == \"QUEUED\"\n145     with pytest.raises(Timeout):\n",
+      "col_offset": 4,
+      "end_col_offset": 64,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 144,
+      "line_range": [
+        144
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "146         w.perform(\"check-cancel\", dict(generation=data[\"generation\"]))\n147     assert w.core.call_args.args[1][1] == '\"2\"'\n148     assert w.perform(\"check-status\", {})[\"status\"] == \"CANCELLED\"\n",
+      "col_offset": 4,
+      "end_col_offset": 47,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 147,
+      "line_range": [
+        147
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "147     assert w.core.call_args.args[1][1] == '\"2\"'\n148     assert w.perform(\"check-status\", {})[\"status\"] == \"CANCELLED\"\n149 \n",
+      "col_offset": 4,
+      "end_col_offset": 65,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 148,
+      "line_range": [
+        148
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "153     w.core = Mock()\n154     assert w.perform(\"check-submit\", command(w, text=TEXT))[\"error\"] == \"TLS_REQUIRED\"\n155     w.core.assert_not_called()\n",
+      "col_offset": 4,
+      "end_col_offset": 86,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 154,
+      "line_range": [
+        154
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "179         result = w.perform(\"check-submit\", item)\n180         assert (\n181             result.get(\"error\") == error\n182             and \"label\" not in result\n183             and \"id\" not in result\n184         )\n185     assert w.perform(\"check-submit\", data) == original\n",
+      "col_offset": 8,
+      "end_col_offset": 9,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 180,
+      "line_range": [
+        180,
+        181,
+        182,
+        183,
+        184
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "184         )\n185     assert w.perform(\"check-submit\", data) == original\n186     assert w.core.call_count == 4\n",
+      "col_offset": 4,
+      "end_col_offset": 54,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 185,
+      "line_range": [
+        185
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "185     assert w.perform(\"check-submit\", data) == original\n186     assert w.core.call_count == 4\n187 \n",
+      "col_offset": 4,
+      "end_col_offset": 33,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 186,
+      "line_range": [
+        186
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "196     for field in (\"id\", \"generation\", \"check\"):\n197         assert w.perform(\"link\", dict(data, **{field: str(uuid4())})).get(\"error\")\n198     w.scam[\"withdrawing\"] = True\n",
+      "col_offset": 8,
+      "end_col_offset": 82,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 197,
+      "line_range": [
+        197
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "198     w.scam[\"withdrawing\"] = True\n199     assert w.perform(\"link\", data).get(\"error\")\n200     del w.scam[\"withdrawing\"]\n",
+      "col_offset": 4,
+      "end_col_offset": 47,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 199,
+      "line_range": [
+        199
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "201     w.scam[\"source\"] = \"TEXT\"\n202     assert w.perform(\"link\", data).get(\"error\")\n203     w.scam[\"source\"] = \"IMAGE\"\n",
+      "col_offset": 4,
+      "end_col_offset": 47,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 202,
+      "line_range": [
+        202
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "204     w.pending = (\"confirm\", (\"pending\", '\"2\"', {}))\n205     assert w.perform(\"link\", data).get(\"error\")\n206     assert w.perform(\"sync-transfer\", data) == {\"error\": \"VERSION_CONFLICT\"}\n",
+      "col_offset": 4,
+      "end_col_offset": 47,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 205,
+      "line_range": [
+        205
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "205     assert w.perform(\"link\", data).get(\"error\")\n206     assert w.perform(\"sync-transfer\", data) == {\"error\": \"VERSION_CONFLICT\"}\n207     assert w.pending[0] == \"confirm\"\n",
+      "col_offset": 4,
+      "end_col_offset": 76,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 206,
+      "line_range": [
+        206
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "206     assert w.perform(\"sync-transfer\", data) == {\"error\": \"VERSION_CONFLICT\"}\n207     assert w.pending[0] == \"confirm\"\n208     w.core.assert_not_called()\n",
+      "col_offset": 4,
+      "end_col_offset": 36,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 207,
+      "line_range": [
+        207
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "219         w.perform(\"link\", data)\n220     assert w.perform(\"link\", data)[\"transfer\"][\"decision_id\"] == \"new\"\n221     assert w.completion is None\n",
+      "col_offset": 4,
+      "end_col_offset": 70,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 220,
+      "line_range": [
+        220
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "220     assert w.perform(\"link\", data)[\"transfer\"][\"decision_id\"] == \"new\"\n221     assert w.completion is None\n222     first, second, read = w.core.call_args_list\n",
+      "col_offset": 4,
+      "end_col_offset": 31,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 221,
+      "line_range": [
+        221
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "222     first, second, read = w.core.call_args_list\n223     assert first == second and first.args[1][1:] == ('\"2\"', None)\n224     assert first.args[0] == f\"/internal/protect/transfers/{tid}/checks/{jid}\"\n",
+      "col_offset": 4,
+      "end_col_offset": 65,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 223,
+      "line_range": [
+        223
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "223     assert first == second and first.args[1][1:] == ('\"2\"', None)\n224     assert first.args[0] == f\"/internal/protect/transfers/{tid}/checks/{jid}\"\n225     assert read.args == (\"/transfers/\" + tid,)\n",
+      "col_offset": 4,
+      "end_col_offset": 77,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 224,
+      "line_range": [
+        224
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "224     assert first.args[0] == f\"/internal/protect/transfers/{tid}/checks/{jid}\"\n225     assert read.args == (\"/transfers/\" + tid,)\n226     assert w.perform(\"link-status\", data) == {\"linked\": True}\n",
+      "col_offset": 4,
+      "end_col_offset": 46,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 225,
+      "line_range": [
+        225
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "225     assert read.args == (\"/transfers/\" + tid,)\n226     assert w.perform(\"link-status\", data) == {\"linked\": True}\n227     assert w.perform(\"link\", data) == {\"error\": \"VERSION_CONFLICT\"}\n",
+      "col_offset": 4,
+      "end_col_offset": 61,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 226,
+      "line_range": [
+        226
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "226     assert w.perform(\"link-status\", data) == {\"linked\": True}\n227     assert w.perform(\"link\", data) == {\"error\": \"VERSION_CONFLICT\"}\n228     w.completion = (\"new\", \"latest-ack\")\n",
+      "col_offset": 4,
+      "end_col_offset": 67,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 227,
+      "line_range": [
+        227
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "234     ]\n235     assert w.perform(\"link\", data)[\"transfer\"][\"decision_id\"] == \"new\"\n236     assert w.completion == (\"new\", \"latest-ack\")\n",
+      "col_offset": 4,
+      "end_col_offset": 70,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 235,
+      "line_range": [
+        235
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    },
+    {
+      "code": "235     assert w.perform(\"link\", data)[\"transfer\"][\"decision_id\"] == \"new\"\n236     assert w.completion == (\"new\", \"latest-ack\")\n",
+      "col_offset": 4,
+      "end_col_offset": 48,
+      "filename": "services/protect\\test_scam.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 703,
+        "link": "https://cwe.mitre.org/data/definitions/703.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "line_number": 236,
+      "line_range": [
+        236
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    }
+  ]
+}

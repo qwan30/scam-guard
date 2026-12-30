@@ -1,0 +1,5 @@
+task_id|role|objective|input_paths|commands|status|evidence_refs
+R23-BOOT|orchestrator|bootstrap immutable baseline|README.md;SPEC.md;docs/release-gates.md|git rev-parse HEAD;Get-FileHash|PASS|audit/R23/TASK_STATE.json
+R23-INV|repository auditor|inventory required paper and Lean inputs|workspace recursive file set|Get-ChildItem -Recurse|FAIL|audit/R23/BLOCKER_REGISTER.json
+R23-VER|verification|run applicable repository gate|gate_a.py;research tests|python .venv/Scripts/python.exe gate_a.py|PASS|gate_a.py output;docs/release-gates.md
+R23-REL|gatekeeper|decide truthful release status|all audit artifacts|review blockers|BLOCKED|audit/R23/BLOCKER_REGISTER.json

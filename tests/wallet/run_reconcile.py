@@ -21,6 +21,11 @@ def run(w):
         f"""CREATE ROLE "{role}" LOGIN PASSWORD '{password}' IN ROLE sentinel_reconcile"""
     )
     assert check(send(w, create(w)), 200)["state"] == "POSTED"
+    affected_events = int(
+        w.sql(
+            f"SELECT count(*) FROM outbox WHERE tenant_id='{T}' AND aggregate_id='{PAYER}' AND event_type='account.ledger.changed.v1'"
+        )
+    )
 
     def report():
         return reconcile(url, T, password)
@@ -88,12 +93,12 @@ def run(w):
     )
     assert not any(report()["errors"].values())
     w.sql(
-        f"""UPDATE outbox SET aggregate_version=aggregate_version+10 WHERE tenant_id='{T}' AND event_type='account.ledger.changed.v1'"""
+        f"""UPDATE outbox SET aggregate_version=aggregate_version+10 WHERE tenant_id='{T}' AND aggregate_id='{PAYER}' AND event_type='account.ledger.changed.v1'"""
     )
     errors = cli(1)["errors"]
-    assert errors["extra_events"] == errors["missing_events"] == 4
+    assert errors["extra_events"] == errors["missing_events"] == affected_events
     w.sql(
-        f"""UPDATE outbox SET aggregate_version=aggregate_version-10 WHERE tenant_id='{T}' AND event_type='account.ledger.changed.v1'"""
+        f"""UPDATE outbox SET aggregate_version=aggregate_version-10 WHERE tenant_id='{T}' AND aggregate_id='{PAYER}' AND event_type='account.ledger.changed.v1'"""
     )
     assert not any(report()["errors"].values())
     print("PASS historical destination, receipt amount and outbox sequence corruption")

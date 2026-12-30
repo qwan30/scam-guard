@@ -4,6 +4,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
 from math import ceil
+import os
 from pathlib import Path
 from time import monotonic, sleep
 
@@ -11,14 +12,23 @@ import requests
 
 from run import check, check_journal, create, sandbox, send, transfer, uid
 
-RATE = 200
-CLIENTS = 32
+RATE = int(os.environ.get("CAPACITY_RATE", "200"))
+CLIENTS = int(os.environ.get("CAPACITY_CLIENTS", "32"))
+POOL_SIZE = int(os.environ.get("WALLET_DB_POOL_SIZE", "64"))
+if RATE < 1 or CLIENTS < 1:
+    raise ValueError("CAPACITY_RATE and CAPACITY_CLIENTS must be positive")
+if POOL_SIZE < 1:
+    raise ValueError("WALLET_DB_POOL_SIZE must be positive")
 
 
-def attempt(wallet, due):
+def attempt(wallet, due, index):
     start = monotonic()
     try:
-        response = wallet.call("/transfers", transfer(), key=uid())
+        fixture = 101 + (index % 32)
+        payer = f"50000000-0000-4000-8000-{fixture:012d}"
+        response = wallet.call(
+            "/transfers", transfer(fixture, payer_account=payer), key=uid()
+        )
         end = monotonic()
     except requests.RequestException as exc:
         status = type(exc).__name__
@@ -42,14 +52,26 @@ def probe(wallet):
         for i in range(RATE):
             due = start + i / RATE
             sleep(max(0, due - monotonic()))
-            futures.append(pool.submit(attempt, wallet, due))
+            futures.append(pool.submit(attempt, wallet, due, i))
         rows = [f.result() for f in futures]
     wall = monotonic() - start
     lat = sorted(r["elapsed_ms"] for r in rows)
+    metrics_url = wallet.url.removesuffix("/api/v1") + "/actuator/metrics"
+    metrics_response = requests.get(metrics_url, timeout=5, verify=wallet.verify)
+    assert metrics_response.status_code == 200
+    content_type = metrics_response.headers["Content-Type"].replace(" ", "").lower()
+    assert content_type == "text/plain;version=0.0.4", metrics_response.headers
+    core_metrics = [
+        line
+        for line in metrics_response.text.splitlines()
+        if line.startswith(("core_requests_total{", "core_request_duration_seconds_"))
+    ]
     return dict(
         offered=RATE,
         clients=CLIENTS,
+        pool_size=POOL_SIZE,
         seconds_to_drain=wall,
+        core_metrics=core_metrics,
         statuses=dict(Counter(r["status"] for r in rows)),
         valid_400ms=sum(
             r["status"] == "OK/ALLOW" and r["elapsed_ms"] <= 400 for r in rows

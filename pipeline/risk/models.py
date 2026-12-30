@@ -3,9 +3,9 @@ Callers enforce chronological, disjoint, mature splits and live authorization.
 Thresholds use inclusive comparisons and may exceed one to reject all ties.
 """
 
-import lightgbm as lgb
 import numpy as np
 from scipy.special import expit
+from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
 
@@ -83,6 +83,42 @@ def _tree(node, x):
     return out
 
 
+def _export_tree(tree, node=0, scale=1.0, split_index=None, leaf_index=None):
+    if split_index is None:
+        split_index = [0]
+    if leaf_index is None:
+        leaf_index = [0]
+    children_left = tree.children_left[node]
+    if children_left == -1:
+        index = leaf_index[0]
+        leaf_index[0] += 1
+        return {
+            "leaf_index": index,
+            "leaf_count": int(tree.n_node_samples[node]),
+            "leaf_value": float(tree.value[node][0][0] * scale),
+            "leaf_weight": float(tree.weighted_n_node_samples[node]),
+        }
+    index = split_index[0]
+    split_index[0] += 1
+    gain = float(tree.impurity[node] * tree.weighted_n_node_samples[node])
+    return {
+        "decision_type": "<=",
+        "default_left": True,
+        "internal_count": int(tree.n_node_samples[node]),
+        "internal_value": float(tree.value[node][0][0]),
+        "internal_weight": float(tree.weighted_n_node_samples[node]),
+        "missing_type": "None",
+        "split_feature": int(tree.feature[node]),
+        "split_gain": max(0.0, gain),
+        "split_index": index,
+        "threshold": float(tree.threshold[node]),
+        "left_child": _export_tree(tree, children_left, scale, split_index, leaf_index),
+        "right_child": _export_tree(
+            tree, tree.children_right[node], scale, split_index, leaf_index
+        ),
+    }
+
+
 def _raw(model, x):
     if model["name"] == "B0":
         if model["rules"] != "sandbox-points-v1":
@@ -130,24 +166,45 @@ def _candidates(name, x, y, seed):
                 bias=float(reg.intercept_[0]),
             )
     elif name == "B2":
-        dataset = lgb.Dataset(x, label=y)
         for leaves, l2 in ((7, 5), (15, 2), (31, 1)):
-            params = dict(
-                objective="binary",
-                num_leaves=leaves,
-                lambda_l2=l2,
+            estimator = GradientBoostingRegressor(
+                n_estimators=80,
                 learning_rate=0.05,
-                num_threads=1,
-                verbosity=-1,
-                seed=seed,
-                deterministic=True,
-                force_col_wise=True,
+                max_leaf_nodes=leaves,
+                min_samples_leaf=l2,
+                random_state=seed,
             )
-            booster = lgb.train(params, dataset, num_boost_round=80)
-            trees = [
-                tree["tree_structure"] for tree in booster.dump_model()["tree_info"]
-            ]
-            yield dict(name=name, params=params, trees=trees)
+            estimator.fit(x, y)
+            trees = []
+            for index, tree in enumerate(estimator.estimators_):
+                exported = _export_tree(tree[0].tree_, scale=estimator.learning_rate)
+                if index == 0:
+                    initial = float(estimator.init_.constant_[0][0])
+
+                    def add_initial(node):
+                        if "leaf_value" in node:
+                            node["leaf_value"] += initial
+                        else:
+                            add_initial(node["left_child"])
+                            add_initial(node["right_child"])
+
+                    add_initial(exported)
+                trees.append(exported)
+            yield dict(
+                name=name,
+                params={
+                    "deterministic": True,
+                    "force_col_wise": True,
+                    "lambda_l2": float(l2),
+                    "learning_rate": estimator.learning_rate,
+                    "num_leaves": leaves,
+                    "num_threads": 1,
+                    "objective": "binary",
+                    "seed": seed,
+                    "verbosity": -1,
+                },
+                trees=trees,
+            )
     else:
         raise ValueError("unknown candidate")
 

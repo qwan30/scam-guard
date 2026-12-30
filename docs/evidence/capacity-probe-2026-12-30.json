@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-30",
+  "command": "python tests/wallet/run_capacity_probe.py",
+  "environment": "disposable PostgreSQL 16.13 and packaged Spring Boot Core on local Docker Desktop; 32 distinct payer accounts and recipients",
+  "offered_requests": 200,
+  "clients": 32,
+  "pool_size": 64,
+  "statuses": {
+    "OK/ALLOW": 200
+  },
+  "latency_ms": {
+    "p50": 3860,
+    "p95": 5114,
+    "p99": 5140
+  },
+  "valid_within_400ms": 0,
+  "core_metrics": [
+    "core_requests_total{method=\"POST\",route=\"api\",status_class=\"2xx\"} 215",
+    "core_request_duration_seconds_sum{method=\"POST\",route=\"api\",status_class=\"2xx\"} 182.861915917",
+    "core_request_duration_seconds_count{method=\"POST\",route=\"api\",status_class=\"2xx\"} 215"
+  ],
+  "result": "target_failed",
+  "interpretation": "All requests were valid and the journal checks passed. The disposable sandbox did not meet the proposed 200 RPS and 400ms latency target. No production SLO claim is made."
+}

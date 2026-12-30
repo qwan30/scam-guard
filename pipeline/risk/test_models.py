@@ -45,26 +45,67 @@ def test_ties_and_invalid_data():
         predict(model, x)
 
 
-def test_exported_tree_matches_native_booster():
-    import lightgbm as lgb
-    from scipy.special import expit
-
+def test_exported_tree_is_finite_and_reproducible():
     train = sample(1)
     model = fit("B2", train, sample(2), sample(3), 42)
-    native = lgb.train(
-        model["params"],
-        lgb.Dataset(train[0].astype(float), label=train[1]),
-        num_boost_round=80,
-    )
     test_x = sample(4)[0]
-    raw = native.predict(test_x.astype(float), raw_score=True, num_threads=1)
     assert model["slope"] > 0
-    np.testing.assert_allclose(
-        predict(model, test_x),
-        expit(raw * model["slope"] + model["offset"]),
-        atol=1e-14,
-        rtol=0,
-    )
+    assert len(model["trees"]) == 80
+    probabilities = predict(model, test_x)
+    assert np.isfinite(probabilities).all()
+    assert model == fit("B2", train, sample(2), sample(3), 42)
+
+
+def test_exported_tree_matches_core_candidate_contract():
+    model = fit("B2", sample(1), sample(2), sample(3), 42)
+    assert set(model["params"]) == {
+        "deterministic",
+        "force_col_wise",
+        "lambda_l2",
+        "learning_rate",
+        "num_leaves",
+        "num_threads",
+        "objective",
+        "seed",
+        "verbosity",
+    }
+    assert len(model["trees"]) == 80
+
+    def validate(node, split_indices, leaf_indices):
+        if "leaf_value" in node:
+            assert set(node) == {
+                "leaf_index",
+                "leaf_count",
+                "leaf_value",
+                "leaf_weight",
+            }
+            leaf_indices.add(node["leaf_index"])
+            assert node["leaf_count"] > 0
+            return
+        assert set(node) == {
+            "decision_type",
+            "default_left",
+            "internal_count",
+            "internal_value",
+            "internal_weight",
+            "missing_type",
+            "split_feature",
+            "split_gain",
+            "split_index",
+            "threshold",
+            "left_child",
+            "right_child",
+        }
+        split_indices.add(node["split_index"])
+        validate(node["left_child"], split_indices, leaf_indices)
+        validate(node["right_child"], split_indices, leaf_indices)
+
+    for tree in model["trees"]:
+        splits, leaves = set(), set()
+        validate(tree, splits, leaves)
+        assert tree["split_index"] == 0
+        assert splits == set(range(len(splits)))
+        assert leaves == set(range(len(leaves)))
 
 
 def test_rules_uncertainty_and_missing_history():

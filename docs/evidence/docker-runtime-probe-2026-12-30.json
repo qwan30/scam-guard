@@ -1,0 +1,30 @@
+{
+  "timestamp_utc": "2026-12-30T09:39:15.6941833Z",
+  "host": "Windows",
+  "wsl_status": [
+    "Default distribution: docker-desktop",
+    "Default version: 2"
+  ],
+  "wsl_distribution": {
+    "state": "Running",
+    "version": 2,
+    "name": "docker-desktop"
+  },
+  "docker_context": "desktop-linux",
+  "probes": [
+    {
+      "command": "docker version --context desktop-linux --format {{.Server.Version}}|{{.Server.Os}}",
+      "result": "TIMEOUT",
+      "timeout_seconds": 8,
+      "detail": "Docker server API did not return before bounded timeout"
+    },
+    {
+      "command": "docker desktop status",
+      "result": "TIMEOUT",
+      "timeout_seconds": 8,
+      "detail": "Docker Desktop status command did not return before bounded timeout"
+    }
+  ],
+  "interpretation": "Docker Desktop and docker-desktop WSL distribution processes exist, but the Docker server API is unavailable to integration runners",
+  "release_impact": "Docker-dependent database and cross-package integration evidence cannot be refreshed"
+}

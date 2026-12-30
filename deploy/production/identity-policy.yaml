@@ -1,0 +1,27 @@
+api_version: scamguard.production/v1
+kind: IdentityPolicyCandidate
+status: blocked
+owner: WP10/WP14
+provider:
+  name: filled-by-deployment
+  issuer: filled-by-deployment
+  audience: filled-by-deployment
+  jwks_rotation: filled-by-deployment
+session:
+  idle_seconds: 900
+  absolute_seconds: 28800
+  cookie_flags: [HttpOnly, SameSite=Strict, Secure]
+  bind_to_origin: true
+revocation:
+  revoke_on_token_or_tenant_authorization_change: true
+  propagation_target_seconds: 60
+  durable_session_store: filled-by-deployment
+reauthentication:
+  required_after_expiry: true
+  required_before_financial_command: true
+  must_not_replay_command: true
+  user_flow: filled-by-deployment
+verification:
+  evidence: [session rotation, stale cookie rejection, revocation propagation, re-auth without replay]
+  owner: WP10/WP14
+  reviewer: filled-by-deployment

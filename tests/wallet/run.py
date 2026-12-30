@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
-from sandbox import PAYER, T, U, sandbox, uid
+from sandbox import DockerUnavailable, PAYER, T, U, sandbox, uid
 
 OPENAPI = yaml.safe_load(
     (Path(__file__).resolve().parents[2] / "contracts/openapi/openapi.yaml").read_text(
@@ -23,10 +23,15 @@ OPENAPI = yaml.safe_load(
 )
 
 
-def transfer(n=1, amount=5000):
+def transfer(n=1, amount=5000, payer_account=None):
+    recipient = (
+        f"60000000-0000-4000-8000-{n:012d}"
+        if n >= 101
+        else f"40000000-0000-4000-8000-{n:012d}"
+    )
     return dict(
-        payer_account_id=PAYER,
-        recipient_id=f"40000000-0000-4000-8000-{n:012d}",
+        payer_account_id=payer_account or PAYER,
+        recipient_id=recipient,
         amount_minor=amount,
         currency="VND",
         client_reference=uid(),
@@ -597,8 +602,15 @@ def run(w):
     print("PASS restart, pagination, receipt replay")
 
 
-if __name__ == "__main__":
+def main():
     if not __debug__:
         raise SystemExit("Enable assertions")
-    with sandbox() as wallet:
-        run(wallet)
+    try:
+        with sandbox() as wallet:
+            run(wallet)
+    except DockerUnavailable as failure:
+        raise SystemExit(str(failure)) from None
+
+
+if __name__ == "__main__":
+    main()

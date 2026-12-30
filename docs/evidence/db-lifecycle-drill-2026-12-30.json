@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-30",
+  "command": "python tests/db/run.py",
+  "environment": "disposable PostgreSQL 16.13",
+  "result": "passed",
+  "checks": [
+    "clean migration through V55",
+    "upgrade from V1 through V55",
+    "event schema and partition checks",
+    "pg_dump and pg_restore into a fresh database",
+    "restore fence, journal and replay checks"
+  ],
+  "limitations": "This is sandbox evidence. Provider backup expiry, production RPO/RTO and a deployment rollback drill remain open."
+}

@@ -11,6 +11,10 @@
 | E · Operational release | NOT_STARTED. Requires combined workloads, recovery and the complete dossier. |
 | Real pilot | BLOCKED_REAL_PILOT. No external access, real customers or payment authority. |
 
+## Latest local execution boundary
+
+The latest local `gate_a.py` attempt passed Ruff check and format, OpenAPI, Python/TypeScript/Java shared vectors and the 17 contract tests. It stopped at `tests/db/run.py` with `FAIL Docker Linux engine unavailable; start Docker Desktop before database integration` after the bounded five-second SDK preflight. This run does not replace the historical clean-checkout Gate A evidence above and does not change the formal Gate B–E statuses.
+
 ## Reproduce the A checks
 
 The [clean-run excerpt](../evidence/A/9da883df80b92c68ca2b9f05aacfb99860aa1368/local-01/runner.txt) records 17 passing contract tests, 95 OpenAPI operations, 55 decisions, 24 projection, advisory and error cases, and 12 replay cases. Flyway validated all eight migrations on a new PostgreSQL database and on a seeded V1 upgrade. Restore, Gitleaks and OSV passed. A [separate negative run](../evidence/A/9da883df80b92c68ca2b9f05aacfb99860aa1368/local-01/negative.txt) rejected an extra specification, a changed event schema and a stale index.
@@ -18,6 +22,8 @@ The [clean-run excerpt](../evidence/A/9da883df80b92c68ca2b9f05aacfb99860aa1368/l
 The tested commit is `9da883df80b92c68ca2b9f05aacfb99860aa1368`. The following evidence commit records results without changing the executable build. In [traceability](traceability.csv), filter `gate_a_status` for PASS and follow `gate_a_evidence` to the record for each of 57 rows. Multi-gate requirements retain their separate overall status. Refer to the [implementation status](implementation-status.md) for the remaining runtime checks.
 
 Run `python gate_a.py` using [the pinned setup](../README.md). It runs without regeneration. The [contract index](contract-index.json) contains the exact source revision, SHA-256, owners, tests and artifact digests. See [ADR-001–030 and K1–K7](adr/README.md), [the product analysis](industry-analysis.md), [research register](research.md) and [threat model](threat-model.md).
+
+The structural manifest check is `python scripts/release_manifest.py`. A release tag must use `python scripts/release_manifest.py --require-ready`, which fails unless the production manifest and its observability, backup and identity policy artifacts are all marked `ready`. The current candidate intentionally fails this release-only check while Docker integration, SLO and production operations remain open.
 
 | Step | Regression | What the check establishes |
 |---|---|---|

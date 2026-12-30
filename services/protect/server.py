@@ -8,8 +8,10 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4, uuid5
 
 import requests
@@ -18,9 +20,11 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 if __package__:
     from .payee import payee
     from .scam import check, link
+    from .url_scan import UrlScanError, UrlScanner
 else:
     from payee import payee
     from scam import check, link
+    from url_scan import UrlScanError, UrlScanner
 
 ROOT = Path(__file__).parent
 ASSETS = {
@@ -35,6 +39,32 @@ RECIPIENTS = {
     for n, name in enumerate(NAMES, 1)
 }
 TERMINAL = {"POSTED", "CANCELLED", "EXPIRED", "DENIED"}
+
+
+def parse_ca_setting(raw):
+    if raw is None:
+        return True
+    value = raw.strip()
+    lowered = value.lower()
+    if lowered in {"true", "yes", "on", "1"}:
+        return True
+    if lowered in {"false", "no", "off", "0"}:
+        return False
+    if value:
+        return value
+    raise ValueError("PROTECT_CA must be true, false, or a CA bundle path")
+
+
+def parse_session_duration(raw, name, default):
+    if raw is None:
+        return default
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a positive number") from None
+    if not 0 < value <= 86_400:
+        raise ValueError(f"{name} must be between 0 and 86400 seconds")
+    return value
 
 
 class Recovery:
@@ -127,16 +157,28 @@ class Wallet:
         self.pending = None
         self.completion = None
         self.recovery = None
+        self.trace_id = None
 
     def checkpoint(self):
         if self.recovery:
             self.recovery.save(self)
 
+    def trace_headers(self):
+        trace = (
+            self.trace_id
+            if re.fullmatch(r"[0-9a-f]{32}", self.trace_id or "")
+            else uuid4().hex
+        )
+        return {
+            "X-Request-ID": trace,
+            "traceparent": f"00-{trace}-{uuid4().hex[:16]}-01",
+        }
+
     def core(self, path, command=None):
         headers = {
             "Authorization": "Bearer " + self.token,
-            "X-Request-ID": str(uuid4()),
         }
+        headers.update(self.trace_headers())
         body = None
         if command:
             self.checkpoint()
@@ -237,7 +279,7 @@ class Wallet:
                 headers={
                     "Content-Type": media,
                     "Authorization": "Bearer " + self.token,
-                    "X-Request-ID": str(uuid4()),
+                    **self.trace_headers(),
                 },
                 timeout=15,
                 allow_redirects=False,
@@ -576,6 +618,12 @@ class Wallet:
         return result
 
     def perform(self, action, data):
+        if action == "url-scan":
+            raw = data.get("url")
+            try:
+                return UrlScanner().scan(raw).as_dict()
+            except UrlScanError:
+                return {"error": "INVALID_URL"}
         if action in ("payee-verify", "payee-withdraw", "payee-status"):
             return payee(self, action, data)
         if action == "sync-transfer":
@@ -784,10 +832,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def reply(self, status, data, media="application/json", cookie=False):
         payload = data if isinstance(data, bytes) else json.dumps(data).encode()
+        self.response_status = status
+        self.response_outcome = (
+            "error" if isinstance(data, dict) and data.get("error") else "ok"
+        )
         self.send_response(status)
         self.send_header("Content-Type", media + "; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
+        if getattr(self, "trace_id", None):
+            self.send_header("X-Request-ID", self.trace_id)
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
@@ -795,42 +851,97 @@ class Handler(BaseHTTPRequestHandler):
             "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
         )
         if cookie:
+            secure = "; Secure" if self.server.origin.startswith("https://") else ""
             self.send_header(
                 "Set-Cookie",
-                f"protect={self.server.cookie}; HttpOnly; SameSite=Strict; Path=/",
+                f"protect={self.server.cookie}; HttpOnly; SameSite=Strict; Path=/{secure}",
             )
         self.end_headers()
         self.wfile.write(payload)
 
     def do_GET(self):
-        if self.path not in ASSETS:
+        self.trace_id = uuid4().hex
+        started = time.perf_counter()
+        try:
+            return self._do_GET()
+        finally:
+            self.server.record_request(
+                "GET",
+                urlsplit(self.path).path,
+                getattr(self, "response_status", 500),
+                getattr(self, "response_outcome", "error"),
+                time.perf_counter() - started,
+            )
+
+    def _do_GET(self):
+        asset_path = urlsplit(self.path).path
+        if asset_path == "/metrics":
+            return self.reply(
+                200,
+                self.server.metrics_payload(),
+                "text/plain; version=0.0.4",
+            )
+        if asset_path not in ASSETS:
             return self.reply(404, {})
-        file, media = ASSETS[self.path]
+        file, media = ASSETS[asset_path]
         self.reply(200, (ROOT / file).read_bytes(), media)
 
     def do_POST(self):
+        self.trace_id = uuid4().hex
+        started = time.perf_counter()
         try:
-            size = int(self.headers.get("Content-Length", "0"))
+            return self._do_POST()
+        finally:
+            self.server.record_request(
+                "POST",
+                urlsplit(self.path).path,
+                getattr(self, "response_status", 500),
+                getattr(self, "response_outcome", "error"),
+                time.perf_counter() - started,
+            )
+
+    def _do_POST(self):
+        try:
+            if self.path == "/wallet":
+                if self.headers.get("Cookie") != "protect=" + self.server.cookie:
+                    self.close_connection = True
+                    return self.reply(403, {"error": "AUTHENTICATION_REQUIRED"})
+                if (
+                    self.headers.get("Origin") != self.server.origin
+                    or self.headers.get("Content-Type") != "application/json"
+                ):
+                    self.close_connection = True
+                    return self.reply(403, {})
+            elif self.path == "/start":
+                if (
+                    self.headers.get("Origin") != self.server.origin
+                    or self.headers.get("Content-Type") != "application/json"
+                ):
+                    self.close_connection = True
+                    return self.reply(403, {})
+            else:
+                self.close_connection = True
+                return self.reply(403, {})
             if (
                 self.headers.get("Transfer-Encoding")
                 or len(self.headers.get_all("Content-Length", [])) != 1
             ):
+                self.close_connection = True
                 return self.reply(400, {})
-            if size > 2048 and (
-                self.path != "/wallet"
-                or self.headers.get("Cookie") != "protect=" + self.server.cookie
-                or self.headers.get("Origin") != self.server.origin
-                or self.headers.get("Content-Type") != "application/json"
-            ):
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self.close_connection = True
+                return self.reply(400, {})
+            if size > 2048 and self.path != "/wallet":
+                self.close_connection = True
                 return self.reply(403, {})
             if not 0 < size <= 13_384_000:
                 return self.reply(400, {})
+            if self.path == "/wallet" and not self.server.session_valid():
+                self.close_connection = True
+                return self.reply(403, {"error": "AUTHENTICATION_REQUIRED"})
             raw = self.rfile.read(size)
-            if (
-                self.headers.get("Origin") != self.server.origin
-                or self.headers.get("Content-Type") != "application/json"
-            ):
-                return self.reply(403, {})
             data = json.loads(raw)
             if not isinstance(data, dict) or (
                 size > 2048
@@ -859,7 +970,11 @@ class Handler(BaseHTTPRequestHandler):
                     and self.server.start
                     and data.get("code") == self.server.start
                 ):
-                    self.server.start = None
+                    with self.server.session_lock:
+                        self.server.start = None
+                        self.server.cookie = secrets.token_urlsafe(32)
+                        self.server.session_started_at = time.monotonic()
+                        self.server.session_last_seen = self.server.session_started_at
                     return self.reply(200, {}, cookie=True)
                 if (
                     self.path != "/wallet"
@@ -867,8 +982,10 @@ class Handler(BaseHTTPRequestHandler):
                 ):
                     return self.reply(403, {"error": "AUTHENTICATION_REQUIRED"})
                 try:
+                    self.server.wallet.trace_id = self.trace_id
                     result = self.server.wallet.perform(data["action"], data)
                 finally:
+                    self.server.wallet.trace_id = None
                     self.server.wallet.checkpoint()
                 if data["action"] == "open" and "error" not in result:
                     result["reportChoices"] = RECIPIENTS
@@ -903,6 +1020,60 @@ class Handler(BaseHTTPRequestHandler):
 
 class Gateway(ThreadingHTTPServer):
     daemon_threads = False
+    METRIC_ROUTES = frozenset((*ASSETS, "/metrics", "/wallet", "/start"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.metrics_lock = threading.Lock()
+        self.metrics = {}
+
+    def record_request(self, method, route, status, outcome, duration):
+        route = route if route in self.METRIC_ROUTES else "other"
+        status_class = f"{status // 100}xx"
+        key = (method, route, status_class, outcome)
+        with self.metrics_lock:
+            count, total = self.metrics.get(key, (0, 0.0))
+            self.metrics[key] = (count + 1, total + duration)
+
+    def metrics_payload(self):
+        with self.metrics_lock:
+            items = sorted(self.metrics.items())
+        lines = [
+            "# HELP protect_requests_total HTTP requests handled by the Protect gateway",
+            "# TYPE protect_requests_total counter",
+            "# HELP protect_request_duration_seconds Request duration in seconds",
+            "# TYPE protect_request_duration_seconds summary",
+        ]
+        for (method, route, status, outcome), (count, total) in items:
+            labels = (
+                f'method="{method}",route="{route}",'
+                f'status_class="{status}",outcome="{outcome}"'
+            )
+            lines.append(f"protect_requests_total{{{labels}}} {count}")
+            lines.append(
+                f"protect_request_duration_seconds_sum{{{labels}}} {total:.6f}"
+            )
+            lines.append(f"protect_request_duration_seconds_count{{{labels}}} {count}")
+        return ("\n".join(lines) + "\n").encode()
+
+    def session_valid(self, now=None):
+        now = time.monotonic() if now is None else now
+        with self.session_lock:
+            started = self.session_started_at
+            last_seen = self.session_last_seen
+            if started is None or last_seen is None:
+                return False
+            if (
+                now - last_seen >= self.session_idle_seconds
+                or now - started >= self.session_absolute_seconds
+            ):
+                self.cookie = secrets.token_urlsafe(32)
+                self.start = secrets.token_urlsafe(32)
+                self.session_started_at = None
+                self.session_last_seen = None
+                return False
+            self.session_last_seen = now
+            return True
 
     def server_close(self):
         super().server_close()
@@ -912,12 +1083,41 @@ class Gateway(ThreadingHTTPServer):
                 self.wallet.recovery.db.close()
 
 
-def gateway(url, token, *, verify=True, state_path=None, state_key=None):
+def gateway(
+    url,
+    token,
+    *,
+    verify=True,
+    state_path=None,
+    state_key=None,
+    session_idle_seconds=None,
+    session_absolute_seconds=None,
+):
     if (state_path is None) != (state_key is None):
         raise ValueError("Configure both recovery path and key")
     wallet = Wallet(url, token, verify=verify)
     server = Gateway(("127.0.0.1", 0), Handler)
     server.wallet = wallet
+    server.session_lock = threading.Lock()
+    server.session_idle_seconds = parse_session_duration(
+        session_idle_seconds
+        if session_idle_seconds is not None
+        else os.environ.get("PROTECT_SESSION_IDLE_SECONDS"),
+        "PROTECT_SESSION_IDLE_SECONDS",
+        900.0,
+    )
+    server.session_absolute_seconds = parse_session_duration(
+        session_absolute_seconds
+        if session_absolute_seconds is not None
+        else os.environ.get("PROTECT_SESSION_ABSOLUTE_SECONDS"),
+        "PROTECT_SESSION_ABSOLUTE_SECONDS",
+        28_800.0,
+    )
+    if server.session_absolute_seconds < server.session_idle_seconds:
+        server.server_close()
+        raise ValueError("Absolute session lifetime must be at least the idle lifetime")
+    server.session_started_at = None
+    server.session_last_seen = None
     if state_path is not None:
         try:
             wallet.recovery = Recovery(state_path, state_key, wallet)
@@ -934,7 +1134,7 @@ if __name__ == "__main__":
     with gateway(
         os.environ["PROTECT_CORE"],
         os.environ["PROTECT_TOKEN"],
-        verify=os.environ.get("PROTECT_CA", True),
+        verify=parse_ca_setting(os.environ.get("PROTECT_CA")),
         state_path=os.environ["PROTECT_STATE_PATH"],
         state_key=base64.b64decode(os.environ["PROTECT_STATE_KEY"], validate=True),
     ) as app:

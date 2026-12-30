@@ -1,6 +1,7 @@
 """Ephemeral PostgreSQL and loopback-only Java wallet for WP02 checks."""
 
 import base64
+import docker
 import hashlib
 import hmac
 import json
@@ -29,8 +30,26 @@ U = "10000000-0000-4000-8000-000000000001"
 PAYER = "20000000-0000-4000-8000-000000000001"
 
 
+class DockerUnavailable(RuntimeError):
+    """Raised when the local Docker Linux engine cannot be reached."""
+
+
 def uid():
     return str(uuid.uuid4())
+
+
+def require_docker():
+    client = None
+    try:
+        client = docker.from_env(timeout=5)
+        client.ping()
+    except docker.errors.DockerException as failure:
+        raise DockerUnavailable(
+            "Docker Linux engine unavailable; start Docker Desktop before running wallet integration"
+        ) from failure
+    finally:
+        if client is not None:
+            client.close()
 
 
 def b64(data):
@@ -199,6 +218,7 @@ def migrate(core, port, password):
 
 @contextmanager
 def sandbox(*, tls=False, previous=None):
+    require_docker()
     password = secrets.token_urlsafe(32)
     testcontainers_config.ryuk_disabled = True
     pg = DockerContainer(IMAGE).with_env("POSTGRES_PASSWORD", password)

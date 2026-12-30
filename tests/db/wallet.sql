@@ -1,3 +1,9 @@
+DO $$
+BEGIN
+    ASSERT EXISTS (SELECT FROM pg_indexes WHERE schemaname='public' AND indexname='transfer_owner_lookup');
+END
+$$;
+
 BEGIN;
 DO $$
 DECLARE

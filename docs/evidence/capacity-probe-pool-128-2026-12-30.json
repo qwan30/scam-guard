@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-30",
+  "command": "WALLET_DB_POOL_SIZE=128 CAPACITY_RATE=200 CAPACITY_CLIENTS=32 python tests/wallet/run_capacity_probe.py",
+  "environment": "disposable PostgreSQL 16.13 and packaged Spring Boot Core on local Docker Desktop; 32 distinct payer accounts and recipients",
+  "offered_requests": 200,
+  "clients": 32,
+  "pool_size": 128,
+  "statuses": {"OK/ALLOW": 200},
+  "latency_ms": {"p50": 3438, "p95": 5071, "p99": 5089},
+  "valid_within_400ms": 0,
+  "result": "target_failed",
+  "interpretation": "Increasing the pool from the default 64 to 128 improved p95 in this run, but the 400ms target still failed for every request. The experiment does not justify changing the production default without a connection-budget review."
+}

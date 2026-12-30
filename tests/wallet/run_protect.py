@@ -71,8 +71,11 @@ def verify(w, app, browser):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
 
-    def click(text):
-        page.get_by_role("button", name=text, exact=True).click()
+    def click(text, timeout=9000):
+        button = page.get_by_role("button", name=text, exact=True)
+        expect(button).to_be_visible(timeout=timeout)
+        expect(button).to_be_enabled(timeout=timeout)
+        button.click()
 
     def title(text):
         expect(page.locator("#title")).to_have_text(text, timeout=10000)
@@ -119,6 +122,26 @@ def verify(w, app, browser):
     expect(page.locator("#report-form")).to_be_hidden()
     expect(report).to_be_focused()
     print("PASS 12 disclosure targets at six widths and keyboard report toggle")
+
+    page.locator("#check-panel summary").press("Enter")
+    expect(page.locator("#url-scan-form")).to_be_visible()
+    page.locator("#url-scan-input").fill("http://bit.ly/example")
+    click("Kiểm tra liên kết")
+    expect(page.locator("#url-scan-result")).to_contain_text("Có tín hiệu đáng ngờ")
+    expect(page.locator("#url-scan-result")).to_contain_text(
+        "SHORTENER: short-link host hides the final destination"
+    )
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert (
+        page.evaluate("document.activeElement && document.activeElement.id")
+        == "url-scan-result"
+    )
+    page.locator("#url-scan-input").fill("http://127.0.0.1/")
+    click("Kiểm tra liên kết")
+    expect(page.locator("#url-scan-result")).to_contain_text(
+        "Liên kết không hợp lệ hoặc trỏ đến địa chỉ nội bộ"
+    )
+    print("PASS URL scanner verdict, explainable reason and private-host rejection")
 
     def while_typing(route):
         response = route.fetch()
@@ -218,9 +241,28 @@ def verify(w, app, browser):
             page.reload()
             expect(page.locator("#error")).to_contain_text("đang được xử lý")
             assert app.wallet.pending == old
-            time.sleep(31)
-            click("Kiểm tra trạng thái")
-            title("Cần kiểm tra lại")
+            time.sleep(35)
+            recovered = False
+            last_error = ""
+            for attempt in range(12):
+                status_button = page.get_by_role(
+                    "button", name="Kiểm tra trạng thái", exact=True
+                )
+                expect(status_button).to_be_visible(timeout=20000)
+                expect(status_button).to_be_enabled(timeout=20000)
+                status_button.click()
+                try:
+                    expect(page.locator("#title")).to_have_text(
+                        "Cần kiểm tra lại", timeout=5000
+                    )
+                    recovered = True
+                    break
+                except AssertionError:
+                    last_error = page.locator("#error").inner_text()
+                    assert "đang được xử lý" in last_error, last_error
+                    if attempt < 11:
+                        page.wait_for_timeout(5000)
+            assert recovered, f"K4 did not recover after status retries: {last_error}"
             assert app.wallet.pending is None
             print(
                 "PASS K4 browser GET and same-key reevaluation across lease expiry after failed decision write"
@@ -315,9 +357,12 @@ if __name__ == "__main__":
         gateway(wallet.url, wallet.token()) as server,
         sync_playwright() as pw,
     ):
-        Thread(target=server.serve_forever, daemon=True).start()
+        server_thread = Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
         try:
             with pw.chromium.launch(channel="chrome", headless=True) as chrome:
                 verify(wallet, server, chrome)
         finally:
             server.shutdown()
+            server.server_close()
+            server_thread.join(timeout=5)

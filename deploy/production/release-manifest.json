@@ -1,0 +1,116 @@
+{
+  "api_version": "scamguard.production/v1",
+  "kind": "ReleaseManifest",
+  "release": {
+    "scope": "production-candidate",
+    "status": "blocked",
+    "source_commit": "filled-by-ci",
+    "built_at": "filled-by-ci"
+  },
+  "components": {
+    "core": {
+      "artifact": "services/core/target/wallet-1.0.0.jar",
+      "readiness": "GET /actuator/health reports Core process and database connectivity. Run the migration and smoke checks separately before traffic. Set WALLET_DB_POOL_SIZE per replica so aggregate pools remain below PostgreSQL max_connections"
+    },
+    "protect": {
+      "artifact": "services/protect/server.py",
+      "readiness": "tests/wallet/run_protect.py against installed Chrome and disposable PostgreSQL"
+    },
+    "database": {
+      "artifact": "services/core/src/main/resources/db/migration",
+      "readiness": "tests/db/run.py on a clean database and a V1 upgrade"
+    }
+  },
+  "dependency_gate": {
+    "command": "python scripts/dependency_gate.py",
+    "policy": "docs/dependency-policy.json",
+    "runbook": "docs/runbooks/dependency-release-gate.md",
+    "scan_scope": "recursive repository source scan; checked-in manifests are required",
+    "required_exception_fields": [
+      "owner",
+      "mitigation",
+      "expires",
+      "recheck_after",
+      "last_scan"
+    ]
+  },
+  "operations": {
+    "session_rotation": {
+      "status": "sandbox_verified",
+      "evidence": [
+        "wp/WP10/restart-run.txt",
+        "services/protect/test_server.py",
+        "docs/runbooks/session-rotation.md",
+        "deploy/production/identity-policy.yaml"
+      ],
+      "remaining": "Production identity-provider session revocation and user-facing re-authentication remain outside the loopback gateway"
+    },
+    "telemetry": {
+      "status": "partial",
+      "evidence": [
+        "services/protect/server.py",
+        "services/protect/test_server.py",
+        "services/core/src/main/java/sentinel/CoreMetrics.java",
+        "services/core/src/test/java/sentinel/MetricsHttpTest.java",
+        "docs/runbooks/telemetry.md",
+        "deploy/production/observability.yaml"
+      ],
+      "remaining": "Scraping, alert routing, retention and production dashboard ownership need an approved runtime deployment"
+    },
+    "slo": {
+      "status": "partial",
+      "evidence": [
+        "docs/runbooks/slo-map.yaml",
+        "docs/evidence/capacity-probe-2026-12-30.json",
+        "docs/evidence/capacity-probe-rerun-2026-12-30.json",
+        "docs/evidence/capacity-probe-matrix-2026-12-30.json",
+        "tests/wallet/run_capacity_probe.py"
+      ],
+      "remaining": "The latest 200 RPS sandbox burst with 32 distinct payer fixtures measured p95 5299ms and 0/200 requests within 400ms with the Core Hikari pool at 64. A pool-size experiment at 128 measured p95 5071ms, still failing the target. Repeat on selected production hardware after capacity work and record alert thresholds"
+    },
+    "backup_restore": {
+      "status": "sandbox_verified",
+      "evidence": [
+        "wp/WP12/restore-run.txt",
+        "docs/evidence/db-lifecycle-drill-2026-12-30.json",
+        "tests/db/run.py",
+        "deploy/production/backup-policy.yaml"
+      ],
+      "remaining": "Provider backup expiry and measured RPO/RTO remain unverified"
+    },
+    "rollback": {
+      "status": "runbook_ready",
+      "evidence": [
+        "docs/runbooks/rollback.md"
+      ],
+      "remaining": "Run the drill against the selected deployment artifacts before release"
+    },
+    "docker_integration": {
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/docker-runtime-probe-2026-12-30.json",
+        "docs/runbooks/docker-runtime-recovery.md",
+        "tests/test_docker_preflight.py",
+        "tests/db/run.py",
+        "tests/wallet/sandbox.py",
+        "docs/evidence/docker-runtime-probe-2026-12-30-rerun.json"
+      ],
+      "remaining": "Restore a responsive Docker Linux engine, then rerun database lifecycle, cross-package and capacity evidence"
+    }
+  },
+  "deployment": {
+    "platform": "filled-by-deployment",
+    "core": "Immutable image digest plus /actuator/health and /actuator/metrics",
+    "protect": "Immutable image digest plus browser smoke and session rotation checks",
+    "database": "Managed PostgreSQL with forward-only migration, backup retention and restore verification",
+    "health_checks": [
+      "Core GET /actuator/health",
+      "Protect GET /metrics",
+      "Synthetic browser smoke"
+    ],
+    "rollback_target": "Previously verified release manifest and compatible schema",
+    "observability": "deploy/production/observability.yaml",
+    "backup_policy": "deploy/production/backup-policy.yaml",
+    "identity_policy": "deploy/production/identity-policy.yaml"
+  }
+}

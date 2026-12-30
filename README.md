@@ -4,6 +4,31 @@ WP01 defines the sandbox contract between a simulated payment host, Core, Risk a
 
 Follow [the gate record](docs/release-gates.md), [implementation status](docs/implementation-status.md), [decisions](docs/adr/README.md) and [traceability](docs/traceability.csv). The [contract index](docs/contract-index.json) binds the specification commit and file digests to the owning work packages.
 
+The Protect sandbox includes an offline, explainable URL check. See [threat-intel.md](docs/threat-intel.md) for its safety boundary and the reviewed feed references.
+
+The Protect UI follows the supplied MoMo wallet reference system with a light mobile-first shell, pastel gradient header, magenta actions and mobile bottom navigation. See [DESIGN.md](DESIGN.md) for the current visual direction.
+
+The current production-readiness evidence and open dependency blockers are tracked in [production-readiness.md](docs/production-readiness.md).
+
+## Current capabilities
+
+The Protect sandbox currently provides the following user-facing capabilities.
+
+- Simulated wallet sessions with recipient selection, amount validation, balance checks, risk evaluation, confirmation, cancellation, stable receipts and recovery after a lost response.
+- Consent-based recipient name comparison with refresh and withdrawal.
+- Optional scam checks for text and PNG/JPEG evidence, including consent, asynchronous status, cancellation, withdrawal, transfer linking and deletion receipts.
+- An offline URL scanner with canonicalization, private-host rejection, explainable reasons, score, action and provider provenance. It never opens the supplied URL.
+- Scam reports with optional image consent, report lookup and history.
+- Post-transfer support incidents with status timeline, additional evidence requests and incident appeals.
+- Transfer appeals and support-outcome appeals.
+- Notification inbox pagination and acknowledgement.
+- Loopback session bootstrap with per-bootstrap cookie rotation, configurable idle and absolute expiry, fresh bootstrap after expiry, Origin checks, HttpOnly session cookies, CSP, encrypted persistent recovery state and tenant-scoped Core contracts.
+- Bounded Prometheus text metrics at the loopback `/metrics` endpoint with opaque request IDs and W3C trace context forwarded to Core.
+
+The wider repository also contains the Spring Boot wallet Core, PostgreSQL/Flyway ledger and audit model, review queue and analyst workflows, evidence and report services, reconciliation flows, investigation workers, synthetic payment simulation and offline risk/feature experiments. Their integration status is tracked in [implementation-status.md](docs/implementation-status.md). Research and simulator dependencies are not part of the Protect gateway runtime.
+
+Protect session defaults are 15 minutes idle and 8 hours absolute. Set `PROTECT_SESSION_IDLE_SECONDS` and `PROTECT_SESSION_ABSOLUTE_SECONDS` to positive values when running the gateway. The absolute lifetime must be at least the idle lifetime. Expiry returns `AUTHENTICATION_REQUIRED`, invalidates the cookie and requires a fresh one-time `/start` bootstrap without replaying a financial command.
+
 ## Run Contract Alpha
 
 Use a full Git checkout with Python 3.12.10, Node 22.21.0 and npm, JDK 21, Maven 3.9.9, Docker with Linux containers, Gitleaks 8.30.1 and OSV-Scanner 2.7.1 on PATH. Dependencies and advisory queries require network access. The tests use generated credentials, synthetic data and a temporary PostgreSQL 16.13 container bound to a random loopback port. No provider key or customer data is needed.
@@ -14,7 +39,7 @@ py -3.12 -m venv .venv
 .venv/Scripts/python gate_a.py
 ```
 
-On Windows use `git clone --config core.longpaths=true` when cloning into a long path because an archived image has a long filename. On Linux use `python3.12 -m venv .venv`, activate the environment, install the same requirements and run `make gate-a`. CI runs the same Python entry point. It fails on missing tools, uncommitted files or an unsuccessful subprocess.
+On Windows use `git clone --config core.longpaths=true` when cloning into a long path because an archived image has a long filename. On Linux use `python3.12 -m venv .venv`, activate the environment, install the same requirements and run `make gate-a`. CI runs the same Python entry point and then runs the Protect real-user browser suite with Playwright Chromium. It fails on missing tools, uncommitted files or an unsuccessful subprocess.
 
 ## Change a contract
 
@@ -36,6 +61,6 @@ osv-scanner scan source -L services/core/pom.xml
 
 The [runner](tests/wallet/run.py) migrates an isolated database, seeds two tenants and balanced opening entries, starts the packaged Java service on loopback and sends signed requests. It terminates and restarts that JVM during recovery tests. The database and application credentials are ephemeral. Use the generated data only. The runner closes the service and container at the end. Check `wallet-server.log` locally for startup failures.
 
-For a separate sandbox host, apply [Flyway migrations](services/core/src/main/resources/db/migration) as the migration owner. Provision a non-owner login inheriting `sentinel_wallet`, live sessions and `CONSUMER` grants scoped to `WALLET`. Use [the test seed](tests/wallet/seed.sql) only in an empty disposable instance. Set `WALLET_DATABASE_URL` (JDBC), `WALLET_DATABASE_USER`, `WALLET_DATABASE_PASSWORD` and two independent Base64 secrets of at least 32 random bytes each, `WALLET_JWT_KEY` and `WALLET_HMAC_KEY`. Keep the HMAC key stable across restarts for replay. Start `java -jar services/core/target/wallet-1.0.0.jar`. The default endpoint is `http://127.0.0.1:8080/api/v1`.
+For a separate sandbox host, apply [Flyway migrations](services/core/src/main/resources/db/migration) as the migration owner. Provision a non-owner login inheriting `sentinel_wallet`, live sessions and `CONSUMER` grants scoped to `WALLET`. Use [the test seed](tests/wallet/seed.sql) only in an empty disposable instance. Set `WALLET_DATABASE_URL` (JDBC), `WALLET_DATABASE_USER`, `WALLET_DATABASE_PASSWORD`, optional `WALLET_DB_POOL_SIZE` (default `64`) and two independent Base64 secrets of at least 32 random bytes each, `WALLET_JWT_KEY` and `WALLET_HMAC_KEY`. For multiple Core replicas, size `WALLET_DB_POOL_SIZE` so the sum of all pools stays below PostgreSQL `max_connections` after reserving administrative and worker connections. Keep the HMAC key stable across restarts for replay. Start `java -jar services/core/target/wallet-1.0.0.jar`. The default endpoint is `http://127.0.0.1:8080/api/v1`.
 
 [Sandbox.token](tests/wallet/sandbox.py) illustrates HS256 credentials with issuer `https://sandbox.sentinel.invalid`, audience `sentinel-wallet`, expiry and UUID claims `tenant_id`, `sub` and `sid`. Use the [OpenAPI](contracts/openapi/openapi.yaml) request ID, idempotency key and exact ETag on updates. After a lost reply, retry with the same key, body, reference and original precondition. Use GET for the latest state. The [WP02 report](wp/WP02/exit.md) covers simulated Risk and review inputs, the commands exercised and remaining Gate B dependencies.

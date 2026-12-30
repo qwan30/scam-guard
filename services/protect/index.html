@@ -1,189 +1,116 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chuyển tiền · ScamGuard</title>
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d41478">
+<title>ScamGuard · Ví mô phỏng an toàn</title>
+<link rel="stylesheet" href="/style.css?v=20261229">
+<script src="/app.js" defer></script>
 <script src="/checks.js" defer></script>
 </head>
 <body>
-<header><div><strong>ScamGuard</strong> <span>Ví mô phỏng</span></div></header>
-<main>
-<p class="eyebrow">CHUYỂN TIỀN</p>
-<section aria-labelledby="title">
-<h1 id="title" tabindex="-1">Đang kiểm tra trạng thái…</h1>
-<p role="alert" id="error"></p>
-<form id="draft" hidden>
-<p>Số dư khả dụng</p><strong class="money" id="balance"></strong>
-<label for="recipient">Người nhận mô phỏng</label>
-<select id="recipient" required></select>
-<label for="amount">Số tiền (VND)</label>
-<input id="amount" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" required aria-describedby="hint">
-<small id="hint">Nhập số nguyên, không dùng dấu phân cách.</small>
-<button>Kiểm tra giao dịch</button>
-</form>
-<div id="detail" hidden>
-<strong class="money" id="value"></strong><p id="payee"></p>
-<p id="notice"></p><p id="expiry"></p><p id="receipt"></p>
-<details id="support" hidden>
-<summary>Nghi ngờ bị lừa sau khi chuyển tiền?</summary>
-<p>Dừng chuyển thêm tiền. Giữ lại tin nhắn, ảnh và biên nhận. Tự tìm kênh chính thức của ngân hàng để liên hệ ngay. Không gọi số hay mở liên kết trong tin nhắn đáng ngờ.</p>
-<p>Yêu cầu này chỉ áp dụng cho giao dịch trên. Việc gửi yêu cầu không tự động hoàn tiền và không bảo đảm thu hồi được tiền.</p>
-<button type="button" id="submit-incident">Gửi yêu cầu hỗ trợ giao dịch này</button>
-<p id="support-result" role="status"></p>
-</details>
-<details id="dispute" hidden>
-<summary>Giao dịch bị từ chối nhầm?</summary>
-<p>Bạn có thể đề nghị xem xét quyết định từ chối. Khiếu nại không mở lại giao dịch và không chuyển tiền.</p>
-<button type="button" id="appeal-transfer">Khiếu nại quyết định từ chối</button>
-</details>
-<form id="proof" hidden>
-<label for="code">Mã xác minh từ dịch vụ mô phỏng</label>
-<input id="code" required autocomplete="off" maxlength="128">
-<button>Xác minh danh tính</button>
-</form>
-</div>
-<div id="actions"></div>
-<p role="status" id="progress"></p>
-</section>
-<details id="payee-panel" hidden>
-<summary>Đối chiếu tên người nhận (tùy chọn)</summary>
-<p id="payee-target"></p>
-<p id="payee-status" role="status" aria-atomic="true" tabindex="-1"></p>
-<p>Ví hiển thị tên gợi nhớ. Danh bạ mô phỏng so sánh tên dự kiến đã lưu cho tài khoản với tên đăng ký. Tên gợi nhớ có thể khác cả hai tên này. Tên khớp không chứng minh ảnh là thật hay người nhận đáng tin. Hãy gọi theo số bạn đã biết để xác nhận tên, tài khoản và số tiền.</p>
-<small id="payee-scope">Sự đồng ý áp dụng cho các lần đối chiếu tên đến khi bạn rút lại. Mỗi lần bạn đều phải chọn đối chiếu. Ví không đổi người nhận hoặc chuyển tiền khi đối chiếu.</small>
-<div id="payee-controls" hidden>
-<label class="permission"><input type="checkbox" id="payee-consent" autocomplete="off" aria-describedby="payee-target payee-scope">Tôi đồng ý cho ví đối chiếu tên người nhận của giao dịch này với danh bạ mô phỏng.</label>
-<button id="payee-verify" type="button" disabled>Đối chiếu tên</button>
-</div>
-<button id="payee-refresh" type="button" class="secondary">Cập nhật kết quả đối chiếu</button>
-<button id="payee-withdraw" type="button" class="secondary" hidden>Rút lại sự đồng ý đối chiếu tên</button>
-</details>
-<section id="check" aria-labelledby="check-title" hidden>
-<h2 id="check-title">Kiểm tra dấu hiệu lừa đảo</h2>
-<details id="check-panel">
-<summary>Kiểm tra tin nhắn hoặc ảnh trước khi trả tiền</summary>
-<p>Kiểm tra là tùy chọn. Chỉ khi bạn chọn gắn ảnh, ví mới liên kết ảnh với giao dịch. Thao tác này không chuyển tiền.</p>
-<p id="check-warning" role="alert"></p>
-<div role="status" aria-atomic="true" tabindex="-1" id="check-result">
-<p id="check-status"></p>
-<p id="check-advice"></p>
-<small id="check-reference"></small>
-</div>
-<p id="check-link-status" role="status"></p>
-<button type="button" id="check-link" aria-describedby="check-link-status check-reference" hidden>Gắn ảnh và đánh giá lại</button>
-<form id="check-form" hidden autocomplete="off">
-<small id="check-privacy">Chỉ dùng dữ liệu mô phỏng. Che thông tin cá nhân, mật khẩu và mã OTP trước khi gửi.</small>
-<label for="check-text">Nội dung tin nhắn (tối đa 4.096 ký tự)</label>
-<textarea id="check-text" rows="4" maxlength="4096" spellcheck="false" autocorrect="off" aria-describedby="check-privacy"></textarea>
-<label for="check-image">Ảnh thay cho tin nhắn hoặc gửi kèm</label>
-<small id="check-size">Một ảnh PNG hoặc JPEG, tối đa 10 MB.</small>
-<input id="check-image" type="file" accept="image/png,image/jpeg" aria-describedby="check-size check-privacy">
-<label class="permission"><input id="check-consent" type="checkbox" required>Tôi đồng ý cho ScamGuard đọc và xử lý nội dung đã chọn để kiểm tra dấu hiệu lừa đảo.</label>
-<button id="check-submit" disabled>Gửi kiểm tra</button>
-</form>
-<button type="button" id="check-refresh" class="secondary" hidden>Cập nhật kết quả kiểm tra</button>
-<button type="button" id="check-cancel" hidden>Hủy kiểm tra</button>
-<button type="button" id="check-withdraw" class="secondary" hidden>Rút lại sự đồng ý kiểm tra</button>
-<button type="button" id="check-new" hidden>Kiểm tra nội dung khác</button>
-</details>
-</section>
-<section id="privacy" aria-labelledby="deletion-title" hidden>
-<h2 id="deletion-title">Quyền riêng tư</h2>
-<details id="deletion-panel">
-<summary>Biên nhận xóa ảnh</summary>
-<p>Sau khi rút lại sự đồng ý, bạn vẫn có thể theo dõi việc xóa ảnh. Mỗi biên nhận tương ứng với một ảnh.</p>
-<p id="deletion-status" role="status" tabindex="-1"></p>
-<ol id="deletion-list"></ol>
-<button id="deletion-older" type="button" hidden>Xem biên nhận cũ hơn</button>
-<button id="deletion-latest" type="button" class="secondary">Cập nhật từ mới nhất</button>
-</details>
-</section>
-<section aria-labelledby="report-title">
-<h2 id="report-title">Báo cáo dấu hiệu lừa đảo</h2>
-<details id="report-panel">
-<summary>Gửi báo cáo hoặc tra cứu kết quả</summary>
-<p>Chọn người nhận nếu bạn chưa chuyển tiền. Báo cáo không hủy giao dịch, khóa tài khoản hay tự động hoàn tiền.</p>
-<form id="report-form">
-<label for="report-subject">Đối tượng báo cáo</label>
-<select id="report-subject" required></select>
-<label for="report-reason">Dấu hiệu bạn nhận thấy</label>
-<select id="report-reason" required>
-<option value="">Chọn dấu hiệu</option>
-<option value="IMPERSONATION">Mạo danh</option>
-<option value="URGENT_PAYMENT">Thúc ép chuyển tiền</option>
-<option value="SUSPECTED_SCAM">Dấu hiệu lừa đảo khác</option>
-</select>
-<label for="report-file">Đính kèm ảnh mô phỏng (không bắt buộc)</label>
-<small id="report-hint">PNG hoặc JPEG, tối đa 10 MB. Không gửi dữ liệu cá nhân, mật khẩu hay mã OTP.</small>
-<input id="report-file" type="file" accept="image/png,image/jpeg" aria-describedby="report-hint">
-<label class="permission" id="report-permission" hidden><input type="checkbox" id="report-consent">Tôi đồng ý cho ScamGuard xử lý ảnh để kiểm tra bằng chứng và đính kèm ảnh vào báo cáo khi tôi nhấn Gửi báo cáo.</label>
-<button>Gửi báo cáo</button>
-</form>
-<ul id="report-history"></ul>
-<form id="report-lookup">
-<label for="report-id">Mã báo cáo</label>
-<input id="report-id" maxlength="36" required autocomplete="off" spellcheck="false">
-<button class="secondary">Tra cứu báo cáo</button>
-</form>
-<p role="status" id="report-result"></p>
-</details>
-</section>
-<section id="tracking" aria-labelledby="tracking-title">
-<h2 id="tracking-title">Theo dõi yêu cầu hỗ trợ</h2>
-<form id="lookup">
-<label for="reference">Mã yêu cầu</label>
-<input id="reference" required maxlength="36" autocomplete="off" spellcheck="false">
-<button type="submit" class="secondary">Tra cứu yêu cầu</button>
-</form>
-<p role="status" id="incident-state"></p>
-<details id="dispute-outcome" hidden>
-<summary>Bạn không đồng ý với kết quả?</summary>
-<p>Khiếu nại sẽ gắn với kết quả đang hiển thị. Việc xem xét không tự động hoàn tiền.</p>
-<button type="button" id="appeal-incident">Khiếu nại kết quả hỗ trợ</button>
-</details>
-<ol id="timeline"></ol>
-<button type="button" class="secondary" id="earlier" hidden>Xem lịch sử trước đó</button>
-</section>
-<section id="appeals" aria-labelledby="appeal-title">
-<h2 id="appeal-title">Theo dõi khiếu nại</h2>
-<p id="appeal-update" role="status"></p>
-<ul id="appeal-receipts"></ul>
-<form id="appeal-lookup">
-<label for="appeal-ref">Mã khiếu nại</label>
-<input id="appeal-ref" required maxlength="36" autocomplete="off" spellcheck="false">
-<button type="submit" class="secondary">Tra cứu khiếu nại</button>
-</form>
-<p id="appeal-state" role="status"></p>
-</section>
-<section id="inbox" aria-labelledby="inbox-title">
-<h2 id="inbox-title">Thông báo</h2>
-<p>Thông báo ghi nhận từng thời điểm. Hãy kiểm tra trạng thái giao dịch hiện tại trước khi thao tác.</p>
-<button type="button" class="secondary" id="latest">Xem thông báo mới nhất</button>
-<p role="status" tabindex="-1" id="inbox-status"></p>
-<ol id="messages"></ol>
-<button type="button" class="secondary" id="older" hidden>Xem thông báo cũ hơn</button>
-</section>
-<dialog id="supplement" aria-labelledby="supplement-title">
-<h2 id="supplement-title" tabindex="-1" autofocus>Bổ sung bằng chứng</h2>
-<small id="supplement-ref"></small>
-<p id="supplement-deadline"></p>
-<p>Chuyên viên đề nghị kiểm tra ảnh. Bạn có thể từ chối. Phản hồi không gia hạn thời gian chờ và không chuyển tiền.</p>
-<p id="supplement-status" tabindex="-1" role="status"></p>
-<div id="supplement-picker" hidden>
-<label for="supplement-file">Chọn ảnh mô phỏng</label>
-<small id="supplement-hint">Một ảnh PNG hoặc JPEG tối đa 10 MB. Không dùng thông tin thật, mật khẩu hoặc mã OTP.</small>
-<input id="supplement-file" type="file" accept="image/png,image/jpeg" aria-describedby="supplement-hint supplement-warning">
-<p id="supplement-warning" role="alert"></p>
-<label class="permission"><input type="checkbox" id="supplement-consent">Tôi đồng ý cho ScamGuard đọc và xử lý ảnh này để kiểm tra bằng chứng. Chỉ gửi cho chuyên viên phụ trách khi tôi xác nhận ở bước sau.</label>
-<button type="button" id="supplement-upload" disabled>Tải ảnh lên để kiểm tra</button>
-</div>
-<button type="button" id="supplement-send" hidden>Xác nhận gửi ảnh cho chuyên viên</button>
-<button type="button" id="supplement-refresh" hidden>Kiểm tra lại trạng thái</button>
-<button type="button" id="supplement-withdraw" class="secondary" hidden>Rút lại sự đồng ý</button>
-<button type="button" id="supplement-decline" class="secondary" hidden>Từ chối yêu cầu</button>
-<button type="button" id="supplement-close" class="secondary">Đóng</button>
-</dialog>
-<footer>Chỉ dùng dữ liệu mô phỏng. Không có tiền thật được chuyển.</footer>
+<a class="skip-link" href="#title">Bỏ qua điều hướng</a>
+<header class="app-header">
+  <div class="app-header__inner">
+    <a class="brand" href="#title" aria-label="ScamGuard, về đầu trang">
+      <span class="brand__mark" aria-hidden="true">S</span>
+      <span class="brand__text"><strong>ScamGuard</strong><small>Ví mô phỏng an toàn</small></span>
+    </a>
+    <div class="app-header__meta">
+      <span class="environment"><span class="status-dot" aria-hidden="true"></span>Môi trường mô phỏng</span>
+      <span class="header-note">Không có tiền thật</span>
+    </div>
+  </div>
+</header>
+
+<nav class="section-nav" aria-label="Điều hướng nhanh">
+  <div class="section-nav__inner">
+    <a href="#transfer-heading">Chuyển tiền</a>
+    <a href="#check">Kiểm tra lừa đảo</a>
+    <a href="#report-title">Báo cáo</a>
+    <a href="#tracking-title">Hỗ trợ</a>
+  </div>
+</nav>
+
+<nav class="bottom-nav" aria-label="Điều hướng di động">
+  <a href="#title">Trang chủ</a>
+  <a href="#transfer-heading">Chuyển tiền</a>
+  <a href="#check">Chống lừa đảo</a>
+  <a href="#tracking-title">Hỗ trợ</a>
+</nav>
+
+<main id="main-content" tabindex="-1">
+  <div class="page-intro">
+    <div>
+      <h1 id="title" tabindex="-1">Đang kiểm tra trạng thái…</h1>
+      <p id="app-status-copy" class="page-intro__lead">Kiểm tra trước, hiểu rõ sau, rồi mới quyết định chuyển tiền.</p>
+    </div>
+    <div class="safety-badge" aria-label="Bảo vệ trong phiên này">
+      <span class="safety-badge__icon" aria-hidden="true">✓</span>
+      <span><strong>Kiểm soát an toàn</strong><small>Luôn yêu cầu xác nhận trước khi chuyển</small></span>
+    </div>
+  </div>
+  <p role="alert" id="error"></p>
+
+  <div class="workspace-shell">
+    <div class="workspace-main">
+      <section class="transfer-card" aria-labelledby="transfer-heading">
+        <div class="section-heading">
+          <div><span class="section-kicker">GIAO DỊCH MỚI</span><h2 id="transfer-heading">Tạo yêu cầu chuyển tiền</h2></div>
+          <span id="app-status-chip" class="state-pill state-pill--neutral">Chưa bắt đầu</span>
+        </div>
+        <ol class="stepper" aria-label="Các bước chuyển tiền">
+          <li class="stepper__item stepper__item--active" data-step="1"><span>1</span><strong>Người nhận</strong></li>
+          <li class="stepper__item" data-step="2"><span>2</span><strong>Kiểm tra</strong></li>
+          <li class="stepper__item" data-step="3"><span>3</span><strong>Xác nhận</strong></li>
+        </ol>
+        <form id="draft" hidden>
+          <div class="balance-row"><span>Số dư khả dụng</span><strong class="money" id="balance"></strong></div>
+          <div class="form-grid">
+            <div><label for="recipient">Người nhận mô phỏng</label><select id="recipient" required></select></div>
+            <div><label for="amount">Số tiền (VND)</label><input id="amount" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" required aria-describedby="hint"><small id="hint">Nhập số nguyên, không dùng dấu phân cách.</small></div>
+          </div>
+          <button class="primary-action">Kiểm tra giao dịch</button>
+        </form>
+        <div id="detail" hidden>
+          <div class="transaction-summary"><div><span class="summary-label">Số tiền</span><strong class="money" id="value"></strong></div><div><span class="summary-label">Người nhận</span><p id="payee"></p></div></div>
+          <div class="notice-panel" id="notice"></div><p class="meta-line" id="expiry"></p><p class="meta-line" id="receipt"></p>
+          <details id="support" hidden><summary>Nghi ngờ bị lừa sau khi chuyển tiền?</summary><p>Dừng chuyển thêm tiền. Giữ lại tin nhắn, ảnh và biên nhận. Tự tìm kênh chính thức của ngân hàng để liên hệ ngay.</p><p>Yêu cầu này chỉ áp dụng cho giao dịch trên. Việc gửi yêu cầu không tự động hoàn tiền.</p><button type="button" id="submit-incident">Gửi yêu cầu hỗ trợ giao dịch này</button><p id="support-result" role="status" aria-live="polite"></p></details>
+          <details id="dispute" hidden><summary>Giao dịch bị từ chối nhầm?</summary><p>Bạn có thể đề nghị xem xét quyết định từ chối. Khiếu nại không mở lại giao dịch và không chuyển tiền.</p><button type="button" id="appeal-transfer">Khiếu nại quyết định từ chối</button></details>
+          <form id="proof" hidden><label for="code">Mã xác minh từ dịch vụ mô phỏng</label><input id="code" required autocomplete="off" maxlength="128"><button>Xác minh danh tính</button></form>
+        </div>
+        <div id="actions" class="action-row" aria-live="polite"></div><p role="status" id="progress" aria-live="polite" tabindex="-1"></p>
+      </section>
+
+      <div class="secondary-stack">
+        <details id="payee-panel" class="feature-panel" hidden>
+          <summary><span class="summary-icon" aria-hidden="true">01</span><span><strong>Đối chiếu tên người nhận</strong><small>Tùy chọn · So sánh với danh bạ mô phỏng</small></span></summary>
+          <div class="feature-panel__body"><p id="payee-target"></p><p id="payee-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p><p>Ví hiển thị tên gợi nhớ. Tên khớp không chứng minh ảnh là thật hay người nhận đáng tin. Hãy gọi theo số bạn đã biết để xác nhận tên, tài khoản và số tiền.</p><small id="payee-scope">Sự đồng ý áp dụng cho các lần đối chiếu tên đến khi bạn rút lại. Ví không đổi người nhận hoặc chuyển tiền khi đối chiếu.</small><div id="payee-controls" hidden><label class="permission"><input type="checkbox" id="payee-consent" autocomplete="off" aria-describedby="payee-target payee-scope">Tôi đồng ý cho ví đối chiếu tên người nhận của giao dịch này với danh bạ mô phỏng.</label><button id="payee-verify" type="button" disabled>Đối chiếu tên</button></div><div class="button-row"><button id="payee-refresh" type="button" class="secondary">Cập nhật kết quả</button><button id="payee-withdraw" type="button" class="secondary" hidden>Rút lại sự đồng ý</button></div></div>
+        </details>
+
+        <section id="check" class="feature-section" aria-labelledby="check-title" hidden>
+          <div class="section-heading"><div><span class="section-kicker">TRƯỚC KHI TRẢ TIỀN</span><h2 id="check-title">Kiểm tra dấu hiệu lừa đảo</h2></div><span class="state-pill state-pill--info">Tùy chọn</span></div>
+          <details id="check-panel" class="feature-panel__inner"><summary><span class="summary-icon" aria-hidden="true">02</span><span><strong>Tin nhắn, ảnh hoặc liên kết</strong><small>Không tự mở liên kết · Không chuyển tiền</small></span></summary><div class="feature-panel__body"><p>Kiểm tra là tùy chọn. Chỉ khi bạn chọn gắn ảnh, ví mới liên kết ảnh với giao dịch.</p><p id="check-warning" role="alert"></p><div role="status" aria-atomic="true" tabindex="-1" id="check-result" class="result-panel"><p id="check-status"></p><p id="check-advice"></p><small id="check-reference"></small></div><p id="check-link-status" role="status" aria-live="polite"></p><button type="button" id="check-link" aria-describedby="check-link-status check-reference" hidden>Gắn ảnh và đánh giá lại</button><form id="url-scan-form" autocomplete="off" class="url-scan-form"><label for="url-scan-input">Kiểm tra một liên kết trước khi mở</label><input id="url-scan-input" type="url" maxlength="2048" inputmode="url" placeholder="https://example.com" aria-describedby="url-scan-help"><small id="url-scan-help">ScamGuard không tự mở liên kết. Kết quả chỉ là tín hiệu hỗ trợ.</small><button id="url-scan-submit" type="submit" class="secondary">Kiểm tra liên kết</button></form><div id="url-scan-result" role="status" tabindex="-1" aria-live="polite"></div><form id="check-form" hidden autocomplete="off"><small id="check-privacy">Chỉ dùng dữ liệu mô phỏng. Che thông tin cá nhân, mật khẩu và mã OTP trước khi gửi.</small><label for="check-text">Nội dung tin nhắn (tối đa 4.096 ký tự)</label><textarea id="check-text" rows="4" maxlength="4096" spellcheck="false" autocorrect="off" aria-describedby="check-privacy"></textarea><label for="check-image">Ảnh thay cho tin nhắn hoặc gửi kèm</label><small id="check-size">Một ảnh PNG hoặc JPEG, tối đa 10 MB.</small><input id="check-image" type="file" accept="image/png,image/jpeg" aria-describedby="check-size check-privacy"><label class="permission"><input id="check-consent" type="checkbox" required>Tôi đồng ý cho ScamGuard đọc và xử lý nội dung đã chọn để kiểm tra dấu hiệu lừa đảo.</label><button id="check-submit" disabled>Gửi kiểm tra</button></form><div class="button-row"><button type="button" id="check-refresh" class="secondary" hidden>Cập nhật kết quả</button><button type="button" id="check-cancel" hidden>Hủy kiểm tra</button><button type="button" id="check-withdraw" class="secondary" hidden>Rút lại sự đồng ý</button><button type="button" id="check-new" hidden>Kiểm tra nội dung khác</button></div></div></details>
+        </section>
+
+        <section id="privacy" class="feature-section" aria-labelledby="deletion-title" hidden><div class="section-heading"><div><span class="section-kicker">DỮ LIỆU CỦA BẠN</span><h2 id="deletion-title">Quyền riêng tư</h2></div></div><details id="deletion-panel" class="feature-panel__inner"><summary><span class="summary-icon" aria-hidden="true">03</span><span><strong>Biên nhận xóa ảnh</strong><small>Theo dõi các yêu cầu đã rút lại</small></span></summary><div class="feature-panel__body"><p>Sau khi rút lại sự đồng ý, bạn vẫn có thể theo dõi việc xóa ảnh.</p><p id="deletion-status" role="status" aria-live="polite" tabindex="-1"></p><ol id="deletion-list"></ol><div class="button-row"><button id="deletion-older" type="button" hidden>Xem biên nhận cũ hơn</button><button id="deletion-latest" type="button" class="secondary">Cập nhật từ mới nhất</button></div></div></details></section>
+
+        <section class="feature-section" aria-labelledby="report-title"><div class="section-heading"><div><span class="section-kicker">CỘNG ĐỒNG AN TOÀN HƠN</span><h2 id="report-title">Báo cáo dấu hiệu lừa đảo</h2></div></div><details id="report-panel" class="feature-panel__inner"><summary><span class="summary-icon" aria-hidden="true">04</span><span><strong>Gửi báo cáo hoặc tra cứu kết quả</strong><small>Báo cáo không tự hủy giao dịch</small></span></summary><div class="feature-panel__body"><p>Chọn người nhận nếu bạn chưa chuyển tiền. Báo cáo không khóa tài khoản hay tự động hoàn tiền.</p><form id="report-form"><label for="report-subject">Đối tượng báo cáo</label><select id="report-subject" required></select><label for="report-reason">Dấu hiệu bạn nhận thấy</label><select id="report-reason" required><option value="">Chọn dấu hiệu</option><option value="IMPERSONATION">Mạo danh</option><option value="URGENT_PAYMENT">Thúc ép chuyển tiền</option><option value="SUSPECTED_SCAM">Dấu hiệu lừa đảo khác</option></select><label for="report-file">Đính kèm ảnh mô phỏng (không bắt buộc)</label><small id="report-hint">PNG hoặc JPEG, tối đa 10 MB. Không gửi dữ liệu cá nhân, mật khẩu hay mã OTP.</small><input id="report-file" type="file" accept="image/png,image/jpeg" aria-describedby="report-hint"><label class="permission" id="report-permission" hidden><input type="checkbox" id="report-consent">Tôi đồng ý cho ScamGuard xử lý ảnh để kiểm tra bằng chứng và đính kèm ảnh vào báo cáo khi tôi nhấn Gửi báo cáo.</label><button>Gửi báo cáo</button></form><ul id="report-history"></ul><form id="report-lookup"><label for="report-id">Mã báo cáo</label><input id="report-id" maxlength="36" required autocomplete="off" spellcheck="false"><button class="secondary">Tra cứu báo cáo</button></form><p role="status" id="report-result" aria-live="polite"></p></div></details></section>
+
+        <section id="tracking" class="feature-section" aria-labelledby="tracking-title"><div class="section-heading"><div><span class="section-kicker">HỖ TRỢ</span><h2 id="tracking-title">Theo dõi yêu cầu hỗ trợ</h2></div></div><div class="feature-panel__body feature-panel__body--standalone"><form id="lookup"><label for="reference">Mã yêu cầu</label><input id="reference" required maxlength="36" autocomplete="off" spellcheck="false"><button type="submit" class="secondary">Tra cứu yêu cầu</button></form><p role="status" id="incident-state" aria-live="polite"></p><details id="dispute-outcome" hidden><summary>Bạn không đồng ý với kết quả?</summary><p>Khiếu nại sẽ gắn với kết quả đang hiển thị. Việc xem xét không tự động hoàn tiền.</p><button type="button" id="appeal-incident">Khiếu nại kết quả hỗ trợ</button></details><ol id="timeline"></ol><button type="button" class="secondary" id="earlier" hidden>Xem lịch sử trước đó</button></div></section>
+
+        <section id="appeals" class="feature-section" aria-labelledby="appeal-title"><div class="section-heading"><div><span class="section-kicker">QUYỀN CỦA BẠN</span><h2 id="appeal-title">Theo dõi khiếu nại</h2></div></div><div class="feature-panel__body feature-panel__body--standalone"><p id="appeal-update" role="status" aria-live="polite"></p><ul id="appeal-receipts"></ul><form id="appeal-lookup"><label for="appeal-ref">Mã khiếu nại</label><input id="appeal-ref" required maxlength="36" autocomplete="off" spellcheck="false"><button type="submit" class="secondary">Tra cứu khiếu nại</button></form><p id="appeal-state" role="status" aria-live="polite"></p></div></section>
+
+        <section id="inbox" class="feature-section" aria-labelledby="inbox-title"><div class="section-heading"><div><span class="section-kicker">CẬP NHẬT</span><h2 id="inbox-title">Thông báo</h2></div></div><div class="feature-panel__body feature-panel__body--standalone"><p>Thông báo ghi nhận từng thời điểm. Hãy kiểm tra trạng thái giao dịch hiện tại trước khi thao tác.</p><button type="button" class="secondary" id="latest">Xem thông báo mới nhất</button><p role="status" tabindex="-1" id="inbox-status" aria-live="polite"></p><ol id="messages"></ol><button type="button" class="secondary" id="older" hidden>Xem thông báo cũ hơn</button></div></section>
+      </div>
+    </div>
+
+    <aside id="safety-rail" class="safety-rail" aria-labelledby="safety-title"><div class="rail-card rail-card--accent"><span class="rail-card__eyebrow">TRUNG TÂM AN TOÀN</span><h2 id="safety-title">Dừng lại trước khi chuyển</h2><p>Không ai cần mã OTP, mật khẩu hay chuyển tiền gấp để giúp bạn.</p><ul class="safety-list"><li>Gọi lại qua số bạn đã biết</li><li>Đối chiếu tên và số tiền</li><li>Không mở liên kết lạ</li></ul></div><div class="rail-card"><h3>Phiên này bảo vệ gì?</h3><ul class="rail-checklist"><li><span aria-hidden="true">✓</span> Xác nhận trước khi chuyển</li><li><span aria-hidden="true">✓</span> Có thể rút lại đồng ý</li><li><span aria-hidden="true">✓</span> Theo dõi hỗ trợ và khiếu nại</li></ul></div><div class="rail-card rail-card--muted"><p><strong>Dữ liệu mô phỏng</strong></p><p>Không nhập thông tin thật, mật khẩu hoặc mã OTP vào phiên này.</p></div></aside>
+  </div>
+
+  <dialog id="supplement" aria-labelledby="supplement-title"><h2 id="supplement-title" tabindex="-1" autofocus>Bổ sung bằng chứng</h2><small id="supplement-ref"></small><p id="supplement-deadline"></p><p>Chuyên viên đề nghị kiểm tra ảnh. Bạn có thể từ chối. Phản hồi không gia hạn thời gian chờ và không chuyển tiền.</p><p id="supplement-status" tabindex="-1" role="status" aria-live="polite"></p><div id="supplement-picker" hidden><label for="supplement-file">Chọn ảnh mô phỏng</label><small id="supplement-hint">Một ảnh PNG hoặc JPEG tối đa 10 MB. Không dùng thông tin thật, mật khẩu hoặc mã OTP.</small><input id="supplement-file" type="file" accept="image/png,image/jpeg" aria-describedby="supplement-hint supplement-warning"><p id="supplement-warning" role="alert"></p><label class="permission"><input type="checkbox" id="supplement-consent">Tôi đồng ý cho ScamGuard đọc và xử lý ảnh này để kiểm tra bằng chứng. Chỉ gửi cho chuyên viên phụ trách khi tôi xác nhận ở bước sau.</label><button type="button" id="supplement-upload" disabled>Tải ảnh lên để kiểm tra</button></div><button type="button" id="supplement-send" hidden>Xác nhận gửi ảnh cho chuyên viên</button><button type="button" id="supplement-refresh" hidden>Kiểm tra lại trạng thái</button><button type="button" id="supplement-withdraw" class="secondary" hidden>Rút lại sự đồng ý</button><button type="button" id="supplement-decline" class="secondary" hidden>Từ chối yêu cầu</button><button type="button" id="supplement-close" class="secondary">Đóng</button></dialog>
+  <footer><span>ScamGuard · Chỉ dùng dữ liệu mô phỏng</span><span>Không có tiền thật được chuyển</span></footer>
 </main>
-</body></html>
+</body>
+</html>

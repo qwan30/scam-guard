@@ -1,0 +1,44 @@
+api_version: scamguard.production/v1
+kind: ObservabilityCandidate
+status: blocked
+scrape:
+  interval: 15s
+  timeout: 5s
+  targets:
+    - name: core
+      path: /actuator/metrics
+      labels: [service, route, method, status_class]
+    - name: protect
+      path: /metrics
+      labels: [service, route, method, status_class]
+alerts:
+  - name: CoreUnavailable
+    expression: sum(rate(core_requests_total{status_class=~"5xx"}[5m])) / sum(rate(core_requests_total[5m])) > 0.01
+    for: 5m
+    owner: WP14
+    runbook: docs/runbooks/telemetry.md
+    notification_destination: filled-by-deployment
+  - name: RiskLatencyBudgetExceeded
+    expression: histogram_quantile(0.95, sum by (le) (rate(core_request_duration_seconds_bucket{route="api"}[5m]))) > 0.4
+    for: 5m
+    owner: WP05/WP14
+    runbook: docs/runbooks/slo-map.yaml
+    notification_destination: filled-by-deployment
+  - name: EventLagExceeded
+    expression: scamguard_event_lag_seconds_p95 > 5
+    for: 5m
+    owner: WP03/WP12
+    runbook: docs/runbooks/telemetry.md
+    notification_destination: filled-by-deployment
+  - name: ReconciliationMismatch
+    expression: scamguard_reconciliation_unexplained_total > 0
+    for: 1m
+    owner: WP12
+    runbook: docs/runbooks/rollback.md
+    notification_destination: filled-by-deployment
+  - name: BackupCheckpointExpired
+    expression: time() - scamguard_backup_last_success_timestamp > 900
+    for: 5m
+    owner: WP12/WP14
+    runbook: docs/runbooks/backup-restore-verification.md
+    notification_destination: filled-by-deployment

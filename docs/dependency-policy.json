@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "scan_scope": {
+    "mode": "recursive-source",
+    "root": ".",
+    "scanner": "osv-scanner scan source <repository> --recursive",
+    "gitignore_respected": true
+  },
+  "last_full_scan": {
+    "date": "2026-12-30",
+    "command": "python scripts/dependency_gate.py",
+    "result": "passed_with_owner_approved_exception"
+  },
+  "entries": [
+    {
+      "id": "GHSA-rr9w-vmjp-9cg9",
+      "status": "accepted",
+      "owner": "project-owner",
+      "expires": "2027-01-29",
+      "recheck_after": "2027-01-15",
+      "last_scan": "2026-12-30",
+      "mitigation": "Owner-approved temporary exception. Pillow is isolated to evidence and simulator environments. Image parsing accepts only PNG/JPEG, rejects TIFF and animation, does not use ImageMath, and enforces input, pixel and dimension limits. Re-scan before 2027-01-15 and before expiry."
+    }
+  ]
+}

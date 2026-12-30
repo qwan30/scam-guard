@@ -9,6 +9,7 @@ import time
 import os
 import shutil
 import secrets
+import docker
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.config import testcontainers_config
 
@@ -17,6 +18,20 @@ MIGRATIONS = HERE.parents[1] / "services/core/src/main/resources/db/migration"
 IMAGE = (
     "postgres@sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50"
 )
+
+
+def require_docker():
+    client = None
+    try:
+        client = docker.from_env(timeout=5)
+        client.ping()
+    except docker.errors.DockerException:
+        raise RuntimeError(
+            "Docker Linux engine unavailable; start Docker Desktop before database integration"
+        ) from None
+    finally:
+        if client is not None:
+            client.close()
 
 
 def check_events(container, db):
@@ -130,13 +145,19 @@ def exercise(container, port, password):
         sql(db, HERE / "wallet.sql")
         vectors = HERE.parent / "decision/vectors.sql"
         sql(db, vectors)
-    execute("pg_dump", "-U", "postgres", "-Fc", "-f", "/tmp/snapshot", "upgrade")
-    execute("pg_restore", "-U", "postgres", "-e", "-d", "restored", "/tmp/snapshot")
+    snapshot = "scamguard-snapshot-" + secrets.token_hex(8)
+    execute("pg_dump", "-U", "postgres", "-Fc", "-f", snapshot, "upgrade")
+    execute("pg_restore", "-U", "postgres", "-e", "-d", "restored", snapshot)
     sql("restored", HERE / "restore.sql")
     print("PASS PostgreSQL clean, upgrade and restore")
 
 
 def main():
+    try:
+        require_docker()
+    except RuntimeError as failure:
+        print(f"FAIL {failure}")
+        raise SystemExit(1) from None
     subprocess.run(
         [
             shutil.which("mvn"),

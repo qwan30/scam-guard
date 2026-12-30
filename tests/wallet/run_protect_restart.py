@@ -69,11 +69,14 @@ def verify(w, browser, state_path):
                 expect(page.locator("#title")).to_have_text(
                     expected_title, timeout=15000
                 )
-                previous_cookie = next(
+                current_cookie = next(
                     cookie["value"]
                     for cookie in page.context.cookies()
                     if cookie["name"] == "protect"
                 )
+                if previous_cookie:
+                    assert current_cookie != previous_cookie
+                previous_cookie = current_cookie
                 yield page
             finally:
                 page.close()

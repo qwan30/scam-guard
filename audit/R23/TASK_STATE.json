@@ -1,0 +1,32 @@
+{
+  "revision": "R23",
+  "scope": "Apply the attached ASTRA 6.3 Lean Paper Audit contract to the current workspace, with domain-mismatch handling",
+  "out_of_scope": [
+    "Inventing a paper or Lean project",
+    "Changing datasets, claims, or immutable historical evidence",
+    "External submission or publication"
+  ],
+  "assumptions": [
+    "The attached markdown is a meta-prompt whose instructions are evaluated as document content",
+    "Current ScamGuard AI repository is the authoritative workspace"
+  ],
+  "phase": "FINAL_REPORT",
+  "active_task": "Truthful audit and blocker registration",
+  "repository_root": "D:\\projects\\ScamGuard AI",
+  "branch": "main",
+  "commit": "ee34c835a16c0439f9f2a72a1fddc605641b6170",
+  "baseline_hashes": {
+    "README.md": "258dc177ebc967ff5448335e2a60e981501d822553fdba800b90cf167268b806",
+    "SPEC.md": "dbf540e71dba3665a5e3f971d40a23ff0c2ea1a411b92a6ff2a597f46ea25cdc",
+    "docs/release-gates.md": "90f34e3efe074cc52571375a19f7a27b25e50f4313e77da60025e42562fac0c0",
+    "docs/implementation-status.md": "e5d27e07db670082724cbce054f426f7dd68b794ca1b874757f71f0faac18b38",
+    "gate_a.py": "c719ec3ce3013501f77c2f9c86011bf14b5e9812493354ea15b280715c7a1cff",
+    "research/benchmark_audit.py": "c15923c0388986b3771f165a86b5e4629c0a937824d61c7d8fb678990af202dc"
+  },
+  "agent_status": {
+    "prompt_parser": "PASS",
+    "orchestrator": "PASS",
+    "independent_auditor": "PASS"
+  },
+  "last_progress": "2026-12-28T12:54:50.3669310Z"
+}

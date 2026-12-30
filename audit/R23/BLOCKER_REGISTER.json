@@ -1,0 +1,56 @@
+[
+  {
+    "blocker_id": "R23-B001",
+    "category": "DOMAIN_MISMATCH",
+    "severity": "P0",
+    "first_seen": "2026-12-28T12:45:51.5955943Z",
+    "evidence_refs": [
+      "workspace inventory",
+      "attached prompt"
+    ],
+    "attempted_actions": [
+      "recursive search for Lean, HANDOFF, SPEC_LOCK, report, R14-R22"
+    ],
+    "external_dependency": null,
+    "workaround": "Audit applicable ScamGuard evidence and record missing paper/Lean evidence",
+    "status": "BLOCKED",
+    "next_action": "Provide the intended Lean paper repository or treat this as a ScamGuard engineering audit"
+  },
+  {
+    "blocker_id": "R23-B002",
+    "category": "MISSING_EVIDENCE",
+    "severity": "P0",
+    "first_seen": "2026-12-28T12:45:51.5955943Z",
+    "evidence_refs": [
+      "no *.lean or lakefile",
+      "no HANDOFF.md",
+      "no SPEC_LOCK.json",
+      "no R14-R22 artifacts"
+    ],
+    "attempted_actions": [
+      "recursive file inventory"
+    ],
+    "external_dependency": "Intended paper/Lean repository",
+    "workaround": null,
+    "status": "BLOCKED_EXTERNAL",
+    "next_action": "Mount or select the intended paper repository"
+  },
+  {
+    "blocker_id": "R23-B003",
+    "category": "RELEASE_GATE",
+    "severity": "P1",
+    "first_seen": "2026-12-28T12:45:51.5955943Z",
+    "evidence_refs": [
+      "docs/release-gates.md",
+      "docs/implementation-status.md"
+    ],
+    "attempted_actions": [
+      "ran gate_a.py",
+      "reviewed release status"
+    ],
+    "external_dependency": "Gate B-E evidence, real pilot, provider/human independent assessment",
+    "workaround": "Keep release status blocked",
+    "status": "OPEN",
+    "next_action": "Complete required ScamGuard release gates"
+  }
+]

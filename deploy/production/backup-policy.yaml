@@ -1,0 +1,27 @@
+api_version: scamguard.production/v1
+kind: BackupPolicyCandidate
+status: blocked
+owner: WP12/WP14
+database:
+  provider: filled-by-deployment
+  retention_days: filled-by-deployment
+  encryption: filled-by-deployment
+  cross_region_copy: filled-by-deployment
+targets:
+  rpo_minutes: 15
+  rto_minutes: 30
+verification:
+  schedule: weekly
+  restore_target: isolated recovery clone
+  required_checks:
+    - checksum
+    - journal identity
+    - ledger control totals
+    - authorization fences
+    - deletion tombstones
+    - backup expiry
+  evidence_destination: docs/evidence/production-backup-drills/
+  reviewer: filled-by-deployment
+expiry:
+  provider_policy_reference: filled-by-deployment
+  deletion_proof: filled-by-deployment

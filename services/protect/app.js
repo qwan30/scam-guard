@@ -16,11 +16,62 @@ const errors = {
   INSUFFICIENT_FUNDS:"Số dư không đủ. Hãy kiểm tra lại ví.",
   INVALID_AMOUNT:"Hãy kiểm tra lại số tiền.",
   VERSION_CONFLICT:"Giao dịch đã thay đổi. Hãy đọc trạng thái mới.",
-  OPERATION_IN_PROGRESS:"Yêu cầu đang được xử lý. Hãy kiểm tra lại trạng thái."
+  OPERATION_IN_PROGRESS:"Yêu cầu đang được xử lý. Hãy kiểm tra lại trạng thái.",
+  INVALID_URL:"Liên kết không hợp lệ hoặc trỏ đến địa chỉ nội bộ."
 };
 let busy=false;
 let context={};
 let refreshNeeded=false;
+const optional=id=>document.getElementById(id);
+const stateTone=state=>{
+  if(["POSTED","ALLOW_READY"].includes(state)) return "success";
+  if(["DENIED","EXPIRED","CANCELLED"].includes(state)) return "danger";
+  if(["HELD","WARN_PENDING","STEP_UP_PENDING","RETRY_REQUIRED","EVALUATING"].includes(state)) return "warning";
+  return "info";
+};
+function updateShell(data){
+  const state=data?.transfer?.state;
+  const tone=data?.error ? "danger" : stateTone(state);
+  const label=data?.error
+    ? (errors[data.error] || "Chưa xác định kết quả")
+    : data?.recipients ? "Ví sẵn sàng" : (titles[state] || "Đang kiểm tra");
+  const copy=data?.error
+    ? "Kiểm tra trạng thái trước khi thử lại."
+    : data?.recipients ? "Kiểm tra người nhận và số tiền trước khi tiếp tục."
+    : state==="POSTED" ? "Giao dịch đã được ghi sổ."
+    : state==="DENIED" ? "Giao dịch chưa được thực hiện."
+    : "Tiền chưa chuyển cho đến khi bạn xác nhận.";
+  const chip=optional("app-status-chip") || document.querySelector(".transfer-card .state-pill");
+  const headline=optional("app-status-title");
+  const detail=optional("app-status-copy");
+  const rail=optional("safety-rail") || document.querySelector(".safety-rail");
+  if(chip){
+    chip.textContent=label;
+    chip.dataset.tone=tone;
+  }
+  if(headline) headline.textContent=label;
+  if(detail) detail.textContent=copy;
+  if(rail){
+    rail.dataset.tone=tone;
+    rail.setAttribute("aria-label",label);
+  }
+  const step=state ? (["POSTED","DENIED","CANCELLED","EXPIRED"].includes(state) ? 3 :
+    ["ALLOW_READY","WARN_PENDING","STEP_UP_PENDING"].includes(state) ? 2 : 1) : 1;
+  document.querySelectorAll("[data-step], .stepper__item").forEach((node,index)=>{
+    const value=Number(node.dataset.step) || index+1;
+    node.dataset.active=String(value===step);
+    node.dataset.complete=String(value<step);
+  });
+}
+function setShellBusy(value){
+  const progress=optional("progress");
+  const shell=optional("app-shell") || optional("workspace");
+  if(progress){
+    progress.textContent=value ? "Đang cập nhật trạng thái…" : "";
+    progress.setAttribute("aria-busy",String(value));
+  }
+  if(shell) shell.dataset.busy=String(value);
+}
 function evidenceChanged(){
   if(!context.id) return;
   if(busy) refreshNeeded=true;
@@ -125,8 +176,10 @@ function render(data){
     else if(["POSTED","DENIED","CANCELLED","EXPIRED"].includes(tx.state)) button("Giao dịch mới","new");
     else button("Cập nhật trạng thái","refresh",true);
   }
+  updateShell(data);
   document.dispatchEvent(new CustomEvent("wallet-view",{detail:data}));
-  el("title").focus();
+  const title=optional("title");
+  if(title) requestAnimationFrame(()=>title.focus({preventScroll:true}));
 }
 async function post(url,body){
   const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
@@ -138,8 +191,8 @@ async function run(action,fields={}){
   if(busy) return;
   busy=true;
   document.dispatchEvent(new CustomEvent("wallet-view"));
-  document.querySelectorAll("section[aria-labelledby=title] button").forEach(b=>b.disabled=true);
-  el("progress").textContent="Đang kiểm tra…";
+  document.querySelectorAll(".transfer-card button, section[aria-labelledby=title] button").forEach(b=>b.disabled=true);
+  setShellBusy(true);
   try{
     const code=location.hash.slice(1);
     if(code){
@@ -157,8 +210,8 @@ async function run(action,fields={}){
     render({error:"OUTCOME_UNKNOWN"});
   }finally{
     busy=false;
-    el("progress").textContent="";
-    document.querySelectorAll("section[aria-labelledby=title] button").forEach(b=>b.disabled=Boolean(b.dataset.waiting));
+    setShellBusy(false);
+    document.querySelectorAll(".transfer-card button, section[aria-labelledby=title] button").forEach(b=>b.disabled=Boolean(b.dataset.waiting));
   }
 }
 document.addEventListener("keydown",e=>{

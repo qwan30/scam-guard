@@ -18,26 +18,25 @@ def main():
     os.chdir(Path(__file__).resolve().parent)
     py = (sys.executable, "-X", "utf8")
     run("git", "rev-parse", "HEAD")
-    run(*py, "-m", "ruff", "check", "alpha", "tests", "gate_a.py")
-    run(*py, "-m", "ruff", "format", "--check", "alpha", "tests", "gate_a.py")
+    run(*py, "-m", "ruff", "check", "alpha", "scripts", "tests", "gate_a.py")
+    run(
+        *py,
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "alpha",
+        "scripts",
+        "tests",
+        "gate_a.py",
+    )
     run(*py, "tests/api/run.py")
     run(*py, "tests/decision/run.py")
     run(*py, "-m", "pytest", "-q", "tests/contract")
     run(*py, "tests/db/run.py")
+    run(*py, "scripts/release_manifest.py")
     run(shutil.which("gitleaks") or "gitleaks", "git", "--redact", "--no-banner")
-    run(
-        shutil.which("osv-scanner") or "osv-scanner",
-        "scan",
-        "source",
-        "-L",
-        "requirements.txt",
-        "-L",
-        "tests/decision/package-lock.json",
-        "-L",
-        "tests/decision/pom.xml",
-        "-L",
-        "tests/db/pom.xml",
-    )
+    run(*py, "scripts/dependency_gate.py")
     if subprocess.check_output(["git", "status", "--porcelain"]):
         raise SystemExit("Gate A requires a clean committed checkout")
     print("PASS Gate A automated checks")

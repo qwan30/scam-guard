@@ -35,5 +35,23 @@ BEGIN
               VALUES (t,gen_random_uuid(),'RECIPIENT',recipient,1,1,'PAYMENT',
                 (ARRAY['CLEAR','NEW_RECIPIENT','CHECK_IDENTITY','REVIEW','RESTRICTED','MISSING','PARTIAL','OFFLINE'])[n]);
         END LOOP;
+        FOR n IN 101..132 LOOP
+            DECLARE
+                parallel_payer uuid := format('50000000-0000-4000-8000-%s', lpad(n::text,12,'0'))::uuid;
+                parallel_dst uuid := format('70000000-0000-4000-8000-%s', lpad(n::text,12,'0'))::uuid;
+                parallel_recipient uuid := format('60000000-0000-4000-8000-%s', lpad(n::text,12,'0'))::uuid;
+                parallel_contra uuid := format('80000000-0000-4000-8000-%s', lpad(n::text,12,'0'))::uuid;
+            BEGIN
+                INSERT INTO accounts(tenant_id,id,owner_id,pseudonymous_ref,currency,account_type,normal_side,status)
+                    VALUES(t,parallel_payer,payer,parallel_payer,'VND','WALLET','CREDIT','ACTIVE'),
+                          (t,parallel_dst,seller,parallel_dst,'VND','WALLET','CREDIT','ACTIVE'),
+                          (t,parallel_contra,NULL,parallel_contra,'VND','OPENING_CONTRA','DEBIT','ACTIVE');
+                PERFORM post_journal(gen_random_uuid(),'OPENING',gen_random_uuid(),parallel_contra,parallel_payer,5000000,'VND','capacity-fixture');
+                INSERT INTO recipients(tenant_id,id,owner_id,destination_ref)
+                    VALUES(t,parallel_recipient,payer,parallel_dst);
+                INSERT INTO authority_epochs(tenant_id,id,resource_type,resource_id,resource_version,epoch,scope,sandbox_signal)
+                    VALUES(t,gen_random_uuid(),'RECIPIENT',parallel_recipient,1,1,'PAYMENT','CLEAR');
+            END;
+        END LOOP;
     END LOOP;
 END $$;
