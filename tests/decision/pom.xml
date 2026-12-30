@@ -1,0 +1,14 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>invalid.sentinel</groupId>
+  <artifactId>decision-contract</artifactId>
+  <version>1.0.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>com.networknt</groupId><artifactId>json-schema-validator</artifactId><version>1.5.6</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.erdtman</groupId><artifactId>java-json-canonicalization</artifactId><version>1.1</version>
+    </dependency>
+  </dependencies>
+</project>
